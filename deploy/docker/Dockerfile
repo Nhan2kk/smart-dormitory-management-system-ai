@@ -10,9 +10,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 RUN addgroup --system app && adduser --system --ingroup app app
 
 COPY --chown=app:app app ./app
+COPY --chown=app:app scripts ./scripts
 USER app
 
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/live', timeout=3)"
+  CMD python -c "import urllib.request; request=urllib.request.Request('http://localhost:8000/api/sdms/v1/health/live', method='POST'); urllib.request.urlopen(request, timeout=3)"
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
