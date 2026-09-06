@@ -1,0 +1,118 @@
+"""Composition root for wiring ports to infrastructure adapters."""
+
+import logging
+from typing import Any
+
+from openai import AsyncOpenAI
+from pymongo import AsyncMongoClient
+
+from app.core.settings import Settings
+from app.modules.rag.application.use_cases.add_feedback import AddFeedback
+from app.modules.rag.application.use_cases.ask_question import AskQuestion
+from app.modules.rag.application.use_cases.delete_document import DeleteDocument
+from app.modules.rag.application.use_cases.ingest_document import IngestDocument
+from app.modules.rag.application.use_cases.list_documents import ListDocuments
+from app.modules.rag.domain.services.text_chunker import TextChunker
+from app.modules.rag.infrastructure.parsers import ParserRegistry
+from app.modules.rag.infrastructure.providers import OpenAIEmbeddingProvider, OpenAILlmProvider
+from app.modules.rag.infrastructure.repositories import MongoVectorRepository
+
+logger = logging.getLogger(__name__)
+
+
+class Container:
+    def __init__(self, settings: Settings) -> None:
+        self.settings = settings
+        self.mongo_client: AsyncMongoClient[Any] | None = None
+        self.openai_client: AsyncOpenAI | None = None
+        self.repository: MongoVectorRepository | None = None
+        self.ask_question: AskQuestion | None = None
+        self.add_feedback: AddFeedback | None = None
+        self.ingest_document: IngestDocument | None = None
+        self.delete_document: DeleteDocument | None = None
+        self.list_documents: ListDocuments | None = None
+        self.missing_configuration = settings.validate_runtime_secrets()
+
+    @property
+    def ready(self) -> bool:
+        return (
+            not self.missing_configuration
+            and self.repository is not None
+            and self.openai_client is not None
+        )
+
+    async def startup(self) -> None:
+        if self.missing_configuration:
+            logger.warning(
+                "Dịch vụ khởi động khi còn thiếu cấu hình bắt buộc: %s",
+                ", ".join(self.missing_configuration),
+            )
+            return
+
+        self.mongo_client = AsyncMongoClient(
+            self.settings.mongodb_uri.get_secret_value(),
+            appname=self.settings.app_name,
+            serverSelectionTimeoutMS=5000,
+            connectTimeoutMS=5000,
+        )
+        self.repository = MongoVectorRepository(
+            self.mongo_client,
+            self.settings.mongodb_database,
+            self.settings.mongodb_vector_index,
+        )
+        await self.repository.ping()
+        await self.repository.ensure_regular_indexes()
+
+        self.openai_client = AsyncOpenAI(
+            api_key=self.settings.openai_api_key.get_secret_value(),
+            timeout=120.0,
+            max_retries=2,
+        )
+        embeddings = OpenAIEmbeddingProvider(
+            self.openai_client,
+            self.settings.openai_embedding_model,
+            self.settings.embedding_dimensions,
+        )
+        llm = OpenAILlmProvider(
+            self.openai_client,
+            self.settings.openai_llm_model,
+            self.settings.llm_max_output_tokens,
+        )
+        self.ask_question = AskQuestion(
+            self.repository,
+            self.repository,
+            embeddings,
+            llm,
+            self.settings.retrieval_limit,
+            self.settings.retrieval_num_candidates,
+            self.settings.retrieval_min_score,
+        )
+        self.add_feedback = AddFeedback(self.repository)
+        self.ingest_document = IngestDocument(
+            self.repository,
+            ParserRegistry(),
+            TextChunker(self.settings.chunk_size, self.settings.chunk_overlap),
+            embeddings,
+            self.settings.max_upload_size_bytes,
+        )
+        self.delete_document = DeleteDocument(self.repository)
+        self.list_documents = ListDocuments(self.repository)
+
+    async def shutdown(self) -> None:
+        if self.openai_client is not None:
+            await self.openai_client.close()
+        if self.mongo_client is not None:
+            await self.mongo_client.close()
+
+    async def check_database(self) -> bool:
+        if self.repository is None:
+            return False
+        try:
+            await self.repository.ping()
+        except Exception:
+            return False
+        return True
+
+    def check_openai(self) -> bool:
+        """Check configuration without spending tokens on a readiness probe."""
+        return self.openai_client is not None

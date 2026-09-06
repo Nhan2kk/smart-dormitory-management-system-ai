@@ -1,0 +1,83 @@
+"""Retrieve grounded context and answer a regulation question."""
+
+from uuid import uuid4
+
+from app.modules.rag.application.dto import AskQuestionCommand
+from app.modules.rag.domain.entities.answer import RagAnswer
+from app.modules.rag.domain.entities.citation import Citation
+from app.modules.rag.domain.ports.embedding_provider import EmbeddingProvider
+from app.modules.rag.domain.ports.interaction_repository import InteractionRepository
+from app.modules.rag.domain.ports.llm_provider import LlmProvider
+from app.modules.rag.domain.ports.vector_repository import VectorRepository
+
+
+class AskQuestion:
+    def __init__(
+        self,
+        repository: VectorRepository,
+        interactions: InteractionRepository,
+        embeddings: EmbeddingProvider,
+        llm: LlmProvider,
+        retrieval_limit: int,
+        num_candidates: int,
+        min_score: float,
+    ) -> None:
+        self._repository = repository
+        self._interactions = interactions
+        self._embeddings = embeddings
+        self._llm = llm
+        self._retrieval_limit = retrieval_limit
+        self._num_candidates = num_candidates
+        self._min_score = min_score
+
+    async def execute(self, command: AskQuestionCommand) -> RagAnswer:
+        conversation_id = command.conversation_id or str(uuid4())
+        vector = await self._embeddings.embed_query(command.question)
+        chunks = await self._repository.search(vector, self._retrieval_limit, self._num_candidates)
+        chunks = [chunk for chunk in chunks if chunk.score >= self._min_score]
+        if not chunks:
+            answer = "Chưa tìm thấy thông tin phù hợp trong tài liệu nội quy KTX."
+            interaction_id = await self._interactions.save_interaction(
+                conversation_id, command.user_id, command.question, answer, (), False
+            )
+            return RagAnswer(
+                interaction_id=interaction_id,
+                conversation_id=conversation_id,
+                answer=answer,
+                citations=(),
+                grounded=False,
+            )
+
+        context_parts: list[str] = []
+        citations: list[Citation] = []
+        for index, chunk in enumerate(chunks, start=1):
+            source_id = f"S{index}"
+            location = f"trang {chunk.page_number}" if chunk.page_number else "không rõ trang"
+            if chunk.section:
+                location = f"{location}, mục {chunk.section}"
+            context_parts.append(
+                f"[{source_id}] Tài liệu: {chunk.filename}; {location}\n{chunk.content}"
+            )
+            citations.append(
+                Citation(
+                    source_id=source_id,
+                    document_id=chunk.document_id,
+                    document_version=chunk.document_version,
+                    filename=chunk.filename,
+                    excerpt=chunk.content[:300],
+                    score=chunk.score,
+                    page_number=chunk.page_number,
+                    section=chunk.section,
+                )
+            )
+        answer = await self._llm.answer(command.question, "\n\n".join(context_parts))
+        interaction_id = await self._interactions.save_interaction(
+            conversation_id, command.user_id, command.question, answer, chunks, True
+        )
+        return RagAnswer(
+            interaction_id=interaction_id,
+            conversation_id=conversation_id,
+            answer=answer,
+            citations=tuple(citations),
+            grounded=True,
+        )

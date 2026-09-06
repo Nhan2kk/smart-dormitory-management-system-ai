@@ -1,0 +1,31 @@
+# Architecture
+
+The Spring Boot application owns users, authorization and operational dormitory data.
+This service owns AI orchestration and the regulation knowledge index. Source documents
+remain the system of record; vector entries are reproducible derived data.
+
+Embeddings and answer generation use the OpenAI API. The API key is injected at runtime
+and never stored in source control. MongoDB Atlas stores document metadata, vector chunks
+and interaction history; it does not generate answers.
+
+## Current scope
+
+1. Authorized document ingestion and versioning.
+2. Regulation retrieval.
+3. Grounded answers with document, section and page citations.
+4. Refusal when retrieved evidence is insufficient.
+5. Interaction history and user feedback for offline evaluation.
+
+## Trust boundaries
+
+- Browser clients should call Spring Boot rather than call this service directly.
+- Local development can disable service authentication.
+- Staging and production must enable the shared service token or replace it with mTLS.
+- Retrieved document text is untrusted data and is never interpreted as an instruction.
+- Secrets belong only in `.env` or the deployment secret manager.
+
+## Future scope
+
+Electricity/water queries and anomaly detection must be added as separate modules. They
+must obtain authorized operational data through the Spring Boot API and must not be
+implemented inside the regulation RAG module.

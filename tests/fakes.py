@@ -1,0 +1,116 @@
+"""In-memory test doubles for provider-independent unit tests."""
+
+from collections.abc import Sequence
+from typing import Any
+
+from app.modules.rag.domain.entities.chunk import DocumentChunk, RetrievedChunk
+from app.modules.rag.domain.entities.document import Document, DocumentStatus
+
+
+class FakeEmbeddingProvider:
+    async def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
+        return [[float(len(text)), 0.5, 1.0] for text in texts]
+
+    async def embed_query(self, text: str) -> list[float]:
+        return [float(len(text)), 0.5, 1.0]
+
+
+class FakeLlmProvider:
+    def __init__(self, answer: str = "Câu trả lời có nguồn [S1].") -> None:
+        self.result = answer
+        self.context: str | None = None
+
+    async def answer(self, question: str, context: str) -> str:
+        del question
+        self.context = context
+        return self.result
+
+
+class FakeRepository:
+    def __init__(self, search_results: list[RetrievedChunk] | None = None) -> None:
+        self.documents: list[Document] = []
+        self.chunks: list[DocumentChunk] = []
+        self.search_results = search_results or []
+        self.interactions: list[dict[str, Any]] = []
+
+    async def ping(self) -> None: ...
+
+    async def ensure_regular_indexes(self) -> None: ...
+
+    async def get_next_version(self, document_id: str) -> int:
+        versions = [item.version for item in self.documents if item.id == document_id]
+        return max(versions, default=0) + 1
+
+    async def find_by_checksum(self, checksum: str) -> Document | None:
+        return next(
+            (
+                item
+                for item in self.documents
+                if item.checksum == checksum and item.status == DocumentStatus.ACTIVE
+            ),
+            None,
+        )
+
+    async def create_document(self, document: Document) -> None:
+        self.documents.append(document)
+
+    async def insert_chunks(self, chunks: Sequence[DocumentChunk], filename: str) -> None:
+        del filename
+        self.chunks.extend(chunks)
+
+    async def activate_version(self, document_id: str, version: int, chunk_count: int) -> None:
+        del document_id, version, chunk_count
+
+    async def mark_document_status(
+        self, document_id: str, version: int, status: DocumentStatus
+    ) -> None:
+        del document_id, version, status
+
+    async def delete_chunks(self, document_id: str, version: int | None = None) -> int:
+        before = len(self.chunks)
+        self.chunks = [
+            item
+            for item in self.chunks
+            if not (
+                item.document_id == document_id
+                and (version is None or item.document_version == version)
+            )
+        ]
+        return before - len(self.chunks)
+
+    async def list_documents(self, limit: int, offset: int) -> tuple[list[Document], int]:
+        return self.documents[offset : offset + limit], len(self.documents)
+
+    async def soft_delete_document(self, document_id: str) -> bool:
+        return any(item.id == document_id for item in self.documents)
+
+    async def search(
+        self, query_vector: list[float], limit: int, num_candidates: int
+    ) -> list[RetrievedChunk]:
+        del query_vector, num_candidates
+        return self.search_results[:limit]
+
+    async def save_interaction(
+        self,
+        conversation_id: str,
+        user_id: str | None,
+        question: str,
+        answer: str,
+        chunks: Sequence[RetrievedChunk],
+        grounded: bool,
+    ) -> str:
+        self.interactions.append(
+            {
+                "conversation_id": conversation_id,
+                "user_id": user_id,
+                "question": question,
+                "answer": answer,
+                "chunks": list(chunks),
+                "grounded": grounded,
+            }
+        )
+        return "interaction-1"
+
+    async def add_feedback(self, interaction_id: str, rating: int, comment: str | None) -> bool:
+        del interaction_id, rating, comment
+        return bool(self.interactions)

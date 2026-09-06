@@ -1,0 +1,86 @@
+"""Typed application settings loaded from environment variables."""
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Runtime configuration. Secrets are never committed to source control."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+        extra="ignore",
+    )
+
+    app_env: Literal["local", "test", "staging", "production"] = "local"
+    app_name: str = "smart-dormitory-ai"
+    app_version: str = "0.1.0"
+    log_level: str = "INFO"
+    api_v1_prefix: str = "/api/sdms/v1"
+    docs_enabled: bool = True
+    allowed_origins: list[str] = Field(default_factory=list)
+
+    service_auth_enabled: bool = False
+    internal_service_token: SecretStr = SecretStr("")
+    dormitory_backend_url: str = "http://backend:8080"
+
+    mongodb_uri: SecretStr = SecretStr("")
+    mongodb_database: str = "smart_dormitory_ai"
+    mongodb_vector_index: str = "rag_vector_index"
+
+    openai_api_key: SecretStr = SecretStr("")
+    openai_llm_model: str = "gpt-5.6-luna"
+    openai_embedding_model: str = "text-embedding-3-small"
+    embedding_dimensions: int = Field(default=1536, ge=1, le=8192)
+
+    chunk_size: int = Field(default=1200, ge=200, le=12000)
+    chunk_overlap: int = Field(default=250, ge=0, le=4000)
+    retrieval_limit: int = Field(default=5, ge=1, le=20)
+    retrieval_num_candidates: int = Field(default=100, ge=10, le=10000)
+    retrieval_min_score: float = Field(default=0.65, ge=0.0, le=1.0)
+    max_upload_size_bytes: int = Field(default=10 * 1024 * 1024, ge=1024)
+    max_question_length: int = Field(default=2000, ge=10, le=20000)
+    llm_max_output_tokens: int = Field(default=800, ge=50, le=8000)
+
+    @field_validator("api_v1_prefix")
+    @classmethod
+    def normalize_api_prefix(cls, value: str) -> str:
+        value = value.strip().rstrip("/")
+        if not value.startswith("/"):
+            value = f"/{value}"
+        return value
+
+    @field_validator("chunk_overlap")
+    @classmethod
+    def validate_overlap(cls, value: int, info: object) -> int:
+        data = getattr(info, "data", {})
+        chunk_size = data.get("chunk_size", 1200)
+        if value >= chunk_size:
+            raise ValueError("CHUNK_OVERLAP phải nhỏ hơn CHUNK_SIZE")
+        return value
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env == "production"
+
+    def validate_runtime_secrets(self) -> list[str]:
+        missing: list[str] = []
+        if not self.mongodb_uri.get_secret_value():
+            missing.append("MONGODB_URI")
+        if not self.openai_api_key.get_secret_value():
+            missing.append("OPENAI_API_KEY")
+        if self.app_env in {"staging", "production"} and not self.service_auth_enabled:
+            missing.append("SERVICE_AUTH_ENABLED=true")
+        if self.service_auth_enabled and not self.internal_service_token.get_secret_value():
+            missing.append("INTERNAL_SERVICE_TOKEN")
+        return missing
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
