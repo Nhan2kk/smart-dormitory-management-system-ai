@@ -1,23 +1,68 @@
-name: CI
+name: Deploy AI
 
 on:
   push:
-  pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ai-production
+  cancel-in-progress: false
+
 jobs:
-  quality:
+  deploy:
+    name: Trien khai AI
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Trien khai len Google Compute Engine
+        uses: appleboy/ssh-action@v1.2.5
         with:
-          python-version: "3.12"
-          cache: pip
-      - run: python -m pip install -r requirements-dev.txt
-      - run: ruff check app tests scripts
-      - run: ruff format --check app tests scripts
-      - run: mypy app
-      - run: pytest --cov=app --cov-report=term-missing
+          host: ${{ secrets.GCP_VM_HOST }}
+          username: ${{ secrets.GCP_VM_USER }}
+          key: ${{ secrets.GCP_VM_SSH_KEY }}
+          script_stop: true
+          command_timeout: 20m
+          script: |
+            set -eu
+            exec 9>/tmp/sdms-deploy.lock
+            flock -w 900 9 || { echo "Khong the lay khoa trien khai."; exit 1; }
+
+            AI_DIR=/opt/sdms/smart-dormitory-management-system-ai
+            STACK_DIR=/opt/sdms/smart-dormitory-management-system-iot
+            COMPOSE_FILE=deploy/compose.stack.yml
+
+            cd "$AI_DIR"
+            git pull --ff-only origin main
+
+            cd "$STACK_DIR"
+            if sudo docker image inspect sdms-ai:latest >/dev/null 2>&1; then
+              sudo docker tag sdms-ai:latest sdms-ai:rollback
+            fi
+
+            sudo docker compose -f "$COMPOSE_FILE" config --quiet
+            sudo docker compose -f "$COMPOSE_FILE" build ai-service
+            sudo docker compose -f "$COMPOSE_FILE" up -d --no-deps --force-recreate ai-service
+
+            for attempt in $(seq 1 30); do
+              if curl --fail --silent --request POST \
+                http://127.0.0.1:8000/api/sdms/v1/health/ready >/tmp/sdms-ai-health.json; then
+                cat /tmp/sdms-ai-health.json
+                echo "AI da san sang."
+                sudo docker image prune -f
+                exit 0
+              fi
+              sleep 5
+            done
+
+            echo "AI khong san sang sau khi trien khai."
+            sudo docker compose -f "$COMPOSE_FILE" logs --tail=200 ai-service
+            if sudo docker image inspect sdms-ai:rollback >/dev/null 2>&1; then
+              sudo docker tag sdms-ai:rollback sdms-ai:latest
+              sudo docker compose -f "$COMPOSE_FILE" up -d --no-deps --force-recreate ai-service
+              echo "Da rollback AI ve image truoc."
+            fi
+            exit 1
