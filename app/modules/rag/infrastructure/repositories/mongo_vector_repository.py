@@ -158,6 +158,36 @@ class MongoVectorRepository:
         await self._chunks.delete_many({"document_id": document_id})
         return result.modified_count > 0
 
+    async def set_document_availability(self, document_id: str, enabled: bool) -> bool:
+        latest = await self._documents.find_one(
+            {"document_id": document_id, "status": {"$ne": DocumentStatus.DELETED.value}},
+            projection={"version": 1},
+            sort=[("version", DESCENDING)],
+        )
+        if not latest:
+            return False
+
+        now = datetime.now(UTC)
+        await self._documents.update_many(
+            {"document_id": document_id, "status": {"$ne": DocumentStatus.DELETED.value}},
+            {"$set": {"status": DocumentStatus.INACTIVE.value, "updated_at": now}},
+        )
+        await self._chunks.update_many(
+            {"document_id": document_id},
+            {"$set": {"status": DocumentStatus.INACTIVE.value}},
+        )
+        if enabled:
+            version = int(latest["version"])
+            await self._documents.update_one(
+                {"document_id": document_id, "version": version},
+                {"$set": {"status": DocumentStatus.ACTIVE.value, "updated_at": now}},
+            )
+            await self._chunks.update_many(
+                {"document_id": document_id, "document_version": version},
+                {"$set": {"status": DocumentStatus.ACTIVE.value}},
+            )
+        return True
+
     async def search(
         self, query_vector: list[float], limit: int, num_candidates: int
     ) -> list[RetrievedChunk]:

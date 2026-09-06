@@ -92,6 +92,12 @@ class DocumentSearchRequest(BaseModel):
     offset: int = Field(default=0, ge=0)
 
 
+class DocumentAvailabilityRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    enabled: bool
+
+
 class ErrorResponse(BaseModel):
     code: str
     message: str

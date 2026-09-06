@@ -8,6 +8,7 @@ from app.api.dependencies import ContainerDependency
 from app.modules.rag.api.schemas import (
     ChatRequest,
     ChatResponse,
+    DocumentAvailabilityRequest,
     DocumentListResponse,
     DocumentResponse,
     DocumentSearchRequest,
@@ -99,4 +100,19 @@ async def list_documents(
 async def delete_document(document_id: str, container: ContainerDependency) -> Response:
     assert container.delete_document is not None
     await container.delete_document.execute(document_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.patch(
+    "/documents/{document_id}/availability",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Include or exclude a document from RAG retrieval",
+)
+async def set_document_availability(
+    document_id: str,
+    payload: DocumentAvailabilityRequest,
+    container: ContainerDependency,
+) -> Response:
+    assert container.set_document_availability is not None
+    await container.set_document_availability.execute(document_id, payload.enabled)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

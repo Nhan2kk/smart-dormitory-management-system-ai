@@ -12,6 +12,7 @@ from app.modules.rag.application.use_cases.ask_question import AskQuestion
 from app.modules.rag.application.use_cases.delete_document import DeleteDocument
 from app.modules.rag.application.use_cases.ingest_document import IngestDocument
 from app.modules.rag.application.use_cases.list_documents import ListDocuments
+from app.modules.rag.application.use_cases.set_document_availability import SetDocumentAvailability
 from app.modules.rag.domain.services.text_chunker import TextChunker
 from app.modules.rag.infrastructure.parsers import ParserRegistry
 from app.modules.rag.infrastructure.providers import OpenAIEmbeddingProvider, OpenAILlmProvider
@@ -31,6 +32,7 @@ class Container:
         self.ingest_document: IngestDocument | None = None
         self.delete_document: DeleteDocument | None = None
         self.list_documents: ListDocuments | None = None
+        self.set_document_availability: SetDocumentAvailability | None = None
         self.missing_configuration = settings.validate_runtime_secrets()
 
     @property
@@ -97,6 +99,7 @@ class Container:
         )
         self.delete_document = DeleteDocument(self.repository)
         self.list_documents = ListDocuments(self.repository)
+        self.set_document_availability = SetDocumentAvailability(self.repository)
 
     async def shutdown(self) -> None:
         if self.openai_client is not None:

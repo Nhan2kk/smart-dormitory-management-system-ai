@@ -84,6 +84,9 @@ class FakeRepository:
     async def soft_delete_document(self, document_id: str) -> bool:
         return any(item.id == document_id for item in self.documents)
 
+    async def set_document_availability(self, document_id: str, enabled: bool) -> bool:
+        return any(item.id == document_id for item in self.documents)
+
     async def search(
         self, query_vector: list[float], limit: int, num_candidates: int
     ) -> list[RetrievedChunk]:
