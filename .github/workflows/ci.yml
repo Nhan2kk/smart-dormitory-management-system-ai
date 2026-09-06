@@ -18,13 +18,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      - name: Kiem tra cau hinh ket noi
+        shell: bash
+        env:
+          VM_HOST: ${{ secrets.GCP_VM_HOST }}
+          VM_USER: ${{ secrets.GCP_VM_USER }}
+          VM_KEY: ${{ secrets.GCP_VM_SSH_KEY }}
+        run: |
+          test -n "$VM_HOST" || { echo "::error::Thieu secret GCP_VM_HOST"; exit 1; }
+          test -n "$VM_USER" || { echo "::error::Thieu secret GCP_VM_USER"; exit 1; }
+          test -n "$VM_KEY" || { echo "::error::Thieu secret GCP_VM_SSH_KEY"; exit 1; }
       - name: Trien khai len Google Compute Engine
         uses: appleboy/ssh-action@v1.2.5
         with:
           host: ${{ secrets.GCP_VM_HOST }}
           username: ${{ secrets.GCP_VM_USER }}
           key: ${{ secrets.GCP_VM_SSH_KEY }}
-          script_stop: true
           command_timeout: 20m
           script: |
             set -eu
