@@ -7,6 +7,10 @@ from app.modules.rag.domain.entities.chunk import RetrievedChunk
 
 
 class InteractionRepository(Protocol):
+    async def get_recent_messages(
+        self, conversation_id: str, user_id: str | None, limit: int
+    ) -> list[tuple[str, str]]: ...
+
     async def save_interaction(
         self,
         conversation_id: str,

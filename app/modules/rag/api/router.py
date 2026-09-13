@@ -27,6 +27,8 @@ async def ask_question(payload: ChatRequest, container: ContainerDependency) -> 
             question=payload.question,
             conversation_id=payload.conversation_id,
             user_id=payload.user_id,
+            response_tone=payload.response_tone,
+            response_language=payload.response_language,
         )
     )
     return ChatResponse.from_entity(answer)

@@ -2,6 +2,7 @@
 
 from dataclasses import asdict
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -15,6 +16,8 @@ class ChatRequest(BaseModel):
     question: str = Field(min_length=2, max_length=2000)
     conversation_id: str | None = Field(default=None, min_length=1, max_length=100)
     user_id: str | None = Field(default=None, min_length=1, max_length=100)
+    response_tone: Literal["friendly", "concise", "formal"] = "friendly"
+    response_language: Literal["vi", "en"] = "vi"
 
     @field_validator("question")
     @classmethod

@@ -236,6 +236,18 @@ class MongoVectorRepository:
                 "Tìm kiếm vector thất bại; hãy kiểm tra Atlas Vector Search index."
             ) from exc
 
+    async def get_recent_messages(
+        self, conversation_id: str, user_id: str | None, limit: int
+    ) -> list[tuple[str, str]]:
+        query: dict[str, Any] = {"conversation_id": conversation_id, "user_id": user_id}
+        cursor = (
+            self._interactions.find(query, {"question": 1, "answer": 1})
+            .sort("created_at", DESCENDING)
+            .limit(limit)
+        )
+        messages = [(item["question"], item["answer"]) async for item in cursor]
+        return list(reversed(messages))
+
     async def save_interaction(
         self,
         conversation_id: str,

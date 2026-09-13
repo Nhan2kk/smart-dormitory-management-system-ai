@@ -62,12 +62,28 @@ class OpenAILlmProvider:
         prompt_path = Path(__file__).parents[1] / "prompts" / "system.txt"
         self._instructions = prompt_path.read_text(encoding="utf-8").strip()
 
-    async def answer(self, question: str, context: str) -> str:
+    async def answer(
+        self,
+        question: str,
+        context: str,
+        response_tone: str = "friendly",
+        response_language: str = "vi",
+    ) -> str:
+        language_instruction = (
+            "Trả lời bằng tiếng Anh." if response_language == "en" else "Trả lời bằng tiếng Việt."
+        )
+        tone_instructions = {
+            "friendly": "Giọng điệu thân thiện và chuyên nghiệp.",
+            "concise": "Trả lời ngắn gọn và trực tiếp.",
+            "formal": "Giọng điệu trang trọng.",
+        }
         user_content = (
             "CÂU HỎI:\n"
             f"{question}\n\n"
             "NGUỒN THAM KHẢO ĐƯỢC TRUY XUẤT:\n"
             f"{context}\n\n"
+            f"{language_instruction}\n"
+            f"{tone_instructions.get(response_tone, tone_instructions['friendly'])}\n"
             "Trả lời bằng tiếng Việt và dẫn nguồn [S1], [S2] khi sử dụng."
         )
         try:

@@ -40,3 +40,38 @@ async def test_no_context_does_not_call_llm() -> None:
     assert result.grounded is False
     assert result.citations == ()
     assert llm.context is None
+
+
+@pytest.mark.asyncio
+async def test_follow_up_question_includes_same_user_conversation_history() -> None:
+    chunk = RetrievedChunk(
+        id="chunk-1",
+        document_id="doc-1",
+        document_version=1,
+        filename="noi-quy.pdf",
+        content="Sinh viên phải về trước 23 giờ.",
+        score=0.91,
+        page_number=3,
+    )
+    repository = FakeRepository([chunk])
+    await repository.save_interaction(
+        "conversation-1",
+        "user-1",
+        "Mấy giờ đóng cửa?",
+        "Ký túc xá đóng cửa lúc 23 giờ.",
+        [chunk],
+        True,
+    )
+    llm = FakeLlmProvider()
+    use_case = AskQuestion(repository, repository, FakeEmbeddingProvider(), llm, 5, 100, 0.5)
+
+    await use_case.execute(
+        AskQuestionCommand(
+            question="Nếu về muộn thì sao?",
+            conversation_id="conversation-1",
+            user_id="user-1",
+        )
+    )
+
+    assert llm.question and "Mấy giờ đóng cửa?" in llm.question
+    assert "Nếu về muộn thì sao?" in llm.question

@@ -19,9 +19,17 @@ class FakeLlmProvider:
     def __init__(self, answer: str = "Câu trả lời có nguồn [S1].") -> None:
         self.result = answer
         self.context: str | None = None
+        self.question: str | None = None
 
-    async def answer(self, question: str, context: str) -> str:
-        del question
+    async def answer(
+        self,
+        question: str,
+        context: str,
+        response_tone: str = "friendly",
+        response_language: str = "vi",
+    ) -> str:
+        del response_tone, response_language
+        self.question = question
         self.context = context
         return self.result
 
@@ -113,6 +121,16 @@ class FakeRepository:
             }
         )
         return "interaction-1"
+
+    async def get_recent_messages(
+        self, conversation_id: str, user_id: str | None, limit: int
+    ) -> list[tuple[str, str]]:
+        matches = [
+            (item["question"], item["answer"])
+            for item in self.interactions
+            if item["conversation_id"] == conversation_id and item["user_id"] == user_id
+        ]
+        return matches[-limit:]
 
     async def add_feedback(self, interaction_id: str, rating: int, comment: str | None) -> bool:
         del interaction_id, rating, comment

@@ -32,7 +32,20 @@ class AskQuestion:
 
     async def execute(self, command: AskQuestionCommand) -> RagAnswer:
         conversation_id = command.conversation_id or str(uuid4())
-        vector = await self._embeddings.embed_query(command.question)
+        recent_messages = (
+            await self._interactions.get_recent_messages(conversation_id, command.user_id, 3)
+            if command.conversation_id
+            else []
+        )
+        history = "\n".join(
+            f"Người dùng: {question}\nTrợ lý: {answer}" for question, answer in recent_messages
+        )
+        contextual_question = (
+            f"Lịch sử hội thoại:\n{history}\n\nCâu hỏi hiện tại: {command.question}"
+            if history
+            else command.question
+        )
+        vector = await self._embeddings.embed_query(contextual_question)
         chunks = await self._repository.search(vector, self._retrieval_limit, self._num_candidates)
         chunks = [chunk for chunk in chunks if chunk.score >= self._min_score]
         if not chunks:
@@ -70,7 +83,12 @@ class AskQuestion:
                     section=chunk.section,
                 )
             )
-        answer = await self._llm.answer(command.question, "\n\n".join(context_parts))
+        answer = await self._llm.answer(
+            contextual_question,
+            "\n\n".join(context_parts),
+            command.response_tone,
+            command.response_language,
+        )
         interaction_id = await self._interactions.save_interaction(
             conversation_id, command.user_id, command.question, answer, chunks, True
         )

@@ -17,3 +17,5 @@ class AskQuestionCommand:
     question: str
     conversation_id: str | None = None
     user_id: str | None = None
+    response_tone: str = "friendly"
+    response_language: str = "vi"
