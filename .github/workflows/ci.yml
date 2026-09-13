@@ -48,6 +48,7 @@ jobs:
             git pull --ff-only origin main
 
             cd "$STACK_DIR"
+            git pull --ff-only origin main
             if sudo docker image inspect sdms-ai:latest >/dev/null 2>&1; then
               sudo docker tag sdms-ai:latest sdms-ai:rollback
             fi
