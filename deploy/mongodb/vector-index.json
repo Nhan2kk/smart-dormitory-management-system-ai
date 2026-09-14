@@ -1,11 +1,11 @@
 {
-  "name": "rag_vector_index",
+  "name": "rag_gemini_vector_index",
   "type": "vectorSearch",
   "definition": {
     "fields": [
       {
         "type": "vector",
-        "path": "embedding",
+        "path": "gemini_embedding",
         "numDimensions": 1536,
         "similarity": "cosine"
       },

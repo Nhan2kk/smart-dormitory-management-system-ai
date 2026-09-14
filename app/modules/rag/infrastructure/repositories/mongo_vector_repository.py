@@ -76,7 +76,7 @@ class MongoVectorRepository:
                     "position": chunk.position,
                     "filename": filename,
                     "content": chunk.content,
-                    "embedding": chunk.embedding,
+                    "gemini_embedding": chunk.embedding,
                     "page_number": chunk.page_number,
                     "section": chunk.section,
                     "metadata": chunk.metadata,
@@ -195,7 +195,7 @@ class MongoVectorRepository:
             {
                 "$vectorSearch": {
                     "index": self._vector_index,
-                    "path": "embedding",
+                    "path": "gemini_embedding",
                     "queryVector": query_vector,
                     "numCandidates": max(num_candidates, limit),
                     "limit": limit,

@@ -18,13 +18,13 @@ async def liveness() -> dict[str, str]:
 async def readiness(request: Request, response: Response) -> dict[str, Any]:
     container: Container = request.app.state.container
     database_ready = await container.check_database()
-    openai_ready = container.check_openai()
-    ready = container.ready and database_ready and openai_ready
+    gemini_ready = container.check_gemini()
+    ready = container.ready and database_ready and gemini_ready
     if not ready:
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     return {
         "status": "ready" if ready else "not_ready",
         "database": database_ready,
-        "openai": openai_ready,
+        "gemini": gemini_ready,
         "missing_configuration": container.missing_configuration,
     }

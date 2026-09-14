@@ -4,7 +4,7 @@ The Spring Boot application owns users, authorization and operational dormitory 
 This service owns AI orchestration and the regulation knowledge index. Source documents
 remain the system of record; vector entries are reproducible derived data.
 
-Embeddings and answer generation use the OpenAI API. The API key is injected at runtime
+Embeddings and answer generation use the Gemini API. The API key is injected at runtime
 and never stored in source control. MongoDB Atlas stores document metadata, vector chunks
 and interaction history; it does not generate answers.
 

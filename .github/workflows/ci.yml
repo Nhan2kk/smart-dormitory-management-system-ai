@@ -55,6 +55,13 @@ jobs:
 
             sudo docker compose -f "$COMPOSE_FILE" config --quiet
             sudo docker compose -f "$COMPOSE_FILE" build ai-service
+
+            # Keep the old service running until the Gemini index and vectors are ready.
+            sudo docker compose -f "$COMPOSE_FILE" run --rm --no-deps \
+              ai-service python scripts/create_vector_index.py
+            sudo docker compose -f "$COMPOSE_FILE" run --rm --no-deps \
+              ai-service python scripts/reembed_existing_chunks.py
+
             sudo docker compose -f "$COMPOSE_FILE" up -d --no-deps --force-recreate ai-service
 
             for attempt in $(seq 1 30); do

@@ -31,11 +31,11 @@ class Settings(BaseSettings):
 
     mongodb_uri: SecretStr = SecretStr("")
     mongodb_database: str = "smart_dormitory_ai"
-    mongodb_vector_index: str = "rag_vector_index"
+    mongodb_gemini_vector_index: str = "rag_gemini_vector_index"
 
-    openai_api_key: SecretStr = SecretStr("")
-    openai_llm_model: str = "gpt-5.6-luna"
-    openai_embedding_model: str = "text-embedding-3-small"
+    gemini_api_key: SecretStr = SecretStr("")
+    gemini_llm_model: str = "gemini-2.5-flash"
+    gemini_embedding_model: str = "gemini-embedding-001"
     embedding_dimensions: int = Field(default=1536, ge=1, le=8192)
 
     chunk_size: int = Field(default=1200, ge=200, le=12000)
@@ -72,8 +72,8 @@ class Settings(BaseSettings):
         missing: list[str] = []
         if not self.mongodb_uri.get_secret_value():
             missing.append("MONGODB_URI")
-        if not self.openai_api_key.get_secret_value():
-            missing.append("OPENAI_API_KEY")
+        if not self.gemini_api_key.get_secret_value():
+            missing.append("GEMINI_API_KEY")
         if self.app_env in {"staging", "production"} and not self.service_auth_enabled:
             missing.append("SERVICE_AUTH_ENABLED=true")
         if self.service_auth_enabled and not self.internal_service_token.get_secret_value():

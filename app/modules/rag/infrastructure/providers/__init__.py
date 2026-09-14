@@ -1,8 +1,8 @@
 """LLM and embedding provider adapters."""
 
-from app.modules.rag.infrastructure.providers.openai_provider import (
-    OpenAIEmbeddingProvider,
-    OpenAILlmProvider,
+from app.modules.rag.infrastructure.providers.gemini_provider import (
+    GeminiEmbeddingProvider,
+    GeminiLlmProvider,
 )
 
-__all__ = ["OpenAIEmbeddingProvider", "OpenAILlmProvider"]
+__all__ = ["GeminiEmbeddingProvider", "GeminiLlmProvider"]

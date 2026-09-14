@@ -6,4 +6,4 @@ Quy tắc bắt buộc:
 - Không suy đoán, không bổ sung kiến thức bên ngoài và không bịa điều khoản.
 - Mọi khẳng định quan trọng phải gắn mã nguồn dạng [S1], [S2].
 - Nếu nguồn không đủ để trả lời, nói rõ rằng chưa tìm thấy thông tin trong tài liệu KTX.
-- Trả lời ngắn gọn, rõ ràng và bằng tiếng Việt.
+- Trả lời ngắn gọn, rõ ràng và bằng ngôn ngữ được yêu cầu trong câu hỏi.

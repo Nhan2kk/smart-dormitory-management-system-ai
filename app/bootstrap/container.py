@@ -3,7 +3,7 @@
 import logging
 from typing import Any
 
-from openai import AsyncOpenAI
+from google import genai
 from pymongo import AsyncMongoClient
 
 from app.core.settings import Settings
@@ -15,7 +15,7 @@ from app.modules.rag.application.use_cases.list_documents import ListDocuments
 from app.modules.rag.application.use_cases.set_document_availability import SetDocumentAvailability
 from app.modules.rag.domain.services.text_chunker import TextChunker
 from app.modules.rag.infrastructure.parsers import ParserRegistry
-from app.modules.rag.infrastructure.providers import OpenAIEmbeddingProvider, OpenAILlmProvider
+from app.modules.rag.infrastructure.providers import GeminiEmbeddingProvider, GeminiLlmProvider
 from app.modules.rag.infrastructure.repositories import MongoVectorRepository
 
 logger = logging.getLogger(__name__)
@@ -25,7 +25,7 @@ class Container:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
         self.mongo_client: AsyncMongoClient[Any] | None = None
-        self.openai_client: AsyncOpenAI | None = None
+        self.gemini_client: genai.Client | None = None
         self.repository: MongoVectorRepository | None = None
         self.ask_question: AskQuestion | None = None
         self.add_feedback: AddFeedback | None = None
@@ -40,7 +40,7 @@ class Container:
         return (
             not self.missing_configuration
             and self.repository is not None
-            and self.openai_client is not None
+            and self.gemini_client is not None
         )
 
     async def startup(self) -> None:
@@ -60,24 +60,20 @@ class Container:
         self.repository = MongoVectorRepository(
             self.mongo_client,
             self.settings.mongodb_database,
-            self.settings.mongodb_vector_index,
+            self.settings.mongodb_gemini_vector_index,
         )
         await self.repository.ping()
         await self.repository.ensure_regular_indexes()
 
-        self.openai_client = AsyncOpenAI(
-            api_key=self.settings.openai_api_key.get_secret_value(),
-            timeout=120.0,
-            max_retries=2,
-        )
-        embeddings = OpenAIEmbeddingProvider(
-            self.openai_client,
-            self.settings.openai_embedding_model,
+        self.gemini_client = genai.Client(api_key=self.settings.gemini_api_key.get_secret_value())
+        embeddings = GeminiEmbeddingProvider(
+            self.gemini_client,
+            self.settings.gemini_embedding_model,
             self.settings.embedding_dimensions,
         )
-        llm = OpenAILlmProvider(
-            self.openai_client,
-            self.settings.openai_llm_model,
+        llm = GeminiLlmProvider(
+            self.gemini_client,
+            self.settings.gemini_llm_model,
             self.settings.llm_max_output_tokens,
         )
         self.ask_question = AskQuestion(
@@ -102,8 +98,8 @@ class Container:
         self.set_document_availability = SetDocumentAvailability(self.repository)
 
     async def shutdown(self) -> None:
-        if self.openai_client is not None:
-            await self.openai_client.close()
+        if self.gemini_client is not None:
+            await self.gemini_client.aio.aclose()
         if self.mongo_client is not None:
             await self.mongo_client.close()
 
@@ -116,6 +112,6 @@ class Container:
             return False
         return True
 
-    def check_openai(self) -> bool:
+    def check_gemini(self) -> bool:
         """Check configuration without spending tokens on a readiness probe."""
-        return self.openai_client is not None
+        return self.gemini_client is not None

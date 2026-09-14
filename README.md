@@ -1,8 +1,8 @@
 # Smart Dormitory AI Service
 
 Microservice RAG hỏi đáp nội quy cho hệ thống quản lý ký túc xá. Service dùng MongoDB
-Atlas Vector Search để truy xuất tri thức, OpenAI Embeddings để tạo vector và OpenAI
-Responses API để sinh câu trả lời có dẫn nguồn.
+Atlas Vector Search để truy xuất tri thức và Gemini API để tạo embedding cũng như sinh
+câu trả lời có dẫn nguồn.
 
 ## Chức năng hiện có
 
@@ -21,9 +21,9 @@ Responses API để sinh câu trả lời có dẫn nguồn.
 ```text
 React -> Spring Boot -> FastAPI AI Service
                             |-- MongoDB Atlas Vector Search
-                            `-- OpenAI API
-                                |-- Responses API
-                                `-- text-embedding-3-small
+                            `-- Gemini API
+                                |-- gemini-2.5-flash
+                                `-- gemini-embedding-001
 ```
 
 Spring Boot sở hữu tài khoản, phân quyền và dữ liệu nghiệp vụ. AI service chỉ sở hữu tài
@@ -40,15 +40,22 @@ liệu, vector index và lịch sử tương tác AI. Xem [tài liệu kiến tr
 .\.venv\Scripts\python.exe scripts\create_vector_index.py
 ```
 
-Index mặc định có 1536 chiều, khớp với `text-embedding-3-small`. Nếu trước đây đã tạo
-index 768 chiều hoặc đổi model/số chiều, phải xóa dữ liệu embedding cũ và tạo lại vector
-index trước khi ingest tài liệu.
+Index Gemini mặc định có 1536 chiều và dùng trường `gemini_embedding`, tách biệt với
+index/vector OpenAI trước đây. Không xóa index hay vector cũ. Sau khi tạo index, chạy
+script tái tạo embedding cho tài liệu đã có:
 
-## 2. Tạo OpenAI API key
+```powershell
+.\.venv\Scripts\python.exe scripts\reembed_existing_chunks.py
+```
 
-Tạo project key trong OpenAI Platform. Chỉ dán key vào `.env`; không dán vào
+Script có thể chạy lại nếu bị gián đoạn. Nếu đổi `EMBEDDING_DIMENSIONS` hoặc model
+embedding về sau, cần một index và bộ vector mới tương ứng; không trộn các model.
+
+## 2. Tạo Gemini API key
+
+Tạo API key trong Google AI Studio. Chỉ dán key vào `.env`; không dán vào
 `.env.example`, mã nguồn, ảnh chụp màn hình hay commit Git. Nên đặt giới hạn ngân sách
-và theo dõi usage cho project trên OpenAI Platform.
+và theo dõi usage của project.
 
 ## 3. Cấu hình môi trường
 
@@ -56,13 +63,14 @@ Sao chép `.env.example` thành `.env`, sau đó điền:
 
 ```env
 MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/
-OPENAI_API_KEY=<openai-project-key>
-OPENAI_LLM_MODEL=gpt-5.6-luna
-OPENAI_EMBEDDING_MODEL=text-embedding-3-small
+GEMINI_API_KEY=<gemini-api-key>
+GEMINI_LLM_MODEL=gemini-2.5-flash
+GEMINI_EMBEDDING_MODEL=gemini-embedding-001
+MONGODB_GEMINI_VECTOR_INDEX=rag_gemini_vector_index
 EMBEDDING_DIMENSIONS=1536
 ```
 
-`OPENAI_API_KEY` là key gọi model và có tính phí theo usage. `INTERNAL_SERVICE_TOKEN` là
+`GEMINI_API_KEY` là key gọi model và có thể tính phí theo usage. `INTERNAL_SERVICE_TOKEN` là
 secret riêng để Spring Boot xác thực với AI service; hai giá trị này không thay thế nhau.
 
 Khi chạy local trực tiếp, có thể giữ:
@@ -93,7 +101,7 @@ Các địa chỉ chính:
 - Liveness: `POST http://localhost:8000/api/sdms/v1/health/live`
 - Readiness: `POST http://localhost:8000/api/sdms/v1/health/ready`
 
-Readiness chỉ xác nhận OpenAI client đã được cấu hình, không gọi model để tránh tốn token.
+Readiness chỉ xác nhận Gemini client đã được cấu hình, không gọi model để tránh tốn token.
 Key sai hoặc hết quota sẽ được phát hiện ở lần ingest/hỏi đáp đầu tiên.
 
 ## API
@@ -106,7 +114,7 @@ Key sai hoặc hết quota sẽ được phát hiện ở lần ingest/hỏi đ�
 | `POST` | `/api/sdms/v1/chat` | Hỏi nội quy bằng RAG |
 | `POST` | `/api/sdms/v1/interactions/{id}/feedback` | Đánh giá câu trả lời |
 | `POST` | `/api/sdms/v1/health/live` | Kiểm tra process |
-| `POST` | `/api/sdms/v1/health/ready` | Kiểm tra MongoDB và cấu hình OpenAI |
+| `POST` | `/api/sdms/v1/health/ready` | Kiểm tra MongoDB và cấu hình Gemini |
 
 Mọi thông báo lỗi và cảnh báo do ứng dụng trả về đều sử dụng tiếng Việt. Thuộc tính
 `code` vẫn dùng định danh kỹ thuật ổn định để Spring Boot xử lý theo chương trình. Ví dụ:
@@ -149,8 +157,14 @@ pytest --cov=app --cov-report=term-missing
 docker compose -f deploy/compose/docker-compose.ai.yml up --build
 ```
 
-Compose đọc `MONGODB_URI` và `OPENAI_API_KEY` từ `.env`. Ở production, nên inject chúng
+Compose đọc `MONGODB_URI` và `GEMINI_API_KEY` từ `.env`. Ở production, nên inject chúng
 từ secret manager thay vì lưu file `.env` trên server.
+
+Khi đổi từ OpenAI sang Gemini trên server: cập nhật `.env` của AI service với
+`GEMINI_API_KEY`, cài/deploy image AI mới, chạy `scripts/create_vector_index.py`,
+chạy `scripts/reembed_existing_chunks.py`, rồi kiểm tra `/health/ready` và chat.
+Chỉ recreate container mà không tạo index và tái tạo vector sẽ không truy xuất được
+tài liệu cũ.
 
 ## Phạm vi tương lai
 
