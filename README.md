@@ -37,7 +37,7 @@ liệu, vector index và lịch sử tương tác AI. Xem [tài liệu kiến tr
 4. Tạo Vector Search index sau khi cấu hình `.env`:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts\create_vector_index.py
+.\.venv\Scripts\python.exe -m scripts.create_vector_index
 ```
 
 Index Gemini mặc định có 1536 chiều và dùng trường `gemini_embedding`, tách biệt với
@@ -45,7 +45,7 @@ index/vector OpenAI trước đây. Không xóa index hay vector cũ. Sau khi t�
 script tái tạo embedding cho tài liệu đã có:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts\reembed_existing_chunks.py
+.\.venv\Scripts\python.exe -m scripts.reembed_existing_chunks
 ```
 
 Script có thể chạy lại nếu bị gián đoạn. Nếu đổi `EMBEDDING_DIMENSIONS` hoặc model
