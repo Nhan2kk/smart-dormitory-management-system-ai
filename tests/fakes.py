@@ -16,10 +16,14 @@ class FakeEmbeddingProvider:
 
 
 class FakeLlmProvider:
-    def __init__(self, answer: str = "Câu trả lời có nguồn [S1].") -> None:
+    def __init__(
+        self, answer: str = "Câu trả lời có nguồn [S1].", general_question: bool = False
+    ) -> None:
         self.result = answer
         self.context: str | None = None
         self.question: str | None = None
+        self.general_question: str | None = None
+        self.is_general = general_question
 
     async def answer(
         self,
@@ -32,6 +36,20 @@ class FakeLlmProvider:
         self.question = question
         self.context = context
         return self.result
+
+    async def answer_general(
+        self,
+        question: str,
+        response_tone: str = "friendly",
+        response_language: str = "vi",
+    ) -> str:
+        del response_tone, response_language
+        self.general_question = question
+        return self.result
+
+    async def is_general_question(self, question: str) -> bool:
+        del question
+        return self.is_general
 
 
 class FakeRepository:

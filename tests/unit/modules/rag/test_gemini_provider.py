@@ -11,6 +11,7 @@ class FakeModels:
     def __init__(self) -> None:
         self.embedding_requests: list[dict[str, Any]] = []
         self.generation_requests: list[dict[str, Any]] = []
+        self.response_text = "Về trước 23 giờ [S1]."
 
     async def embed_content(self, **kwargs: Any) -> Any:
         self.embedding_requests.append(kwargs)
@@ -20,7 +21,7 @@ class FakeModels:
 
     async def generate_content(self, **kwargs: Any) -> Any:
         self.generation_requests.append(kwargs)
-        return SimpleNamespace(text="Về trước 23 giờ [S1].")
+        return SimpleNamespace(text=self.response_text)
 
 
 class FakeGemini:
@@ -62,3 +63,29 @@ async def test_gemini_llm_provider_uses_system_prompt_and_language() -> None:
     assert "tiếng Anh" in request["contents"]
     assert request["config"].system_instruction
     assert request["config"].max_output_tokens == 200
+
+
+@pytest.mark.asyncio
+async def test_gemini_general_answer_does_not_use_regulations_only_prompt() -> None:
+    fake_client = FakeGemini()
+    provider = GeminiLlmProvider(cast(genai.Client, fake_client), "gemini-2.5-flash", 200)
+
+    answer = await provider.answer_general("What is the capital of France?", "concise", "en")
+
+    request = fake_client.aio.models.generation_requests[0]
+    assert "What is the capital of France?" in request["contents"]
+    assert "tiếng Anh" in request["contents"]
+    assert "kiến thức chung" in request["config"].system_instruction
+    assert "Không tạo mã trích dẫn" in request["config"].system_instruction
+    assert answer.startswith("This is general information")
+
+
+@pytest.mark.asyncio
+async def test_gemini_classifies_general_question_with_short_response() -> None:
+    fake_client = FakeGemini()
+    fake_client.aio.models.response_text = "GENERAL"
+    provider = GeminiLlmProvider(cast(genai.Client, fake_client), "gemini-2.5-flash", 200)
+
+    assert await provider.is_general_question("Thủ đô của Pháp là gì?") is True
+    request = fake_client.aio.models.generation_requests[0]
+    assert request["config"].max_output_tokens == 8

@@ -19,3 +19,5 @@ class AskQuestionCommand:
     user_id: str | None = None
     response_tone: str = "friendly"
     response_language: str = "vi"
+    allow_out_of_scope: bool = False
+    use_regulations: bool = True

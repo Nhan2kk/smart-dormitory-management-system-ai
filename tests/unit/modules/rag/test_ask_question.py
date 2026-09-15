@@ -43,6 +43,85 @@ async def test_no_context_does_not_call_llm() -> None:
 
 
 @pytest.mark.asyncio
+async def test_out_of_scope_question_uses_general_answer_without_citation() -> None:
+    repository = FakeRepository()
+    llm = FakeLlmProvider(
+        "Đây là kiến thức chung, chưa xác minh từ nội quy KTX.", general_question=True
+    )
+    use_case = AskQuestion(repository, repository, FakeEmbeddingProvider(), llm, 5, 100, 0.5)
+
+    result = await use_case.execute(
+        AskQuestionCommand(question="Thủ đô của Pháp là gì?", allow_out_of_scope=True)
+    )
+
+    assert result.answer == llm.result
+    assert result.grounded is False
+    assert result.out_of_scope_answer is True
+    assert result.citations == ()
+    assert llm.general_question == "Thủ đô của Pháp là gì?"
+    assert repository.interactions[-1]["grounded"] is False
+
+
+@pytest.mark.asyncio
+async def test_general_answer_can_run_without_regulations_source() -> None:
+    repository = FakeRepository()
+    llm = FakeLlmProvider("Đây là kiến thức chung.", general_question=True)
+    use_case = AskQuestion(repository, repository, FakeEmbeddingProvider(), llm, 5, 100, 0.5)
+
+    result = await use_case.execute(
+        AskQuestionCommand(
+            question="Thủ đô của Pháp là gì?",
+            allow_out_of_scope=True,
+            use_regulations=False,
+        )
+    )
+
+    assert result.answer == llm.result
+    assert result.out_of_scope_answer is True
+    assert llm.general_question is not None
+
+
+@pytest.mark.asyncio
+async def test_general_question_ignores_incidental_document_match() -> None:
+    chunk = RetrievedChunk(
+        id="chunk-1",
+        document_id="doc-1",
+        document_version=1,
+        filename="noi-quy.pdf",
+        content="Nội quy KTX",
+        score=0.95,
+    )
+    repository = FakeRepository([chunk])
+    llm = FakeLlmProvider("Paris là thủ đô của Pháp (kiến thức chung).", general_question=True)
+    use_case = AskQuestion(repository, repository, FakeEmbeddingProvider(), llm, 5, 100, 0.5)
+
+    result = await use_case.execute(
+        AskQuestionCommand(question="Thủ đô của Pháp là gì?", allow_out_of_scope=True)
+    )
+
+    assert result.answer == llm.result
+    assert result.grounded is False
+    assert result.out_of_scope_answer is True
+    assert result.citations == ()
+    assert llm.general_question == "Thủ đô của Pháp là gì?"
+
+
+@pytest.mark.asyncio
+async def test_dormitory_question_keeps_fallback_when_no_document_matches() -> None:
+    repository = FakeRepository()
+    llm = FakeLlmProvider(general_question=False)
+    use_case = AskQuestion(repository, repository, FakeEmbeddingProvider(), llm, 5, 100, 0.5)
+
+    result = await use_case.execute(
+        AskQuestionCommand(question="KTX đóng cửa lúc mấy giờ?", allow_out_of_scope=True)
+    )
+
+    assert result.grounded is False
+    assert result.out_of_scope_answer is False
+    assert llm.general_question is None
+
+
+@pytest.mark.asyncio
 async def test_follow_up_question_includes_same_user_conversation_history() -> None:
     chunk = RetrievedChunk(
         id="chunk-1",

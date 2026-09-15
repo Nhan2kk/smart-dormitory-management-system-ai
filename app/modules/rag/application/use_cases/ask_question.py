@@ -45,9 +45,32 @@ class AskQuestion:
             if history
             else command.question
         )
-        vector = await self._embeddings.embed_query(contextual_question)
-        chunks = await self._repository.search(vector, self._retrieval_limit, self._num_candidates)
-        chunks = [chunk for chunk in chunks if chunk.score >= self._min_score]
+        general_question = command.allow_out_of_scope and await self._llm.is_general_question(
+            command.question
+        )
+        if general_question:
+            answer = await self._llm.answer_general(
+                command.question, command.response_tone, command.response_language
+            )
+            interaction_id = await self._interactions.save_interaction(
+                conversation_id, command.user_id, command.question, answer, (), False
+            )
+            return RagAnswer(
+                interaction_id=interaction_id,
+                conversation_id=conversation_id,
+                answer=answer,
+                citations=(),
+                grounded=False,
+                out_of_scope_answer=True,
+            )
+
+        chunks = []
+        if command.use_regulations:
+            vector = await self._embeddings.embed_query(contextual_question)
+            chunks = await self._repository.search(
+                vector, self._retrieval_limit, self._num_candidates
+            )
+            chunks = [chunk for chunk in chunks if chunk.score >= self._min_score]
         if not chunks:
             answer = "Chưa tìm thấy thông tin phù hợp trong tài liệu nội quy KTX."
             interaction_id = await self._interactions.save_interaction(

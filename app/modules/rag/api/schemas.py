@@ -18,6 +18,8 @@ class ChatRequest(BaseModel):
     user_id: str | None = Field(default=None, min_length=1, max_length=100)
     response_tone: Literal["friendly", "concise", "formal"] = "friendly"
     response_language: Literal["vi", "en"] = "vi"
+    allow_out_of_scope: bool = False
+    use_regulations: bool = True
 
     @field_validator("question")
     @classmethod
@@ -44,6 +46,7 @@ class ChatResponse(BaseModel):
     answer: str
     citations: list[CitationResponse]
     grounded: bool
+    out_of_scope_answer: bool = False
 
     @classmethod
     def from_entity(cls, entity: RagAnswer) -> "ChatResponse":
@@ -53,6 +56,7 @@ class ChatResponse(BaseModel):
             answer=entity.answer,
             citations=[CitationResponse(**asdict(citation)) for citation in entity.citations],
             grounded=entity.grounded,
+            out_of_scope_answer=entity.out_of_scope_answer,
         )
 
 

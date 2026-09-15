@@ -12,3 +12,4 @@ class RagAnswer:
     answer: str
     citations: tuple[Citation, ...]
     grounded: bool
+    out_of_scope_answer: bool = False
