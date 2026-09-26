@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0.0",
+  "exportedAt": "2026-09-25T16:55:56.078261+00:00",
+  "totalRecords": 4320,
+  "targetRoom": "A101",
+  "format": "parquet + json",
+  "files": {
+    "real_normal_json": {
+      "path": "real_normal.json",
+      "records": 4320,
+      "sha256": "98b2ab9da88b540fc2a70ad23dae78e9abe981d34323857163af91c9fbecddff",
+      "sizeBytes": 1937918
+    },
+    "real_normal_parquet": {
+      "path": "real_normal.parquet",
+      "records": 4320,
+      "sha256": "afc23b384a341eab2eb0ee043ac37d9c846cabbe91b0374d79994d0d492e6073",
+      "sizeBytes": 130189
+    }
+  },
+  "columns": [
+    "room_code",
+    "deviceId",
+    "timestamp",
+    "is_anomaly",
+    "consumptionKwh",
+    "peakPowerW",
+    "avgPowerW",
+    "minVoltageV",
+    "avgVoltageV",
+    "maxCurrentA",
+    "consumptionM3",
+    "consumptionLiters",
+    "activeMinutes",
+    "avgFlowRateLpm",
+    "peakFlowRateLpm"
+  ],
+  "summary": {
+    "minTimestamp": "2026-03-01T00:00:00+00:00",
+    "maxTimestamp": "2026-08-27T23:00:00+00:00",
+    "meanElectricityKwh": 0.3297530092592592,
+    "meanWaterLiters": 46.080185185185194
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "model_version": "v1.2.0-iforest",
+  "created_at": "2026-09-25T16:52:14.214476+00:00",
+  "train_samples_count": 5868,
+  "random_seed": 42,
+  "contamination": 0.01,
+  "features": {
+    "electricity": [
+      "consumptionKwh",
+      "avgPowerW",
+      "peakPowerW",
+      "kwhPerOccupant",
+      "rollingMean1h",
+      "rollingMean24h",
+      "rollingMean7d",
+      "sameHourPreviousWeek",
+      "hourOfDay",
+      "isWeekend"
+    ],
+    "water": [
+      "consumptionLiters",
+      "activeMinutes",
+      "avgFlowRateLpm",
+      "peakFlowRateLpm",
+      "litersPerOccupant",
+      "rollingMean1h",
+      "rollingMean24h",
+      "rollingMean7d",
+      "sameHourPreviousWeek",
+      "hourOfDay",
+      "isWeekend"
+    ]
+  },
+  "artifacts": {
+    "isolation_forest_electricity": {
+      "file": "isolation_forest_electricity.joblib",
+      "sha256": "8eecfd1f733573c6336a4a918ccf0ad039355257d30a0e0b9a6ff61ed6dee983",
+      "input_dim": 17
+    },
+    "isolation_forest_water": {
+      "file": "isolation_forest_water.joblib",
+      "sha256": "dd18229483b60bf1bbfaff9138a5b300b83cddc4f46863aec45741e0db5cb1dc",
+      "input_dim": 16
+    }
+  }
+}
