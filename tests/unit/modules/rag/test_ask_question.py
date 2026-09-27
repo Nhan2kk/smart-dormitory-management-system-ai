@@ -107,7 +107,7 @@ async def test_general_question_ignores_incidental_document_match() -> None:
 
 
 @pytest.mark.asyncio
-async def test_dormitory_question_keeps_fallback_when_no_document_matches() -> None:
+async def test_dormitory_question_uses_out_of_scope_answer_when_no_document_matches() -> None:
     repository = FakeRepository()
     llm = FakeLlmProvider(general_question=False)
     use_case = AskQuestion(repository, repository, FakeEmbeddingProvider(), llm, 5, 100, 0.5)
@@ -115,6 +115,21 @@ async def test_dormitory_question_keeps_fallback_when_no_document_matches() -> N
     result = await use_case.execute(
         AskQuestionCommand(question="KTX đóng cửa lúc mấy giờ?", allow_out_of_scope=True)
     )
+
+    assert result.grounded is False
+    assert result.out_of_scope_answer is True
+    assert result.citations == ()
+    assert llm.general_question == "KTX đóng cửa lúc mấy giờ?"
+    assert repository.interactions[-1]["grounded"] is False
+
+
+@pytest.mark.asyncio
+async def test_dormitory_question_without_out_of_scope_still_uses_fallback() -> None:
+    repository = FakeRepository()
+    llm = FakeLlmProvider(general_question=False)
+    use_case = AskQuestion(repository, repository, FakeEmbeddingProvider(), llm, 5, 100, 0.5)
+
+    result = await use_case.execute(AskQuestionCommand(question="KTX đóng cửa lúc mấy giờ?"))
 
     assert result.grounded is False
     assert result.out_of_scope_answer is False

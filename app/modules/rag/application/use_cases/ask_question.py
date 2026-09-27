@@ -49,20 +49,7 @@ class AskQuestion:
             command.question
         )
         if general_question:
-            answer = await self._llm.answer_general(
-                command.question, command.response_tone, command.response_language
-            )
-            interaction_id = await self._interactions.save_interaction(
-                conversation_id, command.user_id, command.question, answer, (), False
-            )
-            return RagAnswer(
-                interaction_id=interaction_id,
-                conversation_id=conversation_id,
-                answer=answer,
-                citations=(),
-                grounded=False,
-                out_of_scope_answer=True,
-            )
+            return await self._answer_out_of_scope(command, conversation_id)
 
         chunks = []
         if command.use_regulations:
@@ -72,6 +59,8 @@ class AskQuestion:
             )
             chunks = [chunk for chunk in chunks if chunk.score >= self._min_score]
         if not chunks:
+            if command.allow_out_of_scope:
+                return await self._answer_out_of_scope(command, conversation_id)
             answer = "Chưa tìm thấy thông tin phù hợp trong tài liệu nội quy KTX."
             interaction_id = await self._interactions.save_interaction(
                 conversation_id, command.user_id, command.question, answer, (), False
@@ -121,4 +110,22 @@ class AskQuestion:
             answer=answer,
             citations=tuple(citations),
             grounded=True,
+        )
+
+    async def _answer_out_of_scope(
+        self, command: AskQuestionCommand, conversation_id: str
+    ) -> RagAnswer:
+        answer = await self._llm.answer_general(
+            command.question, command.response_tone, command.response_language
+        )
+        interaction_id = await self._interactions.save_interaction(
+            conversation_id, command.user_id, command.question, answer, (), False
+        )
+        return RagAnswer(
+            interaction_id=interaction_id,
+            conversation_id=conversation_id,
+            answer=answer,
+            citations=(),
+            grounded=False,
+            out_of_scope_answer=True,
         )

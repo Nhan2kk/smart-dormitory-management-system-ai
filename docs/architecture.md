@@ -13,7 +13,9 @@ and interaction history; it does not generate answers.
 1. Authorized document ingestion and versioning.
 2. Regulation retrieval.
 3. Grounded answers with document, section and page citations.
-4. Refusal when retrieved evidence is insufficient.
+4. Refusal when retrieved evidence is insufficient and outside-scope answers are disabled.
+   When outside-scope answers are enabled, a response without matching evidence is labeled
+   as general information and cannot claim to verify dormitory-specific rules.
 5. Interaction history and user feedback for offline evaluation.
 
 ## Trust boundaries
