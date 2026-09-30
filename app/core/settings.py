@@ -38,14 +38,14 @@ class Settings(BaseSettings):
     gemini_embedding_model: str = "gemini-embedding-001"
     embedding_dimensions: int = Field(default=1536, ge=1, le=8192)
 
-    chunk_size: int = Field(default=1200, ge=200, le=12000)
-    chunk_overlap: int = Field(default=250, ge=0, le=4000)
-    retrieval_limit: int = Field(default=5, ge=1, le=20)
+    chunk_size: int = Field(default=350, ge=200, le=12000)
+    chunk_overlap: int = Field(default=0, ge=0, le=4000)
+    retrieval_limit: int = Field(default=8, ge=1, le=20)
     retrieval_num_candidates: int = Field(default=100, ge=10, le=10000)
     retrieval_min_score: float = Field(default=0.65, ge=0.0, le=1.0)
     max_upload_size_bytes: int = Field(default=10 * 1024 * 1024, ge=1024)
     max_question_length: int = Field(default=2000, ge=10, le=20000)
-    llm_max_output_tokens: int = Field(default=800, ge=50, le=8000)
+    llm_max_output_tokens: int = Field(default=1400, ge=50, le=8000)
 
     @field_validator("api_v1_prefix")
     @classmethod
@@ -59,7 +59,7 @@ class Settings(BaseSettings):
     @classmethod
     def validate_overlap(cls, value: int, info: object) -> int:
         data = getattr(info, "data", {})
-        chunk_size = data.get("chunk_size", 1200)
+        chunk_size = data.get("chunk_size", 350)
         if value >= chunk_size:
             raise ValueError("CHUNK_OVERLAP phải nhỏ hơn CHUNK_SIZE")
         return value

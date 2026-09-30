@@ -2,6 +2,34 @@ from app.modules.rag.domain.entities.chunk import ParsedPage
 from app.modules.rag.domain.services.text_chunker import TextChunker
 
 
+def test_separate_docx_paragraphs_without_repeating_neighbouring_rules() -> None:
+    page = ParsedPage(
+        number=None,
+        section="Nhận phòng",
+        text="a) Xuất trình giấy tờ.\n\nb) Kiểm tra tài sản.\n\nc) Ký biên bản.",
+    )
+
+    chunks = TextChunker(chunk_size=600, overlap=100).split([page])
+
+    assert [chunk.text for chunk in chunks] == [
+        "a) Xuất trình giấy tờ.",
+        "b) Kiểm tra tài sản.",
+        "c) Ký biên bản.",
+    ]
+    assert all(chunk.section == "Nhận phòng" for chunk in chunks)
+
+
+def test_long_paragraph_splits_on_word_boundaries() -> None:
+    paragraph = "Sinh viên kiểm tra tài sản trước khi ký biên bản. " * 20
+    chunks = TextChunker(chunk_size=100, overlap=0).split(
+        [ParsedPage(number=4, text=paragraph)]
+    )
+
+    assert all(len(chunk.text) <= 100 for chunk in chunks)
+    assert " ".join(chunk.text for chunk in chunks) == paragraph.strip()
+    assert all(chunk.number == 4 for chunk in chunks)
+
+
 def test_chunker_respects_size_and_overlap() -> None:
     chunker = TextChunker(chunk_size=30, overlap=5)
     chunks = chunker.split([ParsedPage(number=2, text="Một câu ngắn. " * 10)])

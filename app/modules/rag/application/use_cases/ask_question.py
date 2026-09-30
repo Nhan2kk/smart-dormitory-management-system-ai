@@ -1,5 +1,6 @@
 """Retrieve grounded context and answer a regulation question."""
 
+import re
 from uuid import uuid4
 
 from app.modules.rag.application.dto import AskQuestionCommand
@@ -58,6 +59,14 @@ class AskQuestion:
                 vector, self._retrieval_limit, self._num_candidates
             )
             chunks = [chunk for chunk in chunks if chunk.score >= self._min_score]
+            seen_contents: set[tuple[str, str]] = set()
+            unique_chunks = []
+            for chunk in chunks:
+                content_key = (chunk.document_id, " ".join(chunk.content.casefold().split()))
+                if content_key not in seen_contents:
+                    seen_contents.add(content_key)
+                    unique_chunks.append(chunk)
+            chunks = unique_chunks
         if not chunks:
             if command.allow_out_of_scope:
                 return await self._answer_out_of_scope(command, conversation_id)
@@ -89,7 +98,7 @@ class AskQuestion:
                     document_id=chunk.document_id,
                     document_version=chunk.document_version,
                     filename=chunk.filename,
-                    excerpt=chunk.content[:300],
+                    excerpt=chunk.content[:350],
                     score=chunk.score,
                     page_number=chunk.page_number,
                     section=chunk.section,
@@ -101,6 +110,13 @@ class AskQuestion:
             command.response_tone,
             command.response_language,
         )
+        cited_ids = {
+            source.upper() for source in re.findall(r"\[S\d+\]", answer, flags=re.IGNORECASE)
+        }
+        if cited_ids:
+            citations = [
+                citation for citation in citations if f"[{citation.source_id}]" in cited_ids
+            ]
         interaction_id = await self._interactions.save_interaction(
             conversation_id, command.user_id, command.question, answer, chunks, True
         )

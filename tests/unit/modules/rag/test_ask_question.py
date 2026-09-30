@@ -7,6 +7,35 @@ from tests.fakes import FakeEmbeddingProvider, FakeLlmProvider, FakeRepository
 
 
 @pytest.mark.asyncio
+async def test_answer_only_returns_cited_sources_and_skips_duplicate_text() -> None:
+    chunks = [
+        RetrievedChunk(
+            id=f"chunk-{index}",
+            document_id="doc-1",
+            document_version=1,
+            filename="noi-quy.docx",
+            content=content,
+            score=0.9,
+        )
+        for index, content in enumerate(
+            ["Quy định nhận phòng.", "Quy định nhận phòng. ", "Quy định trả phòng."],
+            start=1,
+        )
+    ]
+    repository = FakeRepository(chunks)
+    llm = FakeLlmProvider("Nhận phòng theo quy định [S1].")
+    use_case = AskQuestion(repository, repository, FakeEmbeddingProvider(), llm, 5, 100, 0.5)
+
+    result = await use_case.execute(AskQuestionCommand(question="Nhận phòng thế nào?"))
+
+    assert [citation.source_id for citation in result.citations] == ["S1"]
+    assert llm.context is not None
+    assert llm.context.count("Quy định nhận phòng.") == 1
+    assert "[S2]" in llm.context
+    assert "[S3]" not in llm.context
+
+
+@pytest.mark.asyncio
 async def test_answer_contains_retrieved_citation() -> None:
     chunk = RetrievedChunk(
         id="chunk-1",
