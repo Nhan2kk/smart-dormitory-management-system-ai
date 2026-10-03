@@ -1,0 +1,5 @@
+// MẪU ĐỊNH DẠNG - thay toàn bộ bằng 60-100 câu hỏi lấy từ nội quy KTX thật đã upload, rồi lưu thành rag_eval_vi.jsonl.
+// Nhóm nên có: tra cứu trực tiếp, câu cần nhiều điều khoản, câu nối tiếp (history), câu có số/mức phạt, câu ngoài tài liệu (must_refuse).
+{"id": "Q01", "question": "<câu hỏi tra cứu trực tiếp>", "expected_contains": ["<cụm từ có trong điều khoản đúng>"]}
+{"id": "Q02", "question": "<câu hỏi nối tiếp, ví dụ: Nếu vi phạm thì sao?>", "expected_contains": ["<cụm từ trong điều khoản xử lý>"], "history": [["<câu hỏi trước>", "<câu trả lời trước>"]]}
+{"id": "Q03", "question": "<câu hỏi mà tài liệu không có thông tin>", "must_refuse": true}

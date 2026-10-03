@@ -1,0 +1,74 @@
+"""Đọc dataset telemetry và dựng request có lịch sử 168 giờ, dùng chung cho train và evaluate."""
+
+import gzip
+import json
+from collections import defaultdict
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any, cast
+
+from app.modules.anomaly.schemas import (
+    AnomalyPredictRequest,
+    HistoryItem,
+    MasterContext,
+    ReadingPayload,
+)
+
+HISTORY_HOURS = 168
+
+# Một giờ telemetry dạng dict (room_code, timestamp, occupantsCount, reading, nhãn...).
+Sample = dict[str, Any]
+
+
+def load_records(path: Path) -> list[Sample]:
+    if not path.exists():
+        return []
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rt", encoding="utf-8") as file:
+        return cast(list[Sample], json.load(file))
+
+
+def write_records(path: Path, records: list[Sample]) -> None:
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "wt", encoding="utf-8") as file:
+        json.dump(records, file, ensure_ascii=False, separators=(",", ":"))
+
+
+def group_by_room(samples: list[Sample]) -> dict[tuple[str, str], list[Sample]]:
+    """Nhóm theo (phòng, nguồn) và sắp theo thời gian để lịch sử luôn là các giờ trước đó."""
+    groups: dict[tuple[str, str], list[Sample]] = defaultdict(list)
+    for sample in samples:
+        groups[(sample["room_code"], sample.get("dataSource", "SIMULATED"))].append(sample)
+    for room_samples in groups.values():
+        room_samples.sort(key=lambda item: item["timestamp"])
+    return groups
+
+
+def iter_requests(room_samples: list[Sample]) -> Iterator[tuple[Sample, AnomalyPredictRequest]]:
+    """Sinh request cho từng giờ của một phòng.
+
+    Lịch sử lấy từ chính chuỗi trước giờ đó, giờ mới nhất đứng trước.
+    """
+    history_items = [
+        HistoryItem(
+            timestamp=sample["timestamp"],
+            consumptionKwh=sample["reading"]["consumptionKwh"],
+            peakPowerW=sample["reading"]["peakPowerW"],
+            consumptionLiters=sample["reading"]["consumptionLiters"],
+            avgFlowRateLpm=sample["reading"]["avgFlowRateLpm"],
+        )
+        for sample in room_samples
+    ]
+    for index, sample in enumerate(room_samples):
+        history = history_items[max(0, index - HISTORY_HOURS) : index][::-1]
+        yield (
+            sample,
+            AnomalyPredictRequest(
+                reading=ReadingPayload(**sample["reading"]),
+                history=history,
+                masterContext=MasterContext(
+                    roomCode=sample["room_code"],
+                    occupantsCount=sample["occupantsCount"],
+                ),
+            ),
+        )

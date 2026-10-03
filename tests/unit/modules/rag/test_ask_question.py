@@ -198,3 +198,53 @@ async def test_follow_up_question_includes_same_user_conversation_history() -> N
 
     assert llm.question and "Mấy giờ đóng cửa?" in llm.question
     assert "Nếu về muộn thì sao?" in llm.question
+
+
+@pytest.mark.asyncio
+async def test_follow_up_question_is_rewritten_before_retrieval() -> None:
+    chunk = RetrievedChunk(
+        id="chunk-1",
+        document_id="doc-1",
+        document_version=1,
+        filename="noi-quy.pdf",
+        content="Về sau 23 giờ phải báo bảo vệ.",
+        score=0.91,
+    )
+    repository = FakeRepository([chunk])
+    await repository.save_interaction(
+        "conversation-1", "user-1", "Mấy giờ đóng cửa?", "Đóng cửa lúc 23 giờ.", [chunk], True
+    )
+    embeddings = FakeEmbeddingProvider()
+    llm = FakeLlmProvider()
+    llm.rewritten = "Sinh viên về KTX sau giờ đóng cửa thì phải làm gì?"
+    use_case = AskQuestion(repository, repository, embeddings, llm, 5, 100, 0.5)
+
+    await use_case.execute(
+        AskQuestionCommand(
+            question="Nếu về muộn thì sao?", conversation_id="conversation-1", user_id="user-1"
+        )
+    )
+
+    assert llm.rewrite_inputs is not None and "Mấy giờ đóng cửa?" in llm.rewrite_inputs[0]
+    assert embeddings.queries == [llm.rewritten]
+
+
+@pytest.mark.asyncio
+async def test_answer_without_citation_is_not_marked_grounded() -> None:
+    chunk = RetrievedChunk(
+        id="chunk-1",
+        document_id="doc-1",
+        document_version=1,
+        filename="noi-quy.pdf",
+        content="Sinh viên phải về trước 23 giờ.",
+        score=0.91,
+    )
+    repository = FakeRepository([chunk])
+    llm = FakeLlmProvider("Chưa tìm thấy thông tin trong tài liệu KTX.")
+    use_case = AskQuestion(repository, repository, FakeEmbeddingProvider(), llm, 5, 100, 0.5)
+
+    result = await use_case.execute(AskQuestionCommand(question="Có được nuôi mèo không?"))
+
+    assert result.grounded is False
+    assert result.citations == ()
+    assert repository.interactions[-1]["grounded"] is False

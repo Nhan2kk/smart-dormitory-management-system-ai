@@ -6,22 +6,113 @@ training-serving skew.
 
 import math
 from typing import Any
+
 import numpy as np
 
-from app.modules.anomaly.schemas import ReadingPayload, HistoryItem, MasterContext
+from app.modules.anomaly.schemas import HistoryItem, MasterContext, ReadingPayload
 
 ELECTRICITY_FEATURE_NAMES = [
-    "consumptionKwh", "peakPowerW", "avgPowerW", "minVoltageV", "maxCurrentA",
-    "rolling1h", "rolling24h", "rolling168h", "sameHourPreviousWeek",
-    "kwhPerOccupant", "powerCrestFactor", "hourSin", "hourCos", "daySin", "dayCos",
-    "isWeekend", "occupantsCount",
+    "consumptionKwh",
+    "peakPowerW",
+    "avgPowerW",
+    "minVoltageV",
+    "maxCurrentA",
+    "rolling1h",
+    "rolling24h",
+    "rolling168h",
+    "sameHourPreviousWeek",
+    "kwhPerOccupant",
+    "powerCrestFactor",
+    "hourSin",
+    "hourCos",
+    "daySin",
+    "dayCos",
+    "isWeekend",
+    "occupantsCount",
+    "kwhVsBaseline1h",
+    "kwhVsBaseline24h",
 ]
 WATER_FEATURE_NAMES = [
-    "consumptionLiters", "avgFlowRateLpm", "peakFlowRateLpm", "activeMinutes",
-    "rolling1h", "rolling24h", "rolling168h", "sameHourPreviousWeek",
-    "litersPerOccupant", "consecutiveActiveHours", "hourSin", "hourCos", "daySin",
-    "dayCos", "isWeekend", "occupantsCount",
+    "consumptionLiters",
+    "avgFlowRateLpm",
+    "peakFlowRateLpm",
+    "activeMinutes",
+    "rolling1h",
+    "rolling24h",
+    "rolling168h",
+    "sameHourPreviousWeek",
+    "litersPerOccupant",
+    "consecutiveActiveHours",
+    "hourSin",
+    "hourCos",
+    "daySin",
+    "dayCos",
+    "isWeekend",
+    "occupantsCount",
+    "litersVsBaseline1h",
+    "litersVsBaseline24h",
 ]
+
+# Sai số nhỏ cộng vào tử và mẫu của tỷ lệ log để phòng trống (nền gần 0) không tạo giá trị vô hạn.
+KWH_EPSILON = 0.002
+LITERS_EPSILON = 0.5
+
+
+class OccupancyBaseline:
+    """Mức tiêu thụ trung vị mỗi giờ theo số người cư trú, học từ tập train và lưu trong manifest.
+
+    Isolation Forest khó nhận ra bất thường *có điều kiện* (0,1 kWh/giờ là bình thường với
+    phòng 2 người nhưng bất thường với phòng trống). Feature ``...VsBaseline`` =
+    log(thực tế / mức nền của đúng số người) biến các trường hợp đó thành giá trị lệch rõ.
+    """
+
+    def __init__(self, kwh_per_hour: dict[int, float], liters_per_hour: dict[int, float]) -> None:
+        if not kwh_per_hour or not liters_per_hour:
+            raise ValueError("Baseline requires at least one occupancy group")
+        self._kwh = dict(sorted(kwh_per_hour.items()))
+        self._liters = dict(sorted(liters_per_hour.items()))
+
+    @classmethod
+    def from_manifest(cls, data: dict[str, dict[str, float]] | None) -> "OccupancyBaseline | None":
+        if not data:
+            return None
+        return cls(
+            {int(k): float(v) for k, v in data["kwh_per_hour"].items()},
+            {int(k): float(v) for k, v in data["liters_per_hour"].items()},
+        )
+
+    def to_manifest(self) -> dict[str, dict[str, float]]:
+        return {
+            "kwh_per_hour": {str(k): v for k, v in self._kwh.items()},
+            "liters_per_hour": {str(k): v for k, v in self._liters.items()},
+        }
+
+    @staticmethod
+    def _expected(table: dict[int, float], occupants: int) -> float:
+        if occupants in table:
+            return table[occupants]
+        known = sorted(table)
+        lower = [n for n in known if n < occupants]
+        upper = [n for n in known if n > occupants]
+        if lower and upper:
+            a, b = lower[-1], upper[0]
+            return table[a] + (table[b] - table[a]) * (occupants - a) / (b - a)
+        # Ngoài khoảng đã học: ngoại suy theo mức tăng mỗi người của hai nhóm gần nhất.
+        if len(known) == 1:
+            return table[known[0]]
+        a, b = (known[-2], known[-1]) if lower else (known[0], known[1])
+        slope = (table[b] - table[a]) / (b - a)
+        return max(0.0, table[b if lower else a] + slope * (occupants - (b if lower else a)))
+
+    def expected_kwh(self, occupants: int) -> float:
+        return self._expected(self._kwh, occupants)
+
+    def expected_liters(self, occupants: int) -> float:
+        return self._expected(self._liters, occupants)
+
+
+def _log_ratio(value: float, expected: float, epsilon: float) -> float:
+    return math.log((value + epsilon) / (expected + epsilon))
 
 
 def compute_cyclic_time(hour: int, day_of_week: int) -> tuple[float, float, float, float]:
@@ -41,9 +132,15 @@ def build_feature_vectors(
     reading: ReadingPayload,
     history: list[HistoryItem],
     master_context: MasterContext,
+    baseline: OccupancyBaseline | None = None,
 ) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
-    """Builds electricity and water feature vectors and computes analytical statistics for XAI."""
-    occupants = max(1, master_context.occupantsCount)
+    """Builds electricity and water feature vectors and computes analytical statistics for XAI.
+
+    Không có ``baseline`` (chưa train) thì mức nền lấy bằng trung bình 7 ngày của chính phòng.
+    """
+    # Phòng trống giữ occupants=0 để model học riêng nền phòng trống; chỉ tránh chia cho 0.
+    occupants = master_context.occupantsCount
+    per_occupant_divisor = max(1, occupants)
     hour = reading.hourOfDay
     day = reading.dayOfWeek
     h_sin, h_cos, d_sin, d_cos = compute_cyclic_time(hour, day)
@@ -78,16 +175,27 @@ def build_feature_vectors(
                 break
 
     # Per-occupant normalization
-    elec_per_occupant = reading.consumptionKwh / occupants
-    water_per_occupant = reading.consumptionLiters / occupants
+    elec_per_occupant = reading.consumptionKwh / per_occupant_divisor
+    water_per_occupant = reading.consumptionLiters / per_occupant_divisor
 
     # Power ratio
     power_crest_factor = reading.peakPowerW / (reading.avgPowerW + 1e-3)
 
+    # So với mức nền của đúng số người cư trú (24h tính cả giờ hiện tại).
+    expected_kwh = baseline.expected_kwh(occupants) if baseline else elec_7d
+    expected_liters = baseline.expected_liters(occupants) if baseline else water_7d
+    elec_day = float(np.mean([reading.consumptionKwh, *elec_kwh_hist[:23]]))
+    water_day = float(np.mean([reading.consumptionLiters, *water_l_hist[:23]]))
+    elec_vs_baseline_1h = _log_ratio(reading.consumptionKwh, expected_kwh, KWH_EPSILON)
+    elec_vs_baseline_24h = _log_ratio(elec_day, expected_kwh, KWH_EPSILON)
+    water_vs_baseline_1h = _log_ratio(reading.consumptionLiters, expected_liters, LITERS_EPSILON)
+    water_vs_baseline_24h = _log_ratio(water_day, expected_liters, LITERS_EPSILON)
+
     # Electricity feature vector
     # [consumptionKwh, peakPowerW, avgPowerW, minVoltageV, maxCurrentA,
     #  elec_1h, elec_24h, elec_7d, same_hour_prev_week_elec, elec_per_occupant,
-    #  power_crest_factor, h_sin, h_cos, d_sin, d_cos, weekend, occupants]
+    # power_crest_factor, h_sin, h_cos, d_sin, d_cos, weekend, occupants, vs_baseline_1h,
+    # vs_baseline_24h]
     elec_features = np.array(
         [
             reading.consumptionKwh,
@@ -107,6 +215,8 @@ def build_feature_vectors(
             d_cos,
             weekend,
             float(occupants),
+            elec_vs_baseline_1h,
+            elec_vs_baseline_24h,
         ],
         dtype=np.float32,
     )
@@ -114,7 +224,8 @@ def build_feature_vectors(
     # Water feature vector
     # [consumptionLiters, avgFlowRateLpm, peakFlowRateLpm, activeMinutes,
     #  water_1h, water_24h, water_7d, same_hour_prev_week_water, water_per_occupant,
-    #  consecutive_water_active, h_sin, h_cos, d_sin, d_cos, weekend, occupants]
+    # consecutive_water_active, h_sin, h_cos, d_sin, d_cos, weekend, occupants, vs_baseline_1h,
+    # vs_baseline_24h]
     water_features = np.array(
         [
             reading.consumptionLiters,
@@ -133,6 +244,8 @@ def build_feature_vectors(
             d_cos,
             weekend,
             float(occupants),
+            water_vs_baseline_1h,
+            water_vs_baseline_24h,
         ],
         dtype=np.float32,
     )
@@ -148,6 +261,15 @@ def build_feature_vectors(
         "water_ratio_24h": round(reading.consumptionLiters / (water_24h + 1e-4), 2),
         "consecutive_water_hours": consecutive_water_active,
         "occupants": occupants,
+        "elec_24h_vs_expected": round(elec_day / (expected_kwh + KWH_EPSILON), 2),
+        "water_24h_vs_expected": round(water_day / (expected_liters + LITERS_EPSILON), 2),
+        "expected_kwh_per_hour": round(expected_kwh, 3),
+        "expected_liters_per_hour": round(expected_liters, 1),
+        "elec_24h_log_ratio": elec_vs_baseline_24h,
+        "elec_1h_log_ratio": elec_vs_baseline_1h,
+        "water_1h_log_ratio": water_vs_baseline_1h,
+        "water_24h_log_ratio": water_vs_baseline_24h,
+        "history_hours": len(history),
     }
 
     return elec_features, water_features, stats

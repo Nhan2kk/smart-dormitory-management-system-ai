@@ -1,6 +1,7 @@
 """Pydantic schemas for IoT anomaly detection requests and responses."""
 
 from typing import Any
+
 from pydantic import BaseModel, Field
 
 
@@ -33,14 +34,15 @@ class HistoryItem(BaseModel):
 
 
 class MasterContext(BaseModel):
-    roomCode: str = "A101"
-    occupantsCount: int = Field(default=4, ge=0, le=10)
+    roomCode: str
+    # Số sinh viên đang cư trú; bắt buộc để không âm thầm coi phòng là 4 người.
+    occupantsCount: int = Field(ge=0, le=50)
 
 
 class AnomalyPredictRequest(BaseModel):
     reading: ReadingPayload
     history: list[HistoryItem] = Field(default_factory=list)
-    masterContext: MasterContext = Field(default_factory=MasterContext)
+    masterContext: MasterContext
 
 
 class AnomalyPredictResponse(BaseModel):
@@ -48,6 +50,45 @@ class AnomalyPredictResponse(BaseModel):
     mlWaterRisk: float = Field(ge=0.0, le=1.0)
     mlRiskScore: float = Field(ge=0.0, le=1.0)
     reasons: list[str] = Field(default_factory=list)
-    modelVersion: str = "v1.0.0"
+    modelVersion: str = "unknown"
     isAnomaly: bool = False
     isFallback: bool = False
+
+
+class RetrainRequest(BaseModel):
+    requestedBy: str | None = Field(default=None, max_length=200)
+
+
+class RetrainJob(BaseModel):
+    id: str
+    status: str
+    stage: str | None = None
+    requestedBy: str | None = None
+    startedAt: str
+    finishedAt: str | None = None
+    previousVersion: str | None = None
+    candidateVersion: str | None = None
+    activeVersion: str | None = None
+    message: str | None = None
+    gateReasons: list[str] = Field(default_factory=list)
+    data: dict[str, Any] | None = None
+    metrics: dict[str, Any] | None = None
+
+
+class ModelVersionInfo(BaseModel):
+    version: str
+    createdAt: str | None = None
+    active: bool = False
+    summary: dict[str, Any] | None = None
+
+
+class AnomalyModelStatus(BaseModel):
+    activeVersion: str
+    source: str  # RETRAINED | BUNDLED | FALLBACK
+    createdAt: str | None = None
+    verified: bool
+    summary: dict[str, Any] | None = None
+    retrainEnabled: bool
+    realDataConfigured: bool
+    versions: list[ModelVersionInfo] = Field(default_factory=list)
+    job: RetrainJob | None = None

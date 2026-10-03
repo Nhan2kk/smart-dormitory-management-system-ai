@@ -42,11 +42,19 @@ async def migrate(batch_size: int) -> None:
     migrated = 0
     try:
         while True:
-            cursor = collection.find(query, {"_id": 1, "content": 1}).limit(batch_size)
+            projection = {"_id": 1, "content": 1, "section": 1}
+            cursor = collection.find(query, projection).limit(batch_size)
             chunks = [chunk async for chunk in cursor]
             if not chunks:
                 break
-            vectors = await provider.embed_documents([chunk["content"] for chunk in chunks])
+            # Giống lúc ingest: nhúng kèm đường dẫn tiêu đề nếu đoạn có section.
+            texts = [
+                f"{chunk['section']}\n{chunk['content']}"
+                if chunk.get("section")
+                else chunk["content"]
+                for chunk in chunks
+            ]
+            vectors = await provider.embed_documents(texts)
             for chunk, vector in zip(chunks, vectors, strict=True):
                 await collection.update_one(
                     {"_id": chunk["_id"], "gemini_embedding": {"$exists": False}},

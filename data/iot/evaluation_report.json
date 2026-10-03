@@ -1,0 +1,209 @@
+{
+  "model_version": "v2.0.0-iforest",
+  "note": "Simulated scenarios; not a measurement of real-room accuracy.",
+  "normal_test_false_alerts": {
+    "holdout_rooms|0": {
+      "hours": 1344,
+      "rules_false_alerts_per_room_day": 0.0,
+      "ml_false_alerts_per_room_day": 0.0,
+      "combined_false_alerts_per_room_day": 0.0
+    },
+    "holdout_rooms|1": {
+      "hours": 1344,
+      "rules_false_alerts_per_room_day": 0.0,
+      "ml_false_alerts_per_room_day": 0.0,
+      "combined_false_alerts_per_room_day": 0.0
+    },
+    "holdout_rooms|2": {
+      "hours": 1344,
+      "rules_false_alerts_per_room_day": 0.0,
+      "ml_false_alerts_per_room_day": 0.0,
+      "combined_false_alerts_per_room_day": 0.0
+    },
+    "holdout_rooms|3": {
+      "hours": 1344,
+      "rules_false_alerts_per_room_day": 0.0,
+      "ml_false_alerts_per_room_day": 0.0,
+      "combined_false_alerts_per_room_day": 0.0
+    },
+    "holdout_rooms|4": {
+      "hours": 1344,
+      "rules_false_alerts_per_room_day": 0.0,
+      "ml_false_alerts_per_room_day": 0.0,
+      "combined_false_alerts_per_room_day": 0.0
+    },
+    "holdout_rooms|5": {
+      "hours": 1344,
+      "rules_false_alerts_per_room_day": 0.0,
+      "ml_false_alerts_per_room_day": 0.0,
+      "combined_false_alerts_per_room_day": 0.0
+    },
+    "holdout_rooms|6": {
+      "hours": 1344,
+      "rules_false_alerts_per_room_day": 0.0,
+      "ml_false_alerts_per_room_day": 0.0179,
+      "combined_false_alerts_per_room_day": 0.0179
+    },
+    "holdout_rooms|7": {
+      "hours": 1344,
+      "rules_false_alerts_per_room_day": 0.0,
+      "ml_false_alerts_per_room_day": 0.0179,
+      "combined_false_alerts_per_room_day": 0.0179
+    },
+    "holdout_rooms|8": {
+      "hours": 1344,
+      "rules_false_alerts_per_room_day": 0.0,
+      "ml_false_alerts_per_room_day": 0.0179,
+      "combined_false_alerts_per_room_day": 0.0179
+    },
+    "seen_rooms|0": {
+      "hours": 538,
+      "rules_false_alerts_per_room_day": 0.0,
+      "ml_false_alerts_per_room_day": 0.0,
+      "combined_false_alerts_per_room_day": 0.0
+    },
+    "seen_rooms|1": {
+      "hours": 538,
+      "rules_false_alerts_per_room_day": 0.0,
+      "ml_false_alerts_per_room_day": 0.0,
+      "combined_false_alerts_per_room_day": 0.0
+    },
+    "seen_rooms|2": {
+      "hours": 538,
+      "rules_false_alerts_per_room_day": 0.0,
+      "ml_false_alerts_per_room_day": 0.0,
+      "combined_false_alerts_per_room_day": 0.0
+    },
+    "seen_rooms|3": {
+      "hours": 538,
+      "rules_false_alerts_per_room_day": 0.0,
+      "ml_false_alerts_per_room_day": 0.0,
+      "combined_false_alerts_per_room_day": 0.0
+    },
+    "seen_rooms|4": {
+      "hours": 538,
+      "rules_false_alerts_per_room_day": 0.0,
+      "ml_false_alerts_per_room_day": 0.0,
+      "combined_false_alerts_per_room_day": 0.0
+    },
+    "seen_rooms|5": {
+      "hours": 538,
+      "rules_false_alerts_per_room_day": 0.0,
+      "ml_false_alerts_per_room_day": 0.0,
+      "combined_false_alerts_per_room_day": 0.0
+    },
+    "seen_rooms|6": {
+      "hours": 538,
+      "rules_false_alerts_per_room_day": 0.0,
+      "ml_false_alerts_per_room_day": 0.0,
+      "combined_false_alerts_per_room_day": 0.0
+    },
+    "seen_rooms|7": {
+      "hours": 538,
+      "rules_false_alerts_per_room_day": 0.0,
+      "ml_false_alerts_per_room_day": 0.0446,
+      "combined_false_alerts_per_room_day": 0.0446
+    },
+    "seen_rooms|8": {
+      "hours": 538,
+      "rules_false_alerts_per_room_day": 0.0,
+      "ml_false_alerts_per_room_day": 0.0,
+      "combined_false_alerts_per_room_day": 0.0
+    }
+  },
+  "scenario_rooms_false_alerts_per_room_day": {
+    "before_event": {
+      "rules": 0.0,
+      "ml": 0.0027,
+      "combined": 0.0027
+    },
+    "after_event": {
+      "rules": 0.0,
+      "ml": 0.1825,
+      "combined": 0.1825
+    }
+  },
+  "scenarios": {
+    "NIGHT_LEAK": {
+      "anomalous_hours": 32,
+      "events": 4,
+      "rules_hour_recall": 1.0,
+      "ml_hour_recall": 1.0,
+      "combined_hour_recall": 1.0,
+      "rules_event_recall": 1.0,
+      "ml_event_recall": 1.0,
+      "combined_event_recall": 1.0
+    },
+    "OVERLOAD": {
+      "anomalous_hours": 3,
+      "events": 3,
+      "rules_hour_recall": 1.0,
+      "ml_hour_recall": 1.0,
+      "combined_hour_recall": 1.0,
+      "rules_event_recall": 1.0,
+      "ml_event_recall": 1.0,
+      "combined_event_recall": 1.0
+    },
+    "OVER_OCCUPANCY": {
+      "anomalous_hours": 288,
+      "events": 3,
+      "rules_hour_recall": 0.0,
+      "ml_hour_recall": 0.253,
+      "combined_hour_recall": 0.253,
+      "rules_event_recall": 0.0,
+      "ml_event_recall": 0.667,
+      "combined_event_recall": 0.667
+    },
+    "PIPE_BURST": {
+      "anomalous_hours": 3,
+      "events": 3,
+      "rules_hour_recall": 1.0,
+      "ml_hour_recall": 1.0,
+      "combined_hour_recall": 1.0,
+      "rules_event_recall": 1.0,
+      "ml_event_recall": 1.0,
+      "combined_event_recall": 1.0
+    },
+    "RUNNING_TOILET": {
+      "anomalous_hours": 216,
+      "events": 3,
+      "rules_hour_recall": 0.208,
+      "ml_hour_recall": 0.667,
+      "combined_hour_recall": 0.667,
+      "rules_event_recall": 1.0,
+      "ml_event_recall": 1.0,
+      "combined_event_recall": 1.0
+    },
+    "SENSOR_STUCK": {
+      "anomalous_hours": 24,
+      "events": 3,
+      "rules_hour_recall": 0.0,
+      "ml_hour_recall": 1.0,
+      "combined_hour_recall": 1.0,
+      "rules_event_recall": 0.0,
+      "ml_event_recall": 1.0,
+      "combined_event_recall": 1.0
+    },
+    "UNREGISTERED_OCCUPANCY": {
+      "anomalous_hours": 288,
+      "events": 3,
+      "rules_hour_recall": 0.0,
+      "ml_hour_recall": 0.844,
+      "combined_hour_recall": 0.844,
+      "rules_event_recall": 0.0,
+      "ml_event_recall": 1.0,
+      "combined_event_recall": 1.0
+    },
+    "VOLTAGE_DROP": {
+      "anomalous_hours": 9,
+      "events": 3,
+      "rules_hour_recall": 1.0,
+      "ml_hour_recall": 1.0,
+      "combined_hour_recall": 1.0,
+      "rules_event_recall": 1.0,
+      "ml_event_recall": 1.0,
+      "combined_event_recall": 1.0
+    }
+  },
+  "profile_version": "2.0.0"
+}

@@ -4,6 +4,17 @@ import re
 
 from app.modules.rag.domain.entities.chunk import ParsedPage
 
+_CHAPTER = re.compile(r"^(Chương\s+[IVXLC\d]+)\b[.:]?\s*(.*)$", re.IGNORECASE)
+_ARTICLE = re.compile(r"^(Điều\s+\d+[a-z]?)\b[.:]?\s*(.*)$", re.IGNORECASE)
+_HEADING_TITLE_LENGTH = 80
+
+
+def _heading(match: re.Match[str]) -> str:
+    title = match.group(2).strip()
+    if len(title) > _HEADING_TITLE_LENGTH:
+        title = title[:_HEADING_TITLE_LENGTH].rsplit(" ", 1)[0] + "…"
+    return f"{match.group(1)}. {title}" if title else match.group(1)
+
 
 class TextChunker:
     def __init__(self, chunk_size: int, overlap: int) -> None:
@@ -20,17 +31,29 @@ class TextChunker:
                 continue
             # A paragraph is usually one rule or list item. Keep its meaning
             # independent from the rules next to it in the source document.
+            chapter: str | None = None
+            article: str | None = None
             for paragraph in re.split(
-                r"\n\s*\n|\n(?=\s*(?:[-•]\s|\d+[.)]\s|[a-zA-Z][.)]\s|Điều\s+\d+))",
+                r"\n\s*\n|\n(?=\s*(?:[-•]\s|\d+[.)]\s|[a-zA-Z][.)]\s|Điều\s+\d+|Chương\s+))",
                 text,
             ):
                 # PDF extraction often inserts line breaks at visual line wraps.
                 paragraph = re.sub(r"\s*\n\s*", " ", paragraph).strip()
-                if paragraph:
-                    chunks.extend(
-                        ParsedPage(number=page.number, text=part, section=page.section)
-                        for part in self._split_long_paragraph(paragraph)
-                    )
+                if not paragraph:
+                    continue
+                if chapter_match := _CHAPTER.match(paragraph):
+                    chapter, article = _heading(chapter_match), None
+                elif article_match := _ARTICLE.match(paragraph):
+                    article = _heading(article_match)
+                # Khoản "a) ..." đứng riêng mất nghĩa; ghi kèm Chương/Điều đang chứa nó vào section
+                # để lúc embed và trích dẫn biết khoản đó thuộc điều nào.
+                section = " › ".join(
+                    part for part in (page.section, chapter, article) if part
+                ) or None
+                chunks.extend(
+                    ParsedPage(number=page.number, text=part, section=section)
+                    for part in self._split_long_paragraph(paragraph)
+                )
         return chunks
 
     @staticmethod

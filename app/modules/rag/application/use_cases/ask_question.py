@@ -1,5 +1,6 @@
 """Retrieve grounded context and answer a regulation question."""
 
+import logging
 import re
 from uuid import uuid4
 
@@ -10,6 +11,8 @@ from app.modules.rag.domain.ports.embedding_provider import EmbeddingProvider
 from app.modules.rag.domain.ports.interaction_repository import InteractionRepository
 from app.modules.rag.domain.ports.llm_provider import LlmProvider
 from app.modules.rag.domain.ports.vector_repository import VectorRepository
+
+logger = logging.getLogger(__name__)
 
 
 class AskQuestion:
@@ -46,15 +49,24 @@ class AskQuestion:
             if history
             else command.question
         )
+        # Câu hỏi nối tiếp ("thế còn phòng 8 người?") được viết lại thành câu độc lập để truy xuất;
+        # nhúng cả lịch sử và câu trả lời cũ làm vector bị nhiễu và hay lấy sai điều khoản.
+        retrieval_question = command.question
+        if history:
+            try:
+                retrieval_question = await self._llm.rewrite_question(history, command.question)
+            except Exception as exc:  # noqa: BLE001 - viết lại thất bại thì vẫn trả lời được
+                logger.warning("Question rewrite failed, using conversation context: %s", exc)
+                retrieval_question = contextual_question
         general_question = command.allow_out_of_scope and await self._llm.is_general_question(
-            command.question
+            retrieval_question
         )
         if general_question:
             return await self._answer_out_of_scope(command, conversation_id)
 
         chunks = []
         if command.use_regulations:
-            vector = await self._embeddings.embed_query(contextual_question)
+            vector = await self._embeddings.embed_query(retrieval_question)
             chunks = await self._repository.search(
                 vector, self._retrieval_limit, self._num_candidates
             )
@@ -113,19 +125,18 @@ class AskQuestion:
         cited_ids = {
             source.upper() for source in re.findall(r"\[S\d+\]", answer, flags=re.IGNORECASE)
         }
-        if cited_ids:
-            citations = [
-                citation for citation in citations if f"[{citation.source_id}]" in cited_ids
-            ]
+        # Câu trả lời không dẫn nguồn nào thì không được coi là có căn cứ từ tài liệu.
+        citations = [citation for citation in citations if f"[{citation.source_id}]" in cited_ids]
+        grounded = bool(citations)
         interaction_id = await self._interactions.save_interaction(
-            conversation_id, command.user_id, command.question, answer, chunks, True
+            conversation_id, command.user_id, command.question, answer, chunks, grounded
         )
         return RagAnswer(
             interaction_id=interaction_id,
             conversation_id=conversation_id,
             answer=answer,
             citations=tuple(citations),
-            grounded=True,
+            grounded=grounded,
         )
 
     async def _answer_out_of_scope(

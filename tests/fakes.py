@@ -8,10 +8,16 @@ from app.modules.rag.domain.entities.document import Document, DocumentStatus
 
 
 class FakeEmbeddingProvider:
+    def __init__(self) -> None:
+        self.documents: list[str] = []
+        self.queries: list[str] = []
+
     async def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
+        self.documents.extend(texts)
         return [[float(len(text)), 0.5, 1.0] for text in texts]
 
     async def embed_query(self, text: str) -> list[float]:
+        self.queries.append(text)
         return [float(len(text)), 0.5, 1.0]
 
 
@@ -24,6 +30,8 @@ class FakeLlmProvider:
         self.question: str | None = None
         self.general_question: str | None = None
         self.is_general = general_question
+        self.rewritten: str | None = None
+        self.rewrite_inputs: tuple[str, str] | None = None
 
     async def answer(
         self,
@@ -50,6 +58,10 @@ class FakeLlmProvider:
     async def is_general_question(self, question: str) -> bool:
         del question
         return self.is_general
+
+    async def rewrite_question(self, history: str, question: str) -> str:
+        self.rewrite_inputs = (history, question)
+        return self.rewritten or question
 
 
 class FakeRepository:

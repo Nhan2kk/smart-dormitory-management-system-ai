@@ -54,7 +54,11 @@ class IngestDocument:
         version = await self._repository.get_next_version(document_id)
         pages = self._parser.parse(command.content, command.filename, command.content_type)
         parts = self._chunker.split(pages)
-        vectors = await self._embeddings.embed_documents([part.text for part in parts])
+        # Embed kèm đường dẫn tiêu đề (Chương › Điều) để khoản ngắn vẫn mang ngữ cảnh điều khoản;
+        # nội dung lưu và hiển thị vẫn là đoạn gốc.
+        vectors = await self._embeddings.embed_documents(
+            [f"{part.section}\n{part.text}" if part.section else part.text for part in parts]
+        )
         if len(parts) != len(vectors):
             raise RuntimeError("Dịch vụ embedding trả về số lượng vector không đúng.")
 

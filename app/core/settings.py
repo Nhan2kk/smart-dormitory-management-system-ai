@@ -27,11 +27,17 @@ class Settings(BaseSettings):
 
     service_auth_enabled: bool = False
     internal_service_token: SecretStr = SecretStr("")
-    dormitory_backend_url: str = "http://backend:8080"
 
     mongodb_uri: SecretStr = SecretStr("")
     mongodb_database: str = "smart_dormitory_ai"
     mongodb_gemini_vector_index: str = "rag_gemini_vector_index"
+
+    # Train lại model bất thường từ giao diện: thư mục ghi được để lưu các phiên bản model
+    # (để trống thì tắt chức năng train lại). Telemetry REAL đọc từ MongoDB của IoT service;
+    # để trống IOT_MONGODB_* thì dùng chung MONGODB_URI/MONGODB_DATABASE của AI.
+    anomaly_model_store_dir: str = ""
+    iot_mongodb_uri: SecretStr = SecretStr("")
+    iot_mongodb_database: str = ""
 
     gemini_api_key: SecretStr = SecretStr("")
     gemini_llm_model: str = "gemini-2.5-flash"

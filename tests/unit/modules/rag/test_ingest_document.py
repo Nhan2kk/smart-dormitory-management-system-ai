@@ -31,3 +31,25 @@ async def test_ingest_text_document() -> None:
     assert result.status == DocumentStatus.ACTIVE
     assert result.chunk_count == len(repository.chunks)
     assert result.chunk_count > 1
+
+
+@pytest.mark.asyncio
+async def test_ingest_embeds_heading_context_but_stores_original_text() -> None:
+    repository = FakeRepository()
+    embeddings = FakeEmbeddingProvider()
+    use_case = IngestDocument(
+        repository, ParserRegistry(), TextChunker(200, 20), embeddings, max_upload_size=10_000
+    )
+
+    await use_case.execute(
+        IngestDocumentCommand(
+            filename="noi-quy.txt",
+            content_type="text/plain",
+            content="Điều 5. Giờ đóng cửa\na) Cổng đóng lúc 23 giờ.".encode(),
+            uploaded_by="admin-1",
+        )
+    )
+
+    item = next(chunk for chunk in repository.chunks if chunk.content == "a) Cổng đóng lúc 23 giờ.")
+    assert item.section == "Điều 5. Giờ đóng cửa"
+    assert "Điều 5. Giờ đóng cửa\na) Cổng đóng lúc 23 giờ." in embeddings.documents

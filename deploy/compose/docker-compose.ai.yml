@@ -5,7 +5,14 @@ services:
       dockerfile: deploy/docker/Dockerfile
     env_file:
       - ../../.env
+    environment:
+      ANOMALY_MODEL_STORE_DIR: /service/model-store
+    volumes:
+      - ai-model-store:/service/model-store
     ports:
       - "8000:8000"
     restart: unless-stopped
     init: true
+
+volumes:
+  ai-model-store:
