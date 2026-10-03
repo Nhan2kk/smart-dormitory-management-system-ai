@@ -7,7 +7,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /service
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
-RUN addgroup --system app && adduser --system --ingroup app app \n    && mkdir -p /service/model-store && chown app:app /service/model-store
+RUN addgroup --system app && adduser --system --ingroup app app \
+    && mkdir -p /service/model-store && chown app:app /service/model-store
 
 COPY --chown=app:app app ./app
 COPY --chown=app:app scripts ./scripts
