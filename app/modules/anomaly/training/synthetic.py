@@ -73,7 +73,6 @@ SCENARIOS = [
     ("RUNNING_TOILET", [0, 2, 6]),
     ("PIPE_BURST", [0, 4, 8]),
     ("UNREGISTERED_OCCUPANCY", [0, 0, 0]),
-    ("OVER_OCCUPANCY", [1, 2, 4]),
     ("OVERLOAD", [2, 4, 8]),
     ("VOLTAGE_DROP", [0, 4, 6]),
     ("SENSOR_STUCK", [2, 4, 8]),
@@ -120,8 +119,6 @@ def _scenario_hour(
         # Có 1–2 người ở nhưng hồ sơ vẫn ghi phòng trống.
         squatters = 1 + sum(map(ord, room)) % 2
         return for_hour(f"{room}-X", building, squatters, interval_end), True
-    if kind == "OVER_OCCUPANCY" and offset_hours < 96:
-        return for_hour(room, building, occupants + 3, interval_end), True
     if kind == "OVERLOAD" and offset_hours == 0:
         peak = rng.uniform(2300.0, 3600.0)
         avg = usage.avg_power_w + rng.uniform(600.0, 1200.0)
@@ -156,7 +153,6 @@ EVENT_START_HOUR = {
     "RUNNING_TOILET": 9,
     "PIPE_BURST": 14,
     "UNREGISTERED_OCCUPANCY": 18,
-    "OVER_OCCUPANCY": 18,
     "OVERLOAD": 20,
     "VOLTAGE_DROP": 19,
     "SENSOR_STUCK": 22,

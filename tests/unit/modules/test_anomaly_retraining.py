@@ -44,7 +44,7 @@ def small_normal() -> list[dict]:
 
 
 def small_anomalies() -> list[dict]:
-    rooms = {"Z300", "Z502", "Z702"}  # phòng trống có người ở chui, quá tải, công tơ đứng
+    rooms = {"Z300", "Z402", "Z602"}  # phòng trống có người ở chui, quá tải, công tơ đứng
     return [sample for sample in generate_anomalies() if sample["room_code"] in rooms]
 
 

@@ -114,13 +114,13 @@
   "scenario_rooms_false_alerts_per_room_day": {
     "before_event": {
       "rules": 0.0,
-      "ml": 0.0027,
-      "combined": 0.0027
+      "ml": 0.0,
+      "combined": 0.0
     },
     "after_event": {
       "rules": 0.0,
-      "ml": 0.1825,
-      "combined": 0.1825
+      "ml": 0.1318,
+      "combined": 0.1318
     }
   },
   "scenarios": {
@@ -143,16 +143,6 @@
       "rules_event_recall": 1.0,
       "ml_event_recall": 1.0,
       "combined_event_recall": 1.0
-    },
-    "OVER_OCCUPANCY": {
-      "anomalous_hours": 288,
-      "events": 3,
-      "rules_hour_recall": 0.0,
-      "ml_hour_recall": 0.253,
-      "combined_hour_recall": 0.253,
-      "rules_event_recall": 0.0,
-      "ml_event_recall": 0.667,
-      "combined_event_recall": 0.667
     },
     "PIPE_BURST": {
       "anomalous_hours": 3,

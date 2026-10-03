@@ -358,7 +358,10 @@ class AnomalyDetectionService:
                     f"Lượng nước tiêu thụ ({stats['water_consumption']:.1f} Lít) gấp {ratio:.1f} lần "
                     f"mức trung bình 24h qua ({stats['water_24h_mean']:.1f} Lít)."
                 )
-            if stats["consecutive_water_hours"] >= 2:
+            # Phòng có người thì giờ nào cũng có thể dùng nước; "chảy liên tục" chỉ đáng ngờ khi phòng
+            # trống hoặc vào ban đêm (1h-5h), lúc bình thường gần như không ai dùng nước.
+            night = 1 <= reading.hourOfDay <= 5
+            if stats["consecutive_water_hours"] >= 2 and (stats["occupants"] == 0 or night):
                 reasons.append(
                     f"Phát hiện dòng nước duy trì liên tục qua {stats['consecutive_water_hours']} giờ (nguy cơ rò rỉ van/bồn cầu)."
                 )
