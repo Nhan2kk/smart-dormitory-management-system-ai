@@ -2,7 +2,8 @@
 
 Một lần train lại chạy trong luồng nền (mỗi thời điểm chỉ một job):
 
-1. Sinh dữ liệu mô phỏng (cùng profile với simulator IoT) và lấy telemetry REAL nếu có cấu hình.
+1. Gộp một tập dữ liệu train: telemetry sinh theo profile dùng chung với IoT và telemetry đo được
+   trong MongoDB (nếu có).
 2. Train model ứng viên vào thư mục tạm của kho model.
 3. Đánh giá ứng viên và model đang chạy trên cùng một bộ dữ liệu.
 4. Cổng chất lượng: cảnh báo giả không vượt ngưỡng và không bắt sự cố kém hơn model đang chạy.
@@ -42,7 +43,7 @@ class RetrainAlreadyRunningError(ConflictError):
     """Đang có một lần train lại chưa xong."""
 
 
-RealDataLoader = Callable[[], list[dict[str, Any]]]
+TelemetryLoader = Callable[[], list[dict[str, Any]]]
 SampleGenerator = Callable[[], list[dict[str, Any]]]
 
 
@@ -55,12 +56,13 @@ def quality_gate(candidate: dict[str, Any], current: dict[str, Any] | None) -> l
     reasons = []
     if candidate["maxFalseAlertsPerRoomDay"] > MAX_FALSE_ALERTS_PER_ROOM_DAY:
         reasons.append(
-            f"Cảnh báo giả {candidate['maxFalseAlertsPerRoomDay']:.3f}/phòng/ngày vượt ngưỡng "
+            "Báo động khi phòng bình thường "
+            f"{candidate['maxFalseAlertsPerRoomDay']:.3f} lần/phòng/ngày, vượt ngưỡng "
             f"{MAX_FALSE_ALERTS_PER_ROOM_DAY}"
         )
     if candidate["falseAlertsBeforeEventPerRoomDay"] > MAX_FALSE_ALERTS_PER_ROOM_DAY:
         reasons.append(
-            "Cảnh báo giả trên phòng kịch bản trước sự cố "
+            "Báo động khi phòng kiểm thử còn bình thường (trước sự cố) "
             f"{candidate['falseAlertsBeforeEventPerRoomDay']:.3f}/phòng/ngày vượt ngưỡng"
         )
     if current:
@@ -78,13 +80,13 @@ class RetrainJobManager:
         self,
         registry: ModelRegistry,
         service: Any,
-        real_data_loader: RealDataLoader | None = None,
+        telemetry_loader: TelemetryLoader | None = None,
         normal_generator: SampleGenerator = generate_normal,
         anomaly_generator: SampleGenerator = generate_anomalies,
     ) -> None:
         self._registry = registry
         self._service = service
-        self._real_data_loader = real_data_loader
+        self._telemetry_loader = telemetry_loader
         self._normal_generator = normal_generator
         self._anomaly_generator = anomaly_generator
         self._lock = threading.Lock()
@@ -103,10 +105,6 @@ class RetrainJobManager:
     @property
     def enabled(self) -> bool:
         return self._registry.enabled
-
-    @property
-    def real_data_configured(self) -> bool:
-        return self._real_data_loader is not None
 
     def current_job(self) -> dict[str, Any] | None:
         with self._lock:
@@ -148,24 +146,21 @@ class RetrainJobManager:
     def _run(self) -> None:
         staging = None
         try:
-            simulated = self._normal_generator()
-            real: list[dict[str, Any]] = []
-            real_error = None
-            if self._real_data_loader is not None:
-                self._update(stage="LOADING_REAL_DATA")
+            normal = self._normal_generator()
+            data_warning = None
+            if self._telemetry_loader is not None:
+                self._update(stage="LOADING_DATA")
                 try:
-                    real = self._real_data_loader()
-                except Exception as exc:  # noqa: BLE001 - thiếu dữ liệu thật vẫn train được
-                    real_error = str(exc)
-                    logger.warning("Could not load REAL telemetry for retraining: %s", exc)
-            normal = simulated + real
+                    normal += self._telemetry_loader()
+                except Exception as exc:  # noqa: BLE001 - vẫn train được trên phần dữ liệu còn lại
+                    data_warning = f"Không đọc được telemetry từ MongoDB: {exc}"
+                    logger.warning("Could not load telemetry for retraining: %s", exc)
             self._update(
                 stage="TRAINING",
                 data={
-                    "simulatedSamples": len(simulated),
-                    "realSamples": len(real),
-                    "realRooms": sorted({sample["room_code"] for sample in real}),
-                    "realDataError": real_error,
+                    "samples": len(normal),
+                    "rooms": len({sample["room_code"] for sample in normal}),
+                    "warning": data_warning,
                 },
             )
 

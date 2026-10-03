@@ -50,7 +50,6 @@ async def get_model_status() -> AnomalyModelStatus:
         verified=bundle.verified,
         summary=evaluation.get("summary") if evaluation else None,
         retrainEnabled=retrain_jobs.enabled,
-        realDataConfigured=retrain_jobs.real_data_configured,
         versions=[ModelVersionInfo(**item) for item in model_registry.list_versions()],
         job=RetrainJob(**job) if job else None,
     )

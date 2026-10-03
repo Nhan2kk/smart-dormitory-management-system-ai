@@ -89,6 +89,5 @@ class AnomalyModelStatus(BaseModel):
     verified: bool
     summary: dict[str, Any] | None = None
     retrainEnabled: bool
-    realDataConfigured: bool
     versions: list[ModelVersionInfo] = Field(default_factory=list)
     job: RetrainJob | None = None

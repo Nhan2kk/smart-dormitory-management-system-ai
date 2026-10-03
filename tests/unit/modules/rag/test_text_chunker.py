@@ -21,9 +21,7 @@ def test_separate_docx_paragraphs_without_repeating_neighbouring_rules() -> None
 
 def test_long_paragraph_splits_on_word_boundaries() -> None:
     paragraph = "Sinh viên kiểm tra tài sản trước khi ký biên bản. " * 20
-    chunks = TextChunker(chunk_size=100, overlap=0).split(
-        [ParsedPage(number=4, text=paragraph)]
-    )
+    chunks = TextChunker(chunk_size=100, overlap=0).split([ParsedPage(number=4, text=paragraph)])
 
     assert all(len(chunk.text) <= 100 for chunk in chunks)
     assert " ".join(chunk.text for chunk in chunks) == paragraph.strip()

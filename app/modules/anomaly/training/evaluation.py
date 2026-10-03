@@ -16,7 +16,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from app.modules.anomaly.schemas import AnomalyPredictRequest, ReadingPayload
-from app.modules.anomaly.training.dataset import group_by_room, iter_requests
+from app.modules.anomaly.training.dataset import group_by_series, iter_requests, series_key
 
 if TYPE_CHECKING:
     from app.modules.anomaly.service import AnomalyDetectionService
@@ -58,7 +58,6 @@ def score_rooms(
                     "room": sample["room_code"],
                     "timestamp": sample["timestamp"],
                     "occupants": sample["occupantsCount"],
-                    "source": sample.get("dataSource", "SIMULATED"),
                     "split": sample.get("split"),
                     "is_anomaly": sample.get("is_anomaly", False),
                     "anomaly_type": sample.get("anomaly_type"),
@@ -70,7 +69,7 @@ def score_rooms(
             )
         pending.clear()
 
-    for room_samples in group_by_room(samples).values():
+    for room_samples in group_by_series(samples).values():
         for sample, request in iter_requests(room_samples):
             if keep(sample):
                 pending.append((sample, request))
@@ -88,10 +87,7 @@ def _per_room_day(rows: list[dict[str, Any]], method: str) -> float:
 def false_alert_table(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     buckets: dict[tuple[str, int], list[dict[str, Any]]] = defaultdict(list)
     for row in rows:
-        if row["source"] == "REAL":
-            group = "real_rooms"
-        else:
-            group = "holdout_rooms" if row["split"] == "holdout" else "seen_rooms"
+        group = "holdout_rooms" if row["split"] == "holdout" else "seen_rooms"
         buckets[(group, row["occupants"])].append(row)
     return {
         f"{group}|{occupants}": {
@@ -142,7 +138,7 @@ def evaluate_models(
     """Báo cáo đánh giá; ``splits`` là mốc chia trong manifest của model đang được đánh giá."""
 
     def is_test(sample: dict[str, Any]) -> bool:
-        split = splits.get(f"{sample['room_code']}|{sample.get('dataSource', 'SIMULATED')}")
+        split = splits.get(series_key(sample))
         return split is not None and (split["holdout"] or sample["timestamp"] >= split["testStart"])
 
     normal_rows = score_rooms(service, normal_samples, is_test)

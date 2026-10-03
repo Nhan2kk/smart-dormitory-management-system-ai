@@ -1,6 +1,6 @@
 {
   "model_version": "v2.0.0-iforest",
-  "created_at": "2026-10-03T11:43:30.739695+00:00",
+  "created_at": "2026-10-03T16:11:08.635887+00:00",
   "profile_version": "2.0.0",
   "random_seed": 42,
   "library_versions": {
@@ -197,149 +197,150 @@
     }
   },
   "dataset": {
-    "train_samples_by_source_and_occupancy": {
-      "SIMULATED|0": 1880,
-      "SIMULATED|1": 1880,
-      "SIMULATED|2": 1880,
-      "SIMULATED|3": 1880,
-      "SIMULATED|4": 1880,
-      "SIMULATED|5": 1880,
-      "SIMULATED|6": 1880,
-      "SIMULATED|7": 1880,
-      "SIMULATED|8": 1880
+    "rooms": 27,
+    "train_samples_by_occupancy": {
+      "0": 1880,
+      "1": 1880,
+      "2": 1880,
+      "3": 1880,
+      "4": 1880,
+      "5": 1880,
+      "6": 1880,
+      "7": 1880,
+      "8": 1880
     },
     "splits": {
-      "A101|SIMULATED": {
+      "SIM_A101": {
         "holdout": false,
         "calibrationStart": "2026-10-02T05:00:00+07:00",
         "testStart": "2026-10-07T20:00:00+07:00"
       },
-      "B102|SIMULATED": {
+      "SIM_B102": {
         "holdout": false,
         "calibrationStart": "2026-10-02T05:00:00+07:00",
         "testStart": "2026-10-07T20:00:00+07:00"
       },
-      "C103|SIMULATED": {
+      "SIM_C103": {
         "holdout": true,
         "calibrationStart": null,
         "testStart": "2026-08-24T01:00:00+07:00"
       },
-      "A201|SIMULATED": {
+      "SIM_A201": {
         "holdout": false,
         "calibrationStart": "2026-10-02T05:00:00+07:00",
         "testStart": "2026-10-07T20:00:00+07:00"
       },
-      "B202|SIMULATED": {
+      "SIM_B202": {
         "holdout": false,
         "calibrationStart": "2026-10-02T05:00:00+07:00",
         "testStart": "2026-10-07T20:00:00+07:00"
       },
-      "C203|SIMULATED": {
+      "SIM_C203": {
         "holdout": true,
         "calibrationStart": null,
         "testStart": "2026-08-24T01:00:00+07:00"
       },
-      "A301|SIMULATED": {
+      "SIM_A301": {
         "holdout": false,
         "calibrationStart": "2026-10-02T05:00:00+07:00",
         "testStart": "2026-10-07T20:00:00+07:00"
       },
-      "B302|SIMULATED": {
+      "SIM_B302": {
         "holdout": false,
         "calibrationStart": "2026-10-02T05:00:00+07:00",
         "testStart": "2026-10-07T20:00:00+07:00"
       },
-      "C303|SIMULATED": {
+      "SIM_C303": {
         "holdout": true,
         "calibrationStart": null,
         "testStart": "2026-08-24T01:00:00+07:00"
       },
-      "A401|SIMULATED": {
+      "SIM_A401": {
         "holdout": false,
         "calibrationStart": "2026-10-02T05:00:00+07:00",
         "testStart": "2026-10-07T20:00:00+07:00"
       },
-      "B402|SIMULATED": {
+      "SIM_B402": {
         "holdout": false,
         "calibrationStart": "2026-10-02T05:00:00+07:00",
         "testStart": "2026-10-07T20:00:00+07:00"
       },
-      "C403|SIMULATED": {
+      "SIM_C403": {
         "holdout": true,
         "calibrationStart": null,
         "testStart": "2026-08-24T01:00:00+07:00"
       },
-      "A501|SIMULATED": {
+      "SIM_A501": {
         "holdout": false,
         "calibrationStart": "2026-10-02T05:00:00+07:00",
         "testStart": "2026-10-07T20:00:00+07:00"
       },
-      "B502|SIMULATED": {
+      "SIM_B502": {
         "holdout": false,
         "calibrationStart": "2026-10-02T05:00:00+07:00",
         "testStart": "2026-10-07T20:00:00+07:00"
       },
-      "C503|SIMULATED": {
+      "SIM_C503": {
         "holdout": true,
         "calibrationStart": null,
         "testStart": "2026-08-24T01:00:00+07:00"
       },
-      "A601|SIMULATED": {
+      "SIM_A601": {
         "holdout": false,
         "calibrationStart": "2026-10-02T05:00:00+07:00",
         "testStart": "2026-10-07T20:00:00+07:00"
       },
-      "B602|SIMULATED": {
+      "SIM_B602": {
         "holdout": false,
         "calibrationStart": "2026-10-02T05:00:00+07:00",
         "testStart": "2026-10-07T20:00:00+07:00"
       },
-      "C603|SIMULATED": {
+      "SIM_C603": {
         "holdout": true,
         "calibrationStart": null,
         "testStart": "2026-08-24T01:00:00+07:00"
       },
-      "A701|SIMULATED": {
+      "SIM_A701": {
         "holdout": false,
         "calibrationStart": "2026-10-02T05:00:00+07:00",
         "testStart": "2026-10-07T20:00:00+07:00"
       },
-      "B702|SIMULATED": {
+      "SIM_B702": {
         "holdout": false,
         "calibrationStart": "2026-10-02T05:00:00+07:00",
         "testStart": "2026-10-07T20:00:00+07:00"
       },
-      "C703|SIMULATED": {
+      "SIM_C703": {
         "holdout": true,
         "calibrationStart": null,
         "testStart": "2026-08-24T01:00:00+07:00"
       },
-      "A801|SIMULATED": {
+      "SIM_A801": {
         "holdout": false,
         "calibrationStart": "2026-10-02T05:00:00+07:00",
         "testStart": "2026-10-07T20:00:00+07:00"
       },
-      "B802|SIMULATED": {
+      "SIM_B802": {
         "holdout": false,
         "calibrationStart": "2026-10-02T05:00:00+07:00",
         "testStart": "2026-10-07T20:00:00+07:00"
       },
-      "C803|SIMULATED": {
+      "SIM_C803": {
         "holdout": true,
         "calibrationStart": null,
         "testStart": "2026-08-24T01:00:00+07:00"
       },
-      "A901|SIMULATED": {
+      "SIM_A901": {
         "holdout": false,
         "calibrationStart": "2026-10-02T05:00:00+07:00",
         "testStart": "2026-10-07T20:00:00+07:00"
       },
-      "B902|SIMULATED": {
+      "SIM_B902": {
         "holdout": false,
         "calibrationStart": "2026-10-02T05:00:00+07:00",
         "testStart": "2026-10-07T20:00:00+07:00"
       },
-      "C903|SIMULATED": {
+      "SIM_C903": {
         "holdout": true,
         "calibrationStart": null,
         "testStart": "2026-08-24T01:00:00+07:00"

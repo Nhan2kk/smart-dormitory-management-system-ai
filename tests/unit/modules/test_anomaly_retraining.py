@@ -95,7 +95,7 @@ def test_retrain_trains_evaluates_and_activates_new_model(tmp_path: Path) -> Non
 
     assert job["status"] == ACTIVATED, job
     assert job["requestedBy"] == "admin@ktx"
-    assert job["data"]["simulatedSamples"] == len(generate_normal())
+    assert job["data"] == {"samples": len(generate_normal()), "rooms": 27, "warning": None}
     assert job["metrics"]["candidate"]["eventRecall"] == {
         "OVERLOAD": 1.0,
         "SENSOR_STUCK": 1.0,

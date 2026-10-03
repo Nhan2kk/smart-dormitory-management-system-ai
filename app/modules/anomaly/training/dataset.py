@@ -34,13 +34,21 @@ def write_records(path: Path, records: list[Sample]) -> None:
         json.dump(records, file, ensure_ascii=False, separators=(",", ":"))
 
 
-def group_by_room(samples: list[Sample]) -> dict[tuple[str, str], list[Sample]]:
-    """Nhóm theo (phòng, nguồn) và sắp theo thời gian để lịch sử luôn là các giờ trước đó."""
-    groups: dict[tuple[str, str], list[Sample]] = defaultdict(list)
+def series_key(sample: Sample) -> str:
+    """Mỗi thiết bị đo (hoặc phòng nếu thiếu mã thiết bị) là một chuỗi giờ liên tục."""
+    return str(sample.get("deviceId") or sample["room_code"])
+
+
+def group_by_series(samples: list[Sample]) -> dict[str, list[Sample]]:
+    """Nhóm theo thiết bị và sắp theo thời gian để lịch sử luôn là các giờ trước đó.
+
+    Mọi nguồn được gộp làm một tập dữ liệu; lịch sử lấy theo thiết bị giống cách IoT gửi khi chấm.
+    """
+    groups: dict[str, list[Sample]] = defaultdict(list)
     for sample in samples:
-        groups[(sample["room_code"], sample.get("dataSource", "SIMULATED"))].append(sample)
-    for room_samples in groups.values():
-        room_samples.sort(key=lambda item: item["timestamp"])
+        groups[series_key(sample)].append(sample)
+    for series in groups.values():
+        series.sort(key=lambda item: item["timestamp"])
     return groups
 
 

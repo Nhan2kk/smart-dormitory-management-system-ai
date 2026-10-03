@@ -42,10 +42,7 @@ def evaluate() -> dict:
     report["profile_version"] = manifest.get("profile_version")
     REPORT_FILE.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    print(
-        f"Model {report['model_version']} (profile {report['profile_version']})"
-        " - SIMULATED data only"
-    )
+    print(f"Model {report['model_version']} (profile {report['profile_version']})")
     print_table(
         "False alerts per room-day on normal test data (group|occupants)",
         report["normal_test_false_alerts"],

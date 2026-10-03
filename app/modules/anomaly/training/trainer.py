@@ -27,7 +27,7 @@ from app.modules.anomaly.feature_builder import (
     OccupancyBaseline,
     build_feature_vectors,
 )
-from app.modules.anomaly.training.dataset import group_by_room, iter_requests
+from app.modules.anomaly.training.dataset import group_by_series, iter_requests
 from app.modules.anomaly.training.profile import PROFILE_VERSION
 
 logger = logging.getLogger(__name__)
@@ -84,13 +84,13 @@ def partition(timestamp: str, split: dict[str, Any]) -> str:
 
 
 def learn_baseline(
-    groups: dict[Any, list[dict[str, Any]]], splits: dict[str, Any]
+    groups: dict[str, list[dict[str, Any]]], splits: dict[str, Any]
 ) -> OccupancyBaseline:
     """Trung bình kWh và lít mỗi giờ theo số người cư trú, chỉ dùng phần train."""
     kwh: dict[int, list[float]] = {}
     liters: dict[int, list[float]] = {}
-    for (room_code, data_source), room_samples in groups.items():
-        split = splits[f"{room_code}|{data_source}"]
+    for key, room_samples in groups.items():
+        split = splits[key]
         for sample in room_samples:
             if partition(sample["timestamp"], split) == "train":
                 occupants = sample["occupantsCount"]
@@ -137,8 +137,8 @@ def train_models(
     samples = [sample for sample in samples if not sample.get("is_anomaly", False)]
     if not samples:
         raise InsufficientTrainingDataError("Không có dữ liệu bình thường để train")
-    groups = group_by_room(samples)
-    splits = {f"{room}|{source}": split_room(items) for (room, source), items in groups.items()}
+    groups = group_by_series(samples)
+    splits = {key: split_room(items) for key, items in groups.items()}
     baseline = learn_baseline(groups, splits)
 
     vectors: dict[str, tuple[list[np.ndarray], list[np.ndarray]]] = {
@@ -147,9 +147,9 @@ def train_models(
     }
     band_ratios: dict[str, dict[int, list[float]]] = {"electricity": {}, "water": {}}
     observed_max: dict[str, dict[int, dict[str, float]]] = {"electricity": {}, "water": {}}
-    coverage: Counter[tuple[str, int]] = Counter()
-    for (room_code, data_source), room_samples in groups.items():
-        split = splits[f"{room_code}|{data_source}"]
+    coverage: Counter[int] = Counter()
+    for key, room_samples in groups.items():
+        split = splits[key]
         for sample, request in iter_requests(room_samples):
             part = partition(sample["timestamp"], split)
             if part == "test":
@@ -170,10 +170,12 @@ def train_models(
             vectors[part][0].append(elec_vec)
             vectors[part][1].append(water_vec)
             if part == "train":
-                coverage[(data_source, occupants)] += 1
+                coverage[occupants] += 1
 
-    train_rooms = {key.split("|")[0] for key, split in splits.items() if not split["holdout"]}
-    occupancies = {occupants for (_source, occupants) in coverage}
+    train_rooms = {
+        groups[key][0]["room_code"] for key, split in splits.items() if not split["holdout"]
+    }
+    occupancies = set(coverage)
     if len(train_rooms) < 2 or len(occupancies) < 3:
         raise InsufficientTrainingDataError(
             "Cần ít nhất 2 phòng và 3 nhóm số người cư trú để train model dùng chung"
@@ -235,9 +237,9 @@ def train_models(
             for kind, by_n in band_ratios.items()
         },
         "dataset": {
-            "train_samples_by_source_and_occupancy": {
-                f"{source}|{occupants}": count
-                for (source, occupants), count in sorted(coverage.items())
+            "rooms": len({items[0]["room_code"] for items in groups.values()}),
+            "train_samples_by_occupancy": {
+                str(occupants): count for occupants, count in sorted(coverage.items())
             },
             "splits": splits,
         },
