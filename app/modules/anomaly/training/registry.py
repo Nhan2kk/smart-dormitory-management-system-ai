@@ -5,6 +5,10 @@ Cấu trúc thư mục (``ANOMALY_MODEL_STORE_DIR``, trên server là một Dock
     versions/<version>/   model_manifest.json, *.joblib, evaluation.json
     active.json           {"version": ..., "activatedAt": ...}
     jobs/latest.json      trạng thái lần train lại gần nhất
+    jobs/history/<id>.json  hồ sơ đầy đủ của từng lượt train (dữ liệu, cấu hình, chỉ số, kết quả)
+
+Lượt train offline bằng ``scripts/train_best_model.py`` ghi hồ sơ vào
+``app/modules/anomaly/models/history`` (đi kèm model đóng sẵn trong image).
 
 Model đóng sẵn trong image (``app/modules/anomaly/models``) là phương án dự phòng khi chưa train lại
 hoặc khi phiên bản đang áp dụng không còn khớp với code.
@@ -21,6 +25,8 @@ from app.modules.anomaly.training.trainer import MANIFEST_FILE
 
 EVALUATION_FILE = "evaluation.json"
 KEEP_VERSIONS = 5
+HISTORY_DIR = "history"
+MAX_HISTORY = 200
 
 
 def _write_json(path: Path, data: Any) -> None:
@@ -94,6 +100,10 @@ class ModelRegistry:
         )
         self._prune(keep=version)
 
+    def manifest(self, models_dir: Path) -> dict[str, Any] | None:
+        data = _read_json(models_dir / MANIFEST_FILE)
+        return data if isinstance(data, dict) else None
+
     def evaluation(self, models_dir: Path) -> dict[str, Any] | None:
         data = _read_json(models_dir / EVALUATION_FILE)
         return data if isinstance(data, dict) else None
@@ -127,6 +137,39 @@ class ModelRegistry:
     def save_job(self, job: dict[str, Any]) -> None:
         if self.store_dir is not None:
             _write_json(self.store_dir / "jobs" / "latest.json", job)
+            _write_json(self.store_dir / "jobs" / HISTORY_DIR / f"{job['id']}.json", job)
+            self._prune_history(self.store_dir / "jobs" / HISTORY_DIR)
+
+    def _history_dirs(self) -> list[Path]:
+        dirs = [self.bundled_dir / HISTORY_DIR]
+        if self.store_dir is not None:
+            dirs.append(self.store_dir / "jobs" / HISTORY_DIR)
+        return [path for path in dirs if path.exists()]
+
+    @staticmethod
+    def _prune_history(directory: Path) -> None:
+        files = sorted(directory.glob("*.json"), key=lambda path: path.stat().st_mtime)
+        for path in files[:-MAX_HISTORY]:
+            path.unlink(missing_ok=True)
+
+    def list_jobs(self, limit: int = 50) -> list[dict[str, Any]]:
+        """Lịch sử train (mới nhất trước), gồm lượt train offline đóng gói và lượt train lại."""
+        jobs = []
+        for directory in self._history_dirs():
+            for path in directory.glob("*.json"):
+                data = _read_json(path)
+                if isinstance(data, dict) and data.get("id"):
+                    jobs.append(data)
+        jobs.sort(key=lambda job: job.get("startedAt") or "", reverse=True)
+        return jobs[:limit]
+
+    def get_job(self, job_id: str) -> dict[str, Any] | None:
+        safe = Path(job_id).name
+        for directory in self._history_dirs():
+            data = _read_json(directory / f"{safe}.json")
+            if isinstance(data, dict):
+                return data
+        return None
 
     def load_job(self) -> dict[str, Any] | None:
         if self.store_dir is None:

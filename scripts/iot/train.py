@@ -1,52 +1,28 @@
-"""Train model đóng sẵn trong image (``app/modules/anomaly/models``) từ dữ liệu trong ``data/iot``.
+"""Lối tắt cũ: chuyển sang pipeline train chính thức ``scripts/train_best_model.py``.
 
-- Nguồn: ``synthetic_normal.json.gz`` (chạy ``synthetic_generator.py`` trước) và
-  ``real_normal.json`` nếu là bản export REAL hợp lệ; bản export không hợp lệ bị bỏ qua cả file.
-- Logic train nằm trong ``app.modules.anomaly.training.trainer``, dùng chung với nút "Train lại"
-  trên giao diện (bản train lại qua giao diện được lưu vào kho model, không ghi đè thư mục này).
+Bản trước của script này train thẳng vào ``app/modules/anomaly/models`` với tên cố định
+``v2.0.0-iforest`` và cấu hình mặc định, nên có thể ghi đè model đã chọn và làm lệch với
+``evaluation.json``. Nay mọi lần train đi qua cùng một quy trình: dò cấu hình,
+train trên toàn bộ dữ liệu, đánh giá độc lập và chỉ thay model khi đạt cổng chất lượng.
+
+Chạy: ``python scripts/iot/train.py [--quick] [--no-mongo] [--dry-run] [--version <tên>]``
+(các tham số giống ``train_best_model.py``).
 """
 
-import logging
 import sys
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
-sys.path.insert(0, str(PROJECT_ROOT))
+SCRIPTS_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(SCRIPTS_DIR))
 
-from app.modules.anomaly.training.dataset import load_records  # noqa: E402
-from app.modules.anomaly.training.provenance import verified_source  # noqa: E402
-from app.modules.anomaly.training.trainer import train_models  # noqa: E402
-
-DATA_DIR = PROJECT_ROOT / "data" / "iot"
-MODELS_DIR = PROJECT_ROOT / "app" / "modules" / "anomaly" / "models"
-MODEL_VERSION = "v2.0.0-iforest"
+from train_best_model import main  # noqa: E402
 
 
-def load_verified_samples() -> list[dict]:
-    samples = []
-    for name in ("synthetic_normal.json.gz", "real_normal.json"):
-        records = load_records(DATA_DIR / name)
-        if not records:
-            continue
-        try:
-            for record in records:
-                record["dataSource"] = verified_source(record, name)
-        except ValueError as exc:
-            print(f"WARNING: {exc}; ignoring {name}")
-            continue
-        samples.extend(records)
-        print(f"Loaded {len(records)} records from {name}")
-    return samples
-
-
-def train() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
-    samples = load_verified_samples()
-    if not samples:
-        raise SystemExit("No training data found! Run scripts/iot/synthetic_generator.py first.")
-    train_models(samples, MODELS_DIR, MODEL_VERSION)
-    print(f"Saved models and manifest {MODEL_VERSION} to {MODELS_DIR}")
+def train(*args: str) -> None:
+    """Gọi từ notebook: ``train("--quick", "--dry-run")``."""
+    sys.argv = [str(SCRIPTS_DIR / "train_best_model.py"), *args]
+    main()
 
 
 if __name__ == "__main__":
-    train()
+    main()

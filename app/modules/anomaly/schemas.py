@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ReadingPayload(BaseModel):
@@ -55,24 +55,52 @@ class AnomalyPredictResponse(BaseModel):
     isFallback: bool = False
 
 
+class FeedbackWindow(BaseModel):
+    """Khung giờ nhân viên đã kết luận khi đóng sự cố."""
+
+    deviceId: str = Field(min_length=1, max_length=100)
+    start: str
+    end: str
+    verdict: str = Field(pattern="^(FALSE_ALARM|TRUE_INCIDENT)$")
+
+
 class RetrainRequest(BaseModel):
     requestedBy: str | None = Field(default=None, max_length=200)
+    feedback: list[FeedbackWindow] = Field(default_factory=list, max_length=10000)
 
 
 class RetrainJob(BaseModel):
+    """Một lượt train (lại); giữ mọi trường của hồ sơ lịch sử."""
+
+    model_config = ConfigDict(extra="allow")
+
     id: str
+    trigger: str | None = None
     status: str
     stage: str | None = None
     requestedBy: str | None = None
     startedAt: str
     finishedAt: str | None = None
+    durationSeconds: float | None = None
     previousVersion: str | None = None
     candidateVersion: str | None = None
     activeVersion: str | None = None
     message: str | None = None
     gateReasons: list[str] = Field(default_factory=list)
+    gateChecks: list[dict[str, Any]] = Field(default_factory=list)
     data: dict[str, Any] | None = None
+    config: dict[str, Any] | None = None
     metrics: dict[str, Any] | None = None
+    environment: dict[str, Any] | None = None
+    artifacts: dict[str, Any] | None = None
+
+
+class RetrainJobDetailsRequest(BaseModel):
+    id: str = Field(min_length=1, max_length=100)
+
+
+class RetrainJobListRequest(BaseModel):
+    limit: int = Field(default=50, ge=1, le=200)
 
 
 class ModelVersionInfo(BaseModel):
@@ -88,6 +116,17 @@ class AnomalyModelStatus(BaseModel):
     createdAt: str | None = None
     verified: bool
     summary: dict[str, Any] | None = None
+    trainConfig: dict[str, Any] | None = None
+    trainingMode: str | None = None
+    dataset: dict[str, Any] | None = None
     retrainEnabled: bool
     versions: list[ModelVersionInfo] = Field(default_factory=list)
     job: RetrainJob | None = None
+
+
+class EvaluationSetDownloadRequest(BaseModel):
+    set: str = Field(min_length=1, max_length=100, pattern="^[A-Za-z0-9_]+$")
+
+
+class EvaluationSetSeriesRequest(EvaluationSetDownloadRequest):
+    room: str = Field(min_length=1, max_length=50)

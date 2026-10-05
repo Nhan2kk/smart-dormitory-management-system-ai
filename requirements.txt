@@ -9,7 +9,7 @@ python-docx>=1.1,<2
 python-multipart>=0.0.20,<1
 uvicorn[standard]>=0.34,<1
 # Model anomaly được pickle bằng đúng các phiên bản này (xem model_manifest.json -> library_versions).
-# Đổi phiên bản thì phải chạy lại scripts/iot/train.py và commit model mới.
+# Đổi phiên bản thì phải chạy lại scripts/train_best_model.py và commit model mới.
 scikit-learn==1.9.1
 numpy==2.5.3
 joblib==1.6.0

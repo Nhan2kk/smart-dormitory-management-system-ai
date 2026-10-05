@@ -35,8 +35,14 @@ def write_records(path: Path, records: list[Sample]) -> None:
 
 
 def series_key(sample: Sample) -> str:
-    """Mỗi thiết bị đo (hoặc phòng nếu thiếu mã thiết bị) là một chuỗi giờ liên tục."""
-    return str(sample.get("deviceId") or sample["room_code"])
+    """Mỗi thiết bị đo (hoặc phòng nếu thiếu mã thiết bị) của một nguồn là một chuỗi giờ liên tục.
+
+    Gắn kèm nguồn vì simulator của AI và của IoT dùng chung dạng mã ``SIM_<phòng>``; không tách
+    thì hai chuỗi khác nhau bị trộn thành một và lịch sử 168 giờ sai.
+    """
+    device = str(sample.get("deviceId") or sample["room_code"])
+    source = sample.get("source")
+    return f"{source}|{device}" if source else device
 
 
 def group_by_series(samples: list[Sample]) -> dict[str, list[Sample]]:

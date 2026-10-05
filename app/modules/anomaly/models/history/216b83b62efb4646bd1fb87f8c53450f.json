@@ -1,0 +1,1902 @@
+{
+  "id": "216b83b62efb4646bd1fb87f8c53450f",
+  "trigger": "SCRIPT",
+  "status": "DRY_RUN",
+  "stage": "DONE",
+  "requestedBy": "scripts/train_best_model.py",
+  "startedAt": "2026-10-05T14:06:00.653391+00:00",
+  "environment": {
+    "profileVersion": "2.0.0",
+    "libraries": {
+      "scikit-learn": "1.9.1",
+      "numpy": "2.5.3",
+      "joblib": "1.6.0"
+    }
+  },
+  "finishedAt": "2026-10-05T14:18:13.629841+00:00",
+  "durationSeconds": 733.0,
+  "previousVersion": "v2.0.0-iforest",
+  "candidateVersion": "v3-quicktest",
+  "activeVersion": "v2.0.0-iforest",
+  "message": "Chạy thử (--dry-run), không thay model",
+  "gateReasons": [],
+  "gateChecks": [
+    {
+      "code": "FALSE_ALERTS",
+      "value": 0.0012,
+      "limit": 0.05,
+      "passed": true
+    },
+    {
+      "code": "PRECISION",
+      "value": 0.9915,
+      "limit": 0.9,
+      "passed": true
+    },
+    {
+      "code": "KIND_RECALL",
+      "kind": "NIGHT_LEAK",
+      "value": 1.0,
+      "limit": 0.95,
+      "passed": true
+    },
+    {
+      "code": "KIND_RECALL",
+      "kind": "OVERLOAD",
+      "value": 1.0,
+      "limit": 0.95,
+      "passed": true
+    },
+    {
+      "code": "KIND_RECALL",
+      "kind": "PIPE_BURST",
+      "value": 1.0,
+      "limit": 0.95,
+      "passed": true
+    },
+    {
+      "code": "KIND_RECALL",
+      "kind": "RUNNING_TOILET",
+      "value": 1.0,
+      "limit": 0.95,
+      "passed": true
+    },
+    {
+      "code": "KIND_RECALL",
+      "kind": "SENSOR_STUCK",
+      "value": 1.0,
+      "limit": 0.95,
+      "passed": true
+    },
+    {
+      "code": "KIND_RECALL",
+      "kind": "UNREGISTERED_OCCUPANCY",
+      "value": 1.0,
+      "limit": 0.95,
+      "passed": true
+    },
+    {
+      "code": "KIND_RECALL",
+      "kind": "VOLTAGE_DROP",
+      "value": 1.0,
+      "limit": 0.95,
+      "passed": true
+    },
+    {
+      "code": "DETECTION_DELAY",
+      "value": 0.0,
+      "limit": 2.0,
+      "passed": true
+    },
+    {
+      "code": "REAL_FALSE_ALERTS",
+      "value": 0.0,
+      "limit": 0.1,
+      "passed": true
+    },
+    {
+      "code": "NEW_ROOM_FALSE_ALERTS",
+      "value": 0.0,
+      "limit": 0.08,
+      "passed": true
+    },
+    {
+      "code": "F1_NOT_WORSE",
+      "value": 0.9957,
+      "limit": 0.9729,
+      "passed": true
+    },
+    {
+      "code": "KIND_RECALL_NOT_WORSE",
+      "kind": "NIGHT_LEAK",
+      "value": 1.0,
+      "limit": 0.99,
+      "passed": true
+    },
+    {
+      "code": "KIND_RECALL_NOT_WORSE",
+      "kind": "OVERLOAD",
+      "value": 1.0,
+      "limit": 0.99,
+      "passed": true
+    },
+    {
+      "code": "KIND_RECALL_NOT_WORSE",
+      "kind": "PIPE_BURST",
+      "value": 1.0,
+      "limit": 0.99,
+      "passed": true
+    },
+    {
+      "code": "KIND_RECALL_NOT_WORSE",
+      "kind": "RUNNING_TOILET",
+      "value": 1.0,
+      "limit": 0.99,
+      "passed": true
+    },
+    {
+      "code": "KIND_RECALL_NOT_WORSE",
+      "kind": "SENSOR_STUCK",
+      "value": 1.0,
+      "limit": 0.99,
+      "passed": true
+    },
+    {
+      "code": "KIND_RECALL_NOT_WORSE",
+      "kind": "UNREGISTERED_OCCUPANCY",
+      "value": 1.0,
+      "limit": 0.99,
+      "passed": true
+    },
+    {
+      "code": "KIND_RECALL_NOT_WORSE",
+      "kind": "VOLTAGE_DROP",
+      "value": 1.0,
+      "limit": 0.99,
+      "passed": true
+    }
+  ],
+  "data": {
+    "samples": 37691,
+    "rooms": 47,
+    "bySource": {
+      "SYNTHETIC": 36288,
+      "REAL": 65,
+      "IOT_SIMULATED": 1338
+    },
+    "trainHoursBySource": {
+      "SYNTHETIC": 36288,
+      "REAL": 65,
+      "IOT_SIMULATED": 1338
+    },
+    "byOccupancy": {
+      "0": 5139,
+      "1": 4233,
+      "2": 4091,
+      "3": 4068,
+      "4": 4032,
+      "5": 4032,
+      "6": 4032,
+      "7": 4032,
+      "8": 4032
+    },
+    "timeRange": {
+      "from": "2026-08-24T01:00:00+07:00",
+      "to": "2026-10-19T00:00:00+07:00"
+    },
+    "telemetry": {
+      "scanned": 6434,
+      "kept": 1403,
+      "keptBySource": {
+        "REAL": 65,
+        "IOT_SIMULATED": 1338
+      },
+      "excluded": {
+        "UNKNOWN_SOURCE": 4,
+        "SIMULATOR_V1_OR_UNKNOWN": 4814,
+        "PARTIAL_INTERVAL": 16,
+        "SENSOR_ERROR": 47,
+        "INCIDENT_WINDOW": 150
+      },
+      "rooms": 28,
+      "firstTimestamp": "2026-09-26T21:00:00+00:00",
+      "lastTimestamp": "2026-10-05T14:00:00+00:00"
+    }
+  },
+  "config": {
+    "n_estimators": 200,
+    "max_samples": 1024,
+    "max_features": 1.0,
+    "band_margin": 0.25,
+    "real_weight": 3,
+    "seed": 42
+  },
+  "trainingMode": "full",
+  "metrics": {
+    "candidate": {
+      "precision": 0.9915,
+      "recall": 1.0,
+      "f1": 0.9957,
+      "prAuc": 0.8889,
+      "falseAlertsPerRoomDay": 0.0012,
+      "medianDelayHours": 0.0,
+      "kindRecall": {
+        "NIGHT_LEAK": 1.0,
+        "OVERLOAD": 1.0,
+        "PIPE_BURST": 1.0,
+        "RUNNING_TOILET": 1.0,
+        "SENSOR_STUCK": 1.0,
+        "UNREGISTERED_OCCUPANCY": 1.0,
+        "VOLTAGE_DROP": 1.0
+      },
+      "mildRecall": 0.4167,
+      "realFalseAlertsPerDay": 0.0,
+      "holdoutFalseAlertsPerRoomDay": 0.0,
+      "confusion": {
+        "tp": 3335,
+        "fp": 4,
+        "fn": 1201,
+        "tn": 82166
+      }
+    },
+    "current": {
+      "precision": 0.9664,
+      "recall": 1.0,
+      "f1": 0.9829,
+      "prAuc": 0.8395,
+      "falseAlertsPerRoomDay": 0.0064,
+      "medianDelayHours": 0.0,
+      "kindRecall": {
+        "NIGHT_LEAK": 1.0,
+        "OVERLOAD": 1.0,
+        "PIPE_BURST": 1.0,
+        "RUNNING_TOILET": 1.0,
+        "SENSOR_STUCK": 1.0,
+        "UNREGISTERED_OCCUPANCY": 1.0,
+        "VOLTAGE_DROP": 1.0
+      },
+      "mildRecall": 0.4583,
+      "realFalseAlertsPerDay": null,
+      "holdoutFalseAlertsPerRoomDay": 0.0,
+      "confusion": {
+        "tp": 3250,
+        "fp": 22,
+        "fn": 1286,
+        "tn": 82148
+      }
+    },
+    "selection": {
+      "precision": 0.9616,
+      "recall": 1.0,
+      "f1": 0.9804,
+      "prAuc": 0.9204,
+      "falseAlertsPerRoomDay": 0.0041,
+      "medianDelayHours": 0.0,
+      "kindRecall": {
+        "NIGHT_LEAK": 1.0,
+        "OVERLOAD": 1.0,
+        "PIPE_BURST": 1.0,
+        "RUNNING_TOILET": 1.0,
+        "SENSOR_STUCK": 1.0,
+        "UNREGISTERED_OCCUPANCY": 1.0,
+        "VOLTAGE_DROP": 1.0
+      },
+      "mildRecall": 0.5417,
+      "realFalseAlertsPerDay": 0.0,
+      "holdoutFalseAlertsPerRoomDay": 0.0079,
+      "confusion": {
+        "tp": 3499,
+        "fp": 16,
+        "fn": 1037,
+        "tn": 93324
+      }
+    }
+  },
+  "selection": {
+    "grid": {
+      "n_estimators": [
+        200
+      ],
+      "max_samples": [
+        "auto",
+        1024
+      ],
+      "max_features": [
+        1.0
+      ],
+      "band_margin": [
+        0.25
+      ],
+      "real_weight": [
+        1,
+        3
+      ]
+    },
+    "configsTried": 4,
+    "top": [
+      {
+        "config": {
+          "n_estimators": 200,
+          "max_samples": 1024,
+          "max_features": 1.0,
+          "band_margin": 0.25,
+          "real_weight": 3,
+          "seed": 42
+        },
+        "summary": {
+          "precision": 0.9616,
+          "recall": 1.0,
+          "f1": 0.9804,
+          "prAuc": 0.9204,
+          "falseAlertsPerRoomDay": 0.0041,
+          "medianDelayHours": 0.0,
+          "kindRecall": {
+            "NIGHT_LEAK": 1.0,
+            "OVERLOAD": 1.0,
+            "PIPE_BURST": 1.0,
+            "RUNNING_TOILET": 1.0,
+            "SENSOR_STUCK": 1.0,
+            "UNREGISTERED_OCCUPANCY": 1.0,
+            "VOLTAGE_DROP": 1.0
+          },
+          "mildRecall": 0.5417,
+          "realFalseAlertsPerDay": 0.0,
+          "holdoutFalseAlertsPerRoomDay": 0.0079,
+          "confusion": {
+            "tp": 3499,
+            "fp": 16,
+            "fn": 1037,
+            "tn": 93324
+          }
+        },
+        "violations": 0
+      },
+      {
+        "config": {
+          "n_estimators": 200,
+          "max_samples": "auto",
+          "max_features": 1.0,
+          "band_margin": 0.25,
+          "real_weight": 3,
+          "seed": 42
+        },
+        "summary": {
+          "precision": 0.9577,
+          "recall": 1.0,
+          "f1": 0.9784,
+          "prAuc": 0.8872,
+          "falseAlertsPerRoomDay": 0.0046,
+          "medianDelayHours": 0.0,
+          "kindRecall": {
+            "NIGHT_LEAK": 1.0,
+            "OVERLOAD": 1.0,
+            "PIPE_BURST": 1.0,
+            "RUNNING_TOILET": 1.0,
+            "SENSOR_STUCK": 1.0,
+            "UNREGISTERED_OCCUPANCY": 1.0,
+            "VOLTAGE_DROP": 1.0
+          },
+          "mildRecall": 0.5417,
+          "realFalseAlertsPerDay": 0.0,
+          "holdoutFalseAlertsPerRoomDay": 0.0079,
+          "confusion": {
+            "tp": 3508,
+            "fp": 18,
+            "fn": 1028,
+            "tn": 93322
+          }
+        },
+        "violations": 0
+      },
+      {
+        "config": {
+          "n_estimators": 200,
+          "max_samples": 1024,
+          "max_features": 1.0,
+          "band_margin": 0.25,
+          "real_weight": 1,
+          "seed": 42
+        },
+        "summary": {
+          "precision": 0.9333,
+          "recall": 1.0,
+          "f1": 0.9655,
+          "prAuc": 0.9182,
+          "falseAlertsPerRoomDay": 0.0077,
+          "medianDelayHours": 0.0,
+          "kindRecall": {
+            "NIGHT_LEAK": 1.0,
+            "OVERLOAD": 1.0,
+            "PIPE_BURST": 1.0,
+            "RUNNING_TOILET": 1.0,
+            "SENSOR_STUCK": 1.0,
+            "UNREGISTERED_OCCUPANCY": 1.0,
+            "VOLTAGE_DROP": 1.0
+          },
+          "mildRecall": 0.5833,
+          "realFalseAlertsPerDay": 0.0,
+          "holdoutFalseAlertsPerRoomDay": 0.0099,
+          "confusion": {
+            "tp": 3528,
+            "fp": 30,
+            "fn": 1008,
+            "tn": 93310
+          }
+        },
+        "violations": 0
+      },
+      {
+        "config": {
+          "n_estimators": 200,
+          "max_samples": "auto",
+          "max_features": 1.0,
+          "band_margin": 0.25,
+          "real_weight": 1,
+          "seed": 42
+        },
+        "summary": {
+          "precision": 0.9097,
+          "recall": 1.0,
+          "f1": 0.9527,
+          "prAuc": 0.8852,
+          "falseAlertsPerRoomDay": 0.0111,
+          "medianDelayHours": 0.0,
+          "kindRecall": {
+            "NIGHT_LEAK": 1.0,
+            "OVERLOAD": 1.0,
+            "PIPE_BURST": 1.0,
+            "RUNNING_TOILET": 1.0,
+            "SENSOR_STUCK": 1.0,
+            "UNREGISTERED_OCCUPANCY": 1.0,
+            "VOLTAGE_DROP": 1.0
+          },
+          "mildRecall": 0.5833,
+          "realFalseAlertsPerDay": 0.0,
+          "holdoutFalseAlertsPerRoomDay": 0.0278,
+          "confusion": {
+            "tp": 3513,
+            "fp": 43,
+            "fn": 1023,
+            "tn": 93297
+          }
+        },
+        "violations": 0
+      }
+    ],
+    "stability": [
+      {
+        "config": {
+          "n_estimators": 200,
+          "max_samples": 1024,
+          "max_features": 1.0,
+          "band_margin": 0.25,
+          "real_weight": 3,
+          "seed": 42
+        },
+        "runs": 2,
+        "f1Mean": 0.9734,
+        "f1Std": 0.0055,
+        "precisionMean": 0.9483,
+        "recallMean": 1.0,
+        "falseAlertsMean": 0.0059,
+        "mildRecallMean": 0.5104,
+        "allRunsPass": true,
+        "stable": true
+      },
+      {
+        "config": {
+          "n_estimators": 200,
+          "max_samples": 1024,
+          "max_features": 1.0,
+          "band_margin": 0.25,
+          "real_weight": 1,
+          "seed": 42
+        },
+        "runs": 2,
+        "f1Mean": 0.9707,
+        "f1Std": 0.0103,
+        "precisionMean": 0.9432,
+        "recallMean": 1.0,
+        "falseAlertsMean": 0.0072,
+        "mildRecallMean": 0.5416,
+        "allRunsPass": true,
+        "stable": true
+      },
+      {
+        "config": {
+          "n_estimators": 200,
+          "max_samples": "auto",
+          "max_features": 1.0,
+          "band_margin": 0.25,
+          "real_weight": 3,
+          "seed": 42
+        },
+        "runs": 2,
+        "f1Mean": 0.9588,
+        "f1Std": 0.0086,
+        "precisionMean": 0.9212,
+        "recallMean": 1.0,
+        "falseAlertsMean": 0.0097,
+        "mildRecallMean": 0.5416,
+        "allRunsPass": true,
+        "stable": true
+      },
+      {
+        "config": {
+          "n_estimators": 200,
+          "max_samples": "auto",
+          "max_features": 1.0,
+          "band_margin": 0.25,
+          "real_weight": 1,
+          "seed": 42
+        },
+        "runs": 2,
+        "f1Mean": 0.9541,
+        "f1Std": 0.0144,
+        "precisionMean": 0.9125,
+        "recallMean": 1.0,
+        "falseAlertsMean": 0.0115,
+        "mildRecallMean": 0.5416,
+        "allRunsPass": false,
+        "stable": true
+      }
+    ],
+    "selectionSeed": 7,
+    "stabilitySeeds": [
+      42,
+      7
+    ]
+  },
+  "evaluation": {
+    "candidate": {
+      "modelVersion": "v3-quicktest",
+      "threshold": 0.7,
+      "note": "Đo trên kịch bản mô phỏng và giờ bình thường giữ riêng; số liệu nguồn REAL chỉ có báo nhầm vì chưa có sự cố thật được gán nhãn.",
+      "evaluatedHours": {
+        "normal": 104058,
+        "anomalous": 5688
+      },
+      "overall": {
+        "ml": {
+          "precision": 0.9915,
+          "recall": 1.0,
+          "f1": 0.9957,
+          "prAuc": 0.8887,
+          "falseAlertsPerRoomDay": 0.0012,
+          "falseAlertEpisodes": 4,
+          "alertEpisodes": 471,
+          "events": 168,
+          "detectedEvents": 168,
+          "hourRecall": 0.7352,
+          "medianDelayHours": 0.0,
+          "confusion": {
+            "tp": 3335,
+            "fp": 4,
+            "fn": 1201,
+            "tn": 82166
+          }
+        },
+        "combined": {
+          "precision": 0.9915,
+          "recall": 1.0,
+          "f1": 0.9957,
+          "prAuc": 0.8889,
+          "falseAlertsPerRoomDay": 0.0012,
+          "falseAlertEpisodes": 4,
+          "alertEpisodes": 471,
+          "events": 168,
+          "detectedEvents": 168,
+          "hourRecall": 0.7352,
+          "medianDelayHours": 0.0,
+          "confusion": {
+            "tp": 3335,
+            "fp": 4,
+            "fn": 1201,
+            "tn": 82166
+          }
+        }
+      },
+      "mildSensitivity": {
+        "ml": {
+          "precision": 0.8611,
+          "recall": 0.4167,
+          "f1": 0.5616,
+          "prAuc": 0.0749,
+          "falseAlertsPerRoomDay": 0.0012,
+          "falseAlertEpisodes": 5,
+          "alertEpisodes": 36,
+          "events": 48,
+          "detectedEvents": 20,
+          "hourRecall": 0.0443,
+          "medianDelayHours": 11.5,
+          "confusion": {
+            "tp": 51,
+            "fp": 5,
+            "fn": 1101,
+            "tn": 104053
+          }
+        },
+        "combined": {
+          "precision": 0.8611,
+          "recall": 0.4167,
+          "f1": 0.5616,
+          "prAuc": 0.0775,
+          "falseAlertsPerRoomDay": 0.0012,
+          "falseAlertEpisodes": 5,
+          "alertEpisodes": 36,
+          "events": 48,
+          "detectedEvents": 20,
+          "hourRecall": 0.0443,
+          "medianDelayHours": 11.5,
+          "confusion": {
+            "tp": 51,
+            "fp": 5,
+            "fn": 1101,
+            "tn": 104053
+          }
+        }
+      },
+      "byKind": {
+        "ml": {
+          "MILD_ELECTRICITY": {
+            "events": 24,
+            "recall": 0.6667,
+            "hourRecall": 0.0747,
+            "medianDelayHours": 10.5,
+            "severity": "MILD"
+          },
+          "MILD_WATER": {
+            "events": 24,
+            "recall": 0.1667,
+            "hourRecall": 0.0139,
+            "medianDelayHours": 13.0,
+            "severity": "MILD"
+          },
+          "NIGHT_LEAK": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0,
+            "severity": "NORMAL"
+          },
+          "OVERLOAD": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0,
+            "severity": "NORMAL"
+          },
+          "PIPE_BURST": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0,
+            "severity": "NORMAL"
+          },
+          "RUNNING_TOILET": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 0.5666,
+            "medianDelayHours": 2.5,
+            "severity": "NORMAL"
+          },
+          "SENSOR_STUCK": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0,
+            "severity": "NORMAL"
+          },
+          "UNREGISTERED_OCCUPANCY": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 0.8038,
+            "medianDelayHours": 0.0,
+            "severity": "NORMAL"
+          },
+          "VOLTAGE_DROP": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0,
+            "severity": "NORMAL"
+          }
+        },
+        "combined": {
+          "MILD_ELECTRICITY": {
+            "events": 24,
+            "recall": 0.6667,
+            "hourRecall": 0.0747,
+            "medianDelayHours": 10.5,
+            "severity": "MILD"
+          },
+          "MILD_WATER": {
+            "events": 24,
+            "recall": 0.1667,
+            "hourRecall": 0.0139,
+            "medianDelayHours": 13.0,
+            "severity": "MILD"
+          },
+          "NIGHT_LEAK": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0,
+            "severity": "NORMAL"
+          },
+          "OVERLOAD": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0,
+            "severity": "NORMAL"
+          },
+          "PIPE_BURST": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0,
+            "severity": "NORMAL"
+          },
+          "RUNNING_TOILET": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 0.5666,
+            "medianDelayHours": 2.5,
+            "severity": "NORMAL"
+          },
+          "SENSOR_STUCK": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0,
+            "severity": "NORMAL"
+          },
+          "UNREGISTERED_OCCUPANCY": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 0.8038,
+            "medianDelayHours": 0.0,
+            "severity": "NORMAL"
+          },
+          "VOLTAGE_DROP": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0,
+            "severity": "NORMAL"
+          }
+        }
+      },
+      "falseAlertsByOccupancy": {
+        "ml": {
+          "0": 0.0016,
+          "1": 0.0,
+          "2": 0.002,
+          "3": 0.002,
+          "4": 0.002,
+          "5": 0.0,
+          "6": 0.0,
+          "7": 0.0,
+          "8": 0.0024
+        },
+        "combined": {
+          "0": 0.0016,
+          "1": 0.0,
+          "2": 0.002,
+          "3": 0.002,
+          "4": 0.002,
+          "5": 0.0,
+          "6": 0.0,
+          "7": 0.0,
+          "8": 0.0024
+        }
+      },
+      "falseAlertsBySource": {
+        "ml": {
+          "SYNTHETIC": 0.0012
+        },
+        "combined": {
+          "SYNTHETIC": 0.0012
+        }
+      },
+      "falseAlertsBySplit": {
+        "ml": {
+          "holdout": 0.0,
+          "test": 0.0012
+        },
+        "combined": {
+          "holdout": 0.0,
+          "test": 0.0012
+        }
+      },
+      "prCurve": {
+        "ml": [
+          {
+            "threshold": 0.05,
+            "precision": 0.0523,
+            "recall": 1.0
+          },
+          {
+            "threshold": 0.069,
+            "precision": 0.0952,
+            "recall": 0.9841
+          },
+          {
+            "threshold": 0.088,
+            "precision": 0.1201,
+            "recall": 0.9383
+          },
+          {
+            "threshold": 0.107,
+            "precision": 0.1557,
+            "recall": 0.9107
+          },
+          {
+            "threshold": 0.127,
+            "precision": 0.2005,
+            "recall": 0.9045
+          },
+          {
+            "threshold": 0.146,
+            "precision": 0.2496,
+            "recall": 0.9019
+          },
+          {
+            "threshold": 0.165,
+            "precision": 0.3053,
+            "recall": 0.9004
+          },
+          {
+            "threshold": 0.184,
+            "precision": 0.3658,
+            "recall": 0.9001
+          },
+          {
+            "threshold": 0.204,
+            "precision": 0.4313,
+            "recall": 0.8973
+          },
+          {
+            "threshold": 0.223,
+            "precision": 0.4723,
+            "recall": 0.8942
+          },
+          {
+            "threshold": 0.242,
+            "precision": 0.5148,
+            "recall": 0.8918
+          },
+          {
+            "threshold": 0.262,
+            "precision": 0.5656,
+            "recall": 0.8876
+          },
+          {
+            "threshold": 0.281,
+            "precision": 0.6146,
+            "recall": 0.8845
+          },
+          {
+            "threshold": 0.3,
+            "precision": 0.6632,
+            "recall": 0.8785
+          },
+          {
+            "threshold": 0.319,
+            "precision": 0.7142,
+            "recall": 0.8739
+          },
+          {
+            "threshold": 0.339,
+            "precision": 0.7664,
+            "recall": 0.8699
+          },
+          {
+            "threshold": 0.358,
+            "precision": 0.8043,
+            "recall": 0.8646
+          },
+          {
+            "threshold": 0.377,
+            "precision": 0.8325,
+            "recall": 0.8602
+          },
+          {
+            "threshold": 0.397,
+            "precision": 0.8618,
+            "recall": 0.8496
+          },
+          {
+            "threshold": 0.416,
+            "precision": 0.8822,
+            "recall": 0.8404
+          },
+          {
+            "threshold": 0.435,
+            "precision": 0.9032,
+            "recall": 0.8287
+          },
+          {
+            "threshold": 0.454,
+            "precision": 0.922,
+            "recall": 0.8133
+          },
+          {
+            "threshold": 0.474,
+            "precision": 0.9395,
+            "recall": 0.7976
+          },
+          {
+            "threshold": 0.494,
+            "precision": 0.9537,
+            "recall": 0.7848
+          },
+          {
+            "threshold": 0.513,
+            "precision": 0.9635,
+            "recall": 0.7738
+          },
+          {
+            "threshold": 0.534,
+            "precision": 0.9731,
+            "recall": 0.7659
+          },
+          {
+            "threshold": 0.553,
+            "precision": 0.98,
+            "recall": 0.7573
+          },
+          {
+            "threshold": 0.574,
+            "precision": 0.9881,
+            "recall": 0.752
+          },
+          {
+            "threshold": 0.595,
+            "precision": 0.9938,
+            "recall": 0.7465
+          },
+          {
+            "threshold": 0.626,
+            "precision": 0.9976,
+            "recall": 0.741
+          },
+          {
+            "threshold": 0.675,
+            "precision": 0.9988,
+            "recall": 0.7368
+          },
+          {
+            "threshold": 0.76,
+            "precision": 0.999,
+            "recall": 0.6669
+          },
+          {
+            "threshold": 0.78,
+            "precision": 0.999,
+            "recall": 0.6448
+          },
+          {
+            "threshold": 0.801,
+            "precision": 0.9996,
+            "recall": 0.53
+          },
+          {
+            "threshold": 0.821,
+            "precision": 0.9996,
+            "recall": 0.5163
+          },
+          {
+            "threshold": 0.84,
+            "precision": 0.9996,
+            "recall": 0.4934
+          },
+          {
+            "threshold": 0.861,
+            "precision": 0.9995,
+            "recall": 0.4669
+          },
+          {
+            "threshold": 0.88,
+            "precision": 0.9995,
+            "recall": 0.4533
+          },
+          {
+            "threshold": 0.909,
+            "precision": 0.9995,
+            "recall": 0.4447
+          },
+          {
+            "threshold": 0.95,
+            "precision": 0.9995,
+            "recall": 0.4389
+          }
+        ],
+        "combined": [
+          {
+            "threshold": 0.05,
+            "precision": 0.0523,
+            "recall": 1.0
+          },
+          {
+            "threshold": 0.069,
+            "precision": 0.0952,
+            "recall": 0.9841
+          },
+          {
+            "threshold": 0.088,
+            "precision": 0.1201,
+            "recall": 0.9383
+          },
+          {
+            "threshold": 0.107,
+            "precision": 0.1557,
+            "recall": 0.9107
+          },
+          {
+            "threshold": 0.126,
+            "precision": 0.1982,
+            "recall": 0.9045
+          },
+          {
+            "threshold": 0.145,
+            "precision": 0.247,
+            "recall": 0.9021
+          },
+          {
+            "threshold": 0.164,
+            "precision": 0.3016,
+            "recall": 0.9004
+          },
+          {
+            "threshold": 0.183,
+            "precision": 0.3626,
+            "recall": 0.9001
+          },
+          {
+            "threshold": 0.202,
+            "precision": 0.4272,
+            "recall": 0.8977
+          },
+          {
+            "threshold": 0.221,
+            "precision": 0.4686,
+            "recall": 0.8944
+          },
+          {
+            "threshold": 0.24,
+            "precision": 0.5107,
+            "recall": 0.892
+          },
+          {
+            "threshold": 0.259,
+            "precision": 0.5581,
+            "recall": 0.8887
+          },
+          {
+            "threshold": 0.278,
+            "precision": 0.607,
+            "recall": 0.8845
+          },
+          {
+            "threshold": 0.297,
+            "precision": 0.6553,
+            "recall": 0.8796
+          },
+          {
+            "threshold": 0.316,
+            "precision": 0.7049,
+            "recall": 0.8743
+          },
+          {
+            "threshold": 0.335,
+            "precision": 0.7578,
+            "recall": 0.8706
+          },
+          {
+            "threshold": 0.354,
+            "precision": 0.7993,
+            "recall": 0.8664
+          },
+          {
+            "threshold": 0.373,
+            "precision": 0.8262,
+            "recall": 0.8604
+          },
+          {
+            "threshold": 0.392,
+            "precision": 0.8542,
+            "recall": 0.8525
+          },
+          {
+            "threshold": 0.411,
+            "precision": 0.8774,
+            "recall": 0.8422
+          },
+          {
+            "threshold": 0.431,
+            "precision": 0.8987,
+            "recall": 0.8316
+          },
+          {
+            "threshold": 0.45,
+            "precision": 0.9166,
+            "recall": 0.8164
+          },
+          {
+            "threshold": 0.469,
+            "precision": 0.9347,
+            "recall": 0.8016
+          },
+          {
+            "threshold": 0.488,
+            "precision": 0.9505,
+            "recall": 0.7877
+          },
+          {
+            "threshold": 0.508,
+            "precision": 0.9607,
+            "recall": 0.7769
+          },
+          {
+            "threshold": 0.528,
+            "precision": 0.9707,
+            "recall": 0.7676
+          },
+          {
+            "threshold": 0.547,
+            "precision": 0.9765,
+            "recall": 0.7595
+          },
+          {
+            "threshold": 0.567,
+            "precision": 0.9859,
+            "recall": 0.7549
+          },
+          {
+            "threshold": 0.587,
+            "precision": 0.9924,
+            "recall": 0.7487
+          },
+          {
+            "threshold": 0.614,
+            "precision": 0.9956,
+            "recall": 0.7421
+          },
+          {
+            "threshold": 0.65,
+            "precision": 0.9985,
+            "recall": 0.739
+          },
+          {
+            "threshold": 0.753,
+            "precision": 0.999,
+            "recall": 0.6894
+          },
+          {
+            "threshold": 0.772,
+            "precision": 0.999,
+            "recall": 0.6673
+          },
+          {
+            "threshold": 0.792,
+            "precision": 0.999,
+            "recall": 0.6539
+          },
+          {
+            "threshold": 0.813,
+            "precision": 0.9997,
+            "recall": 0.6393
+          },
+          {
+            "threshold": 0.832,
+            "precision": 0.9996,
+            "recall": 0.6235
+          },
+          {
+            "threshold": 0.852,
+            "precision": 0.9996,
+            "recall": 0.6021
+          },
+          {
+            "threshold": 0.872,
+            "precision": 0.9996,
+            "recall": 0.5893
+          },
+          {
+            "threshold": 0.893,
+            "precision": 0.9996,
+            "recall": 0.5805
+          },
+          {
+            "threshold": 1.0,
+            "precision": 1.0,
+            "recall": 0.1481
+          }
+        ]
+      }
+    },
+    "current": {
+      "modelVersion": "v2.0.0-iforest",
+      "threshold": 0.7,
+      "note": "Đo trên kịch bản mô phỏng và giờ bình thường giữ riêng; số liệu nguồn REAL chỉ có báo nhầm vì chưa có sự cố thật được gán nhãn.",
+      "evaluatedHours": {
+        "normal": 104058,
+        "anomalous": 5688
+      },
+      "overall": {
+        "ml": {
+          "precision": 0.9664,
+          "recall": 1.0,
+          "f1": 0.9829,
+          "prAuc": 0.8391,
+          "falseAlertsPerRoomDay": 0.0064,
+          "falseAlertEpisodes": 18,
+          "alertEpisodes": 536,
+          "events": 168,
+          "detectedEvents": 168,
+          "hourRecall": 0.7165,
+          "medianDelayHours": 0.0,
+          "confusion": {
+            "tp": 3250,
+            "fp": 22,
+            "fn": 1286,
+            "tn": 82148
+          }
+        },
+        "combined": {
+          "precision": 0.9664,
+          "recall": 1.0,
+          "f1": 0.9829,
+          "prAuc": 0.8395,
+          "falseAlertsPerRoomDay": 0.0064,
+          "falseAlertEpisodes": 18,
+          "alertEpisodes": 536,
+          "events": 168,
+          "detectedEvents": 168,
+          "hourRecall": 0.7165,
+          "medianDelayHours": 0.0,
+          "confusion": {
+            "tp": 3250,
+            "fp": 22,
+            "fn": 1286,
+            "tn": 82148
+          }
+        }
+      },
+      "mildSensitivity": {
+        "ml": {
+          "precision": 0.6154,
+          "recall": 0.4583,
+          "f1": 0.5254,
+          "prAuc": 0.0735,
+          "falseAlertsPerRoomDay": 0.0055,
+          "falseAlertEpisodes": 20,
+          "alertEpisodes": 52,
+          "events": 48,
+          "detectedEvents": 22,
+          "hourRecall": 0.0538,
+          "medianDelayHours": 12.5,
+          "confusion": {
+            "tp": 62,
+            "fp": 24,
+            "fn": 1090,
+            "tn": 104034
+          }
+        },
+        "combined": {
+          "precision": 0.6154,
+          "recall": 0.4583,
+          "f1": 0.5254,
+          "prAuc": 0.0767,
+          "falseAlertsPerRoomDay": 0.0055,
+          "falseAlertEpisodes": 20,
+          "alertEpisodes": 52,
+          "events": 48,
+          "detectedEvents": 22,
+          "hourRecall": 0.0538,
+          "medianDelayHours": 12.5,
+          "confusion": {
+            "tp": 62,
+            "fp": 24,
+            "fn": 1090,
+            "tn": 104034
+          }
+        }
+      },
+      "byKind": {
+        "ml": {
+          "MILD_ELECTRICITY": {
+            "events": 24,
+            "recall": 0.6667,
+            "hourRecall": 0.0903,
+            "medianDelayHours": 10.5,
+            "severity": "MILD"
+          },
+          "MILD_WATER": {
+            "events": 24,
+            "recall": 0.25,
+            "hourRecall": 0.0174,
+            "medianDelayHours": 14.5,
+            "severity": "MILD"
+          },
+          "NIGHT_LEAK": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0,
+            "severity": "NORMAL"
+          },
+          "OVERLOAD": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0,
+            "severity": "NORMAL"
+          },
+          "PIPE_BURST": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0,
+            "severity": "NORMAL"
+          },
+          "RUNNING_TOILET": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 0.5764,
+            "medianDelayHours": 2.0,
+            "severity": "NORMAL"
+          },
+          "SENSOR_STUCK": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0,
+            "severity": "NORMAL"
+          },
+          "UNREGISTERED_OCCUPANCY": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 0.7595,
+            "medianDelayHours": 0.0,
+            "severity": "NORMAL"
+          },
+          "VOLTAGE_DROP": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0,
+            "severity": "NORMAL"
+          }
+        },
+        "combined": {
+          "MILD_ELECTRICITY": {
+            "events": 24,
+            "recall": 0.6667,
+            "hourRecall": 0.0903,
+            "medianDelayHours": 10.5,
+            "severity": "MILD"
+          },
+          "MILD_WATER": {
+            "events": 24,
+            "recall": 0.25,
+            "hourRecall": 0.0174,
+            "medianDelayHours": 14.5,
+            "severity": "MILD"
+          },
+          "NIGHT_LEAK": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0,
+            "severity": "NORMAL"
+          },
+          "OVERLOAD": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0,
+            "severity": "NORMAL"
+          },
+          "PIPE_BURST": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0,
+            "severity": "NORMAL"
+          },
+          "RUNNING_TOILET": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 0.5764,
+            "medianDelayHours": 2.0,
+            "severity": "NORMAL"
+          },
+          "SENSOR_STUCK": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0,
+            "severity": "NORMAL"
+          },
+          "UNREGISTERED_OCCUPANCY": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 0.7595,
+            "medianDelayHours": 0.0,
+            "severity": "NORMAL"
+          },
+          "VOLTAGE_DROP": {
+            "events": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0,
+            "severity": "NORMAL"
+          }
+        }
+      },
+      "falseAlertsByOccupancy": {
+        "ml": {
+          "0": 0.0016,
+          "1": 0.0265,
+          "2": 0.002,
+          "3": 0.002,
+          "4": 0.002,
+          "5": 0.0,
+          "6": 0.0,
+          "7": 0.0097,
+          "8": 0.0072
+        },
+        "combined": {
+          "0": 0.0016,
+          "1": 0.0265,
+          "2": 0.002,
+          "3": 0.002,
+          "4": 0.002,
+          "5": 0.0,
+          "6": 0.0,
+          "7": 0.0097,
+          "8": 0.0072
+        }
+      },
+      "falseAlertsBySource": {
+        "ml": {
+          "SYNTHETIC": 0.0055
+        },
+        "combined": {
+          "SYNTHETIC": 0.0055
+        }
+      },
+      "falseAlertsBySplit": {
+        "ml": {
+          "holdout": 0.0,
+          "test": 0.0059
+        },
+        "combined": {
+          "holdout": 0.0,
+          "test": 0.0059
+        }
+      },
+      "prCurve": {
+        "ml": [
+          {
+            "threshold": 0.05,
+            "precision": 0.0523,
+            "recall": 1.0
+          },
+          {
+            "threshold": 0.069,
+            "precision": 0.0816,
+            "recall": 0.9497
+          },
+          {
+            "threshold": 0.089,
+            "precision": 0.0991,
+            "recall": 0.9037
+          },
+          {
+            "threshold": 0.109,
+            "precision": 0.1275,
+            "recall": 0.8871
+          },
+          {
+            "threshold": 0.129,
+            "precision": 0.164,
+            "recall": 0.8812
+          },
+          {
+            "threshold": 0.149,
+            "precision": 0.2113,
+            "recall": 0.8787
+          },
+          {
+            "threshold": 0.169,
+            "precision": 0.2605,
+            "recall": 0.877
+          },
+          {
+            "threshold": 0.189,
+            "precision": 0.3098,
+            "recall": 0.8726
+          },
+          {
+            "threshold": 0.209,
+            "precision": 0.3541,
+            "recall": 0.8682
+          },
+          {
+            "threshold": 0.229,
+            "precision": 0.3903,
+            "recall": 0.8644
+          },
+          {
+            "threshold": 0.248,
+            "precision": 0.4284,
+            "recall": 0.8602
+          },
+          {
+            "threshold": 0.268,
+            "precision": 0.4708,
+            "recall": 0.8554
+          },
+          {
+            "threshold": 0.288,
+            "precision": 0.5195,
+            "recall": 0.8492
+          },
+          {
+            "threshold": 0.308,
+            "precision": 0.5677,
+            "recall": 0.8406
+          },
+          {
+            "threshold": 0.328,
+            "precision": 0.62,
+            "recall": 0.8311
+          },
+          {
+            "threshold": 0.348,
+            "precision": 0.6713,
+            "recall": 0.8146
+          },
+          {
+            "threshold": 0.368,
+            "precision": 0.706,
+            "recall": 0.8011
+          },
+          {
+            "threshold": 0.388,
+            "precision": 0.745,
+            "recall": 0.7879
+          },
+          {
+            "threshold": 0.408,
+            "precision": 0.7777,
+            "recall": 0.7743
+          },
+          {
+            "threshold": 0.428,
+            "precision": 0.805,
+            "recall": 0.7634
+          },
+          {
+            "threshold": 0.447,
+            "precision": 0.8359,
+            "recall": 0.7546
+          },
+          {
+            "threshold": 0.467,
+            "precision": 0.8704,
+            "recall": 0.748
+          },
+          {
+            "threshold": 0.487,
+            "precision": 0.8962,
+            "recall": 0.7427
+          },
+          {
+            "threshold": 0.507,
+            "precision": 0.9186,
+            "recall": 0.7366
+          },
+          {
+            "threshold": 0.527,
+            "precision": 0.9406,
+            "recall": 0.7337
+          },
+          {
+            "threshold": 0.547,
+            "precision": 0.9559,
+            "recall": 0.7304
+          },
+          {
+            "threshold": 0.567,
+            "precision": 0.9681,
+            "recall": 0.7286
+          },
+          {
+            "threshold": 0.591,
+            "precision": 0.9783,
+            "recall": 0.7249
+          },
+          {
+            "threshold": 0.618,
+            "precision": 0.9852,
+            "recall": 0.7216
+          },
+          {
+            "threshold": 0.653,
+            "precision": 0.9897,
+            "recall": 0.7191
+          },
+          {
+            "threshold": 0.709,
+            "precision": 0.9933,
+            "recall": 0.7165
+          },
+          {
+            "threshold": 0.766,
+            "precision": 0.9973,
+            "recall": 0.6402
+          },
+          {
+            "threshold": 0.788,
+            "precision": 0.9979,
+            "recall": 0.6201
+          },
+          {
+            "threshold": 0.81,
+            "precision": 0.9996,
+            "recall": 0.5055
+          },
+          {
+            "threshold": 0.833,
+            "precision": 0.9995,
+            "recall": 0.4868
+          },
+          {
+            "threshold": 0.855,
+            "precision": 0.9995,
+            "recall": 0.4656
+          },
+          {
+            "threshold": 0.876,
+            "precision": 0.9995,
+            "recall": 0.4548
+          },
+          {
+            "threshold": 0.897,
+            "precision": 0.9995,
+            "recall": 0.4429
+          },
+          {
+            "threshold": 0.919,
+            "precision": 0.9995,
+            "recall": 0.4286
+          },
+          {
+            "threshold": 0.95,
+            "precision": 0.9995,
+            "recall": 0.4204
+          }
+        ],
+        "combined": [
+          {
+            "threshold": 0.05,
+            "precision": 0.0523,
+            "recall": 1.0
+          },
+          {
+            "threshold": 0.069,
+            "precision": 0.0816,
+            "recall": 0.9497
+          },
+          {
+            "threshold": 0.089,
+            "precision": 0.0991,
+            "recall": 0.9037
+          },
+          {
+            "threshold": 0.109,
+            "precision": 0.1275,
+            "recall": 0.8871
+          },
+          {
+            "threshold": 0.128,
+            "precision": 0.1621,
+            "recall": 0.8814
+          },
+          {
+            "threshold": 0.148,
+            "precision": 0.2088,
+            "recall": 0.8787
+          },
+          {
+            "threshold": 0.168,
+            "precision": 0.2585,
+            "recall": 0.877
+          },
+          {
+            "threshold": 0.187,
+            "precision": 0.3047,
+            "recall": 0.873
+          },
+          {
+            "threshold": 0.207,
+            "precision": 0.351,
+            "recall": 0.8686
+          },
+          {
+            "threshold": 0.227,
+            "precision": 0.3871,
+            "recall": 0.8653
+          },
+          {
+            "threshold": 0.246,
+            "precision": 0.4244,
+            "recall": 0.8604
+          },
+          {
+            "threshold": 0.266,
+            "precision": 0.4667,
+            "recall": 0.8563
+          },
+          {
+            "threshold": 0.286,
+            "precision": 0.5134,
+            "recall": 0.8496
+          },
+          {
+            "threshold": 0.305,
+            "precision": 0.5618,
+            "recall": 0.8422
+          },
+          {
+            "threshold": 0.325,
+            "precision": 0.6129,
+            "recall": 0.832
+          },
+          {
+            "threshold": 0.345,
+            "precision": 0.6647,
+            "recall": 0.8181
+          },
+          {
+            "threshold": 0.364,
+            "precision": 0.6979,
+            "recall": 0.804
+          },
+          {
+            "threshold": 0.384,
+            "precision": 0.7367,
+            "recall": 0.7908
+          },
+          {
+            "threshold": 0.404,
+            "precision": 0.7722,
+            "recall": 0.7771
+          },
+          {
+            "threshold": 0.423,
+            "precision": 0.7969,
+            "recall": 0.7654
+          },
+          {
+            "threshold": 0.443,
+            "precision": 0.8302,
+            "recall": 0.7555
+          },
+          {
+            "threshold": 0.463,
+            "precision": 0.8625,
+            "recall": 0.7496
+          },
+          {
+            "threshold": 0.482,
+            "precision": 0.8902,
+            "recall": 0.7436
+          },
+          {
+            "threshold": 0.502,
+            "precision": 0.913,
+            "recall": 0.7383
+          },
+          {
+            "threshold": 0.522,
+            "precision": 0.9364,
+            "recall": 0.7341
+          },
+          {
+            "threshold": 0.541,
+            "precision": 0.9523,
+            "recall": 0.7306
+          },
+          {
+            "threshold": 0.561,
+            "precision": 0.9633,
+            "recall": 0.7288
+          },
+          {
+            "threshold": 0.582,
+            "precision": 0.9751,
+            "recall": 0.7257
+          },
+          {
+            "threshold": 0.609,
+            "precision": 0.9832,
+            "recall": 0.7229
+          },
+          {
+            "threshold": 0.642,
+            "precision": 0.9879,
+            "recall": 0.7196
+          },
+          {
+            "threshold": 0.693,
+            "precision": 0.9924,
+            "recall": 0.7178
+          },
+          {
+            "threshold": 0.759,
+            "precision": 0.9964,
+            "recall": 0.6645
+          },
+          {
+            "threshold": 0.78,
+            "precision": 0.9979,
+            "recall": 0.6411
+          },
+          {
+            "threshold": 0.803,
+            "precision": 0.9996,
+            "recall": 0.6235
+          },
+          {
+            "threshold": 0.826,
+            "precision": 0.9996,
+            "recall": 0.612
+          },
+          {
+            "threshold": 0.847,
+            "precision": 0.9996,
+            "recall": 0.5955
+          },
+          {
+            "threshold": 0.871,
+            "precision": 0.9996,
+            "recall": 0.5816
+          },
+          {
+            "threshold": 0.892,
+            "precision": 0.9996,
+            "recall": 0.5734
+          },
+          {
+            "threshold": 0.915,
+            "precision": 0.9996,
+            "recall": 0.5611
+          },
+          {
+            "threshold": 1.0,
+            "precision": 1.0,
+            "recall": 0.1481
+          }
+        ]
+      }
+    }
+  },
+  "artifacts": {
+    "isolation_forest_electricity": {
+      "file": "isolation_forest_electricity.joblib",
+      "sha256": "2c4502bf9fca026c4261e502fd352b6649c3fe7f1b79e29c4d40c5677da4c5a6",
+      "input_dim": 19
+    },
+    "isolation_forest_water": {
+      "file": "isolation_forest_water.joblib",
+      "sha256": "a8b988e35c71044c740df8bb902d7d51c36a6d070d3e5042db3f51894f8e5046",
+      "input_dim": 18
+    }
+  }
+}

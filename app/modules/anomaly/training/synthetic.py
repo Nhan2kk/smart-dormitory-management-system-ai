@@ -39,6 +39,7 @@ def build_sample(
         "room_code": room_code,
         "deviceId": f"SIM_{room_code}",
         "dataSource": "SIMULATED",
+        "source": "SYNTHETIC",
         "timestamp": interval_end.isoformat(),
         "occupantsCount": occupants,
         "simulationSeed": RANDOM_SEED,
@@ -184,6 +185,81 @@ def generate_anomalies() -> list[Sample]:
                 sample = build_sample(
                     room, occupants, interval_end, usage, f"SCENARIO_{kind}", "test"
                 )
+                if anomalous:
+                    sample.update(is_anomaly=True, anomaly_type=kind, event_id=event_id)
+                samples.append(sample)
+    return samples
+
+
+# ---------------------------------------------------------------------------------------------
+# Bộ kịch bản đánh giá mở rộng: nhiều sự kiện mỗi loại, rải số người và giờ bắt đầu, kèm kịch bản
+# mức nhẹ để đo độ nhạy. Chỉ dùng để đánh giá/chọn cấu hình, không đưa vào train.
+# ---------------------------------------------------------------------------------------------
+
+# Số người cư trú hợp lệ cho từng loại (phòng trống không thể quá tải hay "công tơ đứng").
+EVALUATION_OCCUPANCIES = {
+    "NIGHT_LEAK": list(range(0, 9)),
+    "RUNNING_TOILET": list(range(0, 9)),
+    "PIPE_BURST": list(range(0, 9)),
+    "UNREGISTERED_OCCUPANCY": [0],
+    "OVERLOAD": list(range(1, 9)),
+    "VOLTAGE_DROP": list(range(0, 9)),
+    "SENSOR_STUCK": list(range(1, 9)),
+    "MILD_ELECTRICITY": list(range(1, 9)),
+    "MILD_WATER": list(range(1, 9)),
+}
+# Kịch bản nhẹ (tăng 1,6–2 lần trong 24 giờ): báo cáo riêng để đo độ nhạy, không dùng làm cổng.
+MILD_KINDS = ("MILD_ELECTRICITY", "MILD_WATER")
+MILD_HOURS = 24
+
+
+def _mild_hour(kind: str, usage: HourUsage, factor: float) -> HourUsage:
+    if kind == "MILD_ELECTRICITY":
+        return usage.with_values(
+            electricity_kwh=round(usage.electricity_kwh * factor, 3),
+            avg_power_w=round(usage.avg_power_w * factor, 1),
+            peak_power_w=round(usage.peak_power_w * factor, 1),
+            max_current_a=round(usage.max_current_a * factor, 2),
+        )
+    extra = usage.water_liters * (factor - 1.0)
+    minutes = min(60.0, usage.water_active_minutes * factor)
+    return _with_extra_water(usage, extra, minutes, usage.avg_flow_rate_lpm)
+
+
+def generate_evaluation_anomalies(
+    seed: int = RANDOM_SEED, events_per_kind: int = 24, include_mild: bool = True
+) -> list[Sample]:
+    """Chuỗi 21 ngày cho mỗi sự kiện: 14 ngày bình thường làm lịch sử rồi chèn sự cố có nhãn giờ."""
+    rng = random.Random(seed)
+    kinds = [kind for kind, _ in SCENARIOS] + (list(MILD_KINDS) if include_mild else [])
+    samples: list[Sample] = []
+    for kind_index, kind in enumerate(kinds):
+        allowed = EVALUATION_OCCUPANCIES[kind]
+        for case in range(events_per_kind):
+            occupants = allowed[case % len(allowed)]
+            room = f"E{seed % 100:02d}{kind_index}{case:02d}"
+            event_id = f"{kind}-{room}"
+            start_hour = 0 if kind == "NIGHT_LEAK" else rng.randrange(24)
+            event_start = (ANOMALY_START + timedelta(days=ANOMALY_WARMUP_DAYS)).replace(
+                hour=start_hour
+            )
+            factor = rng.uniform(1.6, 2.0)
+            for hour in range(ANOMALY_TOTAL_DAYS * 24):
+                interval_end = ANOMALY_START + timedelta(hours=hour + 1)
+                offset = int(
+                    (interval_end - timedelta(hours=1) - event_start).total_seconds() // 3600
+                )
+                usage = for_hour(room, "Z", occupants, interval_end)
+                anomalous = False
+                if offset >= 0 and kind in MILD_KINDS:
+                    if offset < MILD_HOURS:
+                        usage, anomalous = _mild_hour(kind, usage, factor), True
+                elif offset >= 0:
+                    usage, anomalous = _scenario_hour(
+                        kind, rng, room, "Z", occupants, interval_end, offset
+                    )
+                sample = build_sample(room, occupants, interval_end, usage, f"EVAL_{kind}", "test")
+                sample["severity"] = "MILD" if kind in MILD_KINDS else "NORMAL"
                 if anomalous:
                     sample.update(is_anomaly=True, anomaly_type=kind, event_id=event_id)
                 samples.append(sample)

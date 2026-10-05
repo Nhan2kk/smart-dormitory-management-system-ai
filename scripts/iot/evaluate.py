@@ -1,57 +1,52 @@
-"""Đánh giá model đóng sẵn trên dữ liệu trong ``data/iot`` và in bảng kết quả.
+"""Đánh giá lại model đang đóng sẵn (chỉ đọc, không train, không thay model).
 
-Logic đánh giá nằm trong ``app.modules.anomaly.training.evaluation`` (dùng chung với cổng chất lượng
-của chức năng train lại). Mọi số liệu là trên dữ liệu mô phỏng; kết quả ghi vào
-``data/iot/evaluation_report.json``.
+Dùng đúng bộ đánh giá độc lập của ``scripts/train_best_model.py``: 18 phòng mới chưa từng thấy
+(sau khoảng thời gian của dữ liệu train) và bộ kịch bản sự cố seed B. Kết quả in ra màn hình và
+ghi vào ``data/iot/evaluation_report.json``. Mọi số liệu là trên dữ liệu mô phỏng.
 """
 
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from app.modules.anomaly.service import AnomalyDetectionService  # noqa: E402
-from app.modules.anomaly.training.dataset import load_records  # noqa: E402
-from app.modules.anomaly.training.evaluation import evaluate_models  # noqa: E402
-from app.modules.anomaly.training.trainer import MANIFEST_FILE  # noqa: E402
+from app.modules.anomaly.training.evaluation_sets import (  # noqa: E402
+    INDEPENDENT_SEED,
+    EvaluationSetBuilder,
+)
+from app.modules.anomaly.training.jobs import summarize_report  # noqa: E402
+from app.modules.anomaly.training.metrics import evaluate_detailed  # noqa: E402
+from app.modules.anomaly.training.synthetic import generate_evaluation_anomalies  # noqa: E402
 
-DATA_DIR = PROJECT_ROOT / "data" / "iot"
-MODELS_DIR = PROJECT_ROOT / "app" / "modules" / "anomaly" / "models"
-REPORT_FILE = DATA_DIR / "evaluation_report.json"
-
-
-def print_table(title: str, table: dict) -> None:
-    print(f"\n=== {title} ===")
-    for key, values in table.items():
-        print(f"{key:<26} " + "  ".join(f"{name}={value}" for name, value in values.items()))
+REPORT_FILE = PROJECT_ROOT / "data" / "iot" / "evaluation_report.json"
 
 
-def evaluate() -> dict:
-    service = AnomalyDetectionService(models_dir=MODELS_DIR)
+def evaluate() -> dict[str, Any]:
+    service = AnomalyDetectionService()
     if not service.models_verified:
-        raise RuntimeError("No verified model with the current feature schema; run train.py first")
-    manifest = json.loads((MODELS_DIR / MANIFEST_FILE).read_text(encoding="utf-8"))
-    report = evaluate_models(
+        raise RuntimeError("Model đóng sẵn không hợp lệ; chạy scripts/train_best_model.py trước")
+    normal, evaluate_from = EvaluationSetBuilder().independent_normal()
+    report = evaluate_detailed(
         service,
-        load_records(DATA_DIR / "synthetic_normal.json.gz"),
-        load_records(DATA_DIR / "synthetic_anomalies.json.gz"),
-        manifest["dataset"]["splits"],
+        normal,
+        generate_evaluation_anomalies(seed=INDEPENDENT_SEED),
+        lambda sample: bool(sample["timestamp"] >= evaluate_from),
     )
-    report["profile_version"] = manifest.get("profile_version")
-    REPORT_FILE.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
-
-    print(f"Model {report['model_version']} (profile {report['profile_version']})")
-    print_table(
-        "False alerts per room-day on normal test data (group|occupants)",
-        report["normal_test_false_alerts"],
+    summary = summarize_report(report)
+    REPORT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    REPORT_FILE.write_text(
+        json.dumps({"summary": summary, "report": report}, indent=2, ensure_ascii=False),
+        encoding="utf-8",
     )
-    print_table("Scenario detection", report["scenarios"])
-    print(
-        f"\nFalse alerts per room-day on normal hours of scenario rooms: "
-        f"{report['scenario_rooms_false_alerts_per_room_day']}"
-    )
+    print(f"Model {service.model_version}")
+    for name in ("precision", "recall", "f1", "prAuc", "falseAlertsPerRoomDay", "mildRecall"):
+        print(f"  {name:<22} {summary[name]}")
+    for kind, recall in summary["kindRecall"].items():
+        print(f"  recall {kind:<15} {recall}")
     print(f"Report written to {REPORT_FILE}")
     return report
 
