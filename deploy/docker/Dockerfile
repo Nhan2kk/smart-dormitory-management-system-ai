@@ -17,4 +17,6 @@ USER app
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD python -c "import urllib.request; request=urllib.request.Request('http://localhost:8000/api/sdms/v1/health/live', method='POST'); urllib.request.urlopen(request, timeout=3)"
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Giữ kết nối keep-alive lâu hơn pool của client Java ở server (JDK đóng kết nối rảnh sau 30 giây).
+# Mặc định 5 giây của uvicorn làm server đôi khi gửi vào kết nối vừa bị đóng → lỗi "connection reset".
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--timeout-keep-alive", "75"]
