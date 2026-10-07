@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     api_v1_prefix: str = "/api/sdms/v1"
     docs_enabled: bool = True
+    root_path: str = ""
+    # Tắt khi Swagger công khai chỉ để xem: ẩn nút "Try it out".
+    docs_try_it_out: bool = True
     allowed_origins: list[str] = Field(default_factory=list)
 
     service_auth_enabled: bool = False

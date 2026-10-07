@@ -35,6 +35,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         docs_url="/docs" if settings.docs_enabled else None,
         redoc_url="/redoc" if settings.docs_enabled else None,
         openapi_url="/openapi.json" if settings.docs_enabled else None,
+        root_path=settings.root_path,
+        # Danh sách rỗng ẩn nút "Try it out" (Swagger chỉ để xem).
+        swagger_ui_parameters=None if settings.docs_try_it_out else {"supportedSubmitMethods": []},
         lifespan=lifespan,
     )
     app.state.settings = settings
