@@ -47,6 +47,12 @@ class MongoVectorRepository:
         await self._interactions.create_index(
             [("interaction_id", ASCENDING)], unique=True, name="uq_interaction_id"
         )
+        # Lịch sử chat theo người dùng: server Spring đọc trực tiếp collection này (cùng database)
+        # để liệt kê cuộc trò chuyện và tin nhắn cho web/mobile.
+        await self._interactions.create_index(
+            [("user_id", ASCENDING), ("conversation_id", ASCENDING), ("created_at", DESCENDING)],
+            name="ix_interaction_user_conversation",
+        )
 
     async def get_next_version(self, document_id: str) -> int:
         latest = await self._documents.find_one(
