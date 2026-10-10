@@ -1,7 +1,11 @@
 import pytest
 
 from app.modules.rag.application.dto import AskQuestionCommand
-from app.modules.rag.application.use_cases.ask_question import AskQuestion
+from app.modules.rag.application.use_cases.ask_question import (
+    NOT_FOUND_ANSWER,
+    AskQuestion,
+    cited_source_ids,
+)
 from app.modules.rag.domain.entities.chunk import RetrievedChunk
 from tests.fakes import FakeEmbeddingProvider, FakeLlmProvider, FakeRepository
 
@@ -248,3 +252,68 @@ async def test_answer_without_citation_is_not_marked_grounded() -> None:
     assert result.grounded is False
     assert result.citations == ()
     assert repository.interactions[-1]["grounded"] is False
+
+
+def _chunks(*contents: str) -> list[RetrievedChunk]:
+    return [
+        RetrievedChunk(
+            id=f"chunk-{index}",
+            document_id="doc-1",
+            document_version=1,
+            filename="huong-dan.md",
+            content=content,
+            score=0.9,
+        )
+        for index, content in enumerate(contents, start=1)
+    ]
+
+
+@pytest.mark.asyncio
+async def test_grouped_citations_keep_answer_grounded() -> None:
+    # Gemini hay viết [S1, S3]; trước đây dạng này bị bỏ qua nên câu trả lời đúng bị coi là
+    # không có căn cứ và backend thay bằng câu "chưa có thông tin".
+    repository = FakeRepository(_chunks("Giữ chỗ 24 giờ.", "Không liên quan.", "Quá hạn thì hủy."))
+    llm = FakeLlmProvider("Phải thanh toán trong 24 giờ, quá hạn sẽ bị hủy [S1, S3].")
+    use_case = AskQuestion(repository, repository, FakeEmbeddingProvider(), llm, 5, 100, 0.5)
+
+    result = await use_case.execute(AskQuestionCommand(question="Hạn thanh toán?"))
+
+    assert result.grounded is True
+    assert [citation.source_id for citation in result.citations] == ["S1", "S3"]
+
+
+@pytest.mark.parametrize(
+    ("answer", "expected"),
+    [
+        ("Ý một [S1]. Ý hai [S2][S3].", {"S1", "S2", "S3"}),
+        ("Theo [S1, S3] và [s2]", {"S1", "S2", "S3"}),
+        ("Xem [S1; S4] hoặc [S2 và S5]", {"S1", "S2", "S4", "S5"}),
+        ("Không có nguồn, chỉ nhắc S1 và [ghi chú].", set()),
+    ],
+)
+def test_cited_source_ids_supports_grouped_forms(answer: str, expected: set[str]) -> None:
+    assert cited_source_ids(answer) == expected
+
+
+@pytest.mark.asyncio
+async def test_citation_to_unknown_source_is_ignored() -> None:
+    repository = FakeRepository(_chunks("Giữ chỗ 24 giờ."))
+    llm = FakeLlmProvider("Giữ chỗ 24 giờ [S1][S9].")
+    use_case = AskQuestion(repository, repository, FakeEmbeddingProvider(), llm, 5, 100, 0.5)
+
+    result = await use_case.execute(AskQuestionCommand(question="Giữ chỗ bao lâu?"))
+
+    assert [citation.source_id for citation in result.citations] == ["S1"]
+
+
+@pytest.mark.asyncio
+async def test_no_context_answer_is_not_limited_to_regulations() -> None:
+    repository = FakeRepository()
+    use_case = AskQuestion(
+        repository, repository, FakeEmbeddingProvider(), FakeLlmProvider(), 5, 100, 0.5
+    )
+
+    result = await use_case.execute(AskQuestionCommand(question="Căng tin mở cửa mấy giờ?"))
+
+    assert result.answer == NOT_FOUND_ANSWER
+    assert "nội quy" not in result.answer

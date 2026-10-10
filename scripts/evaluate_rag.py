@@ -74,7 +74,11 @@ async def evaluate(dataset: Path, k: int) -> dict:
         container.gemini_client, settings.gemini_embedding_model, settings.embedding_dimensions
     )
     llm = GeminiLlmProvider(
-        container.gemini_client, settings.gemini_llm_model, settings.llm_max_output_tokens
+        container.gemini_client,
+        settings.gemini_llm_model,
+        settings.llm_max_output_tokens,
+        settings.llm_answer_temperature,
+        settings.llm_answer_thinking_budget,
     )
 
     rows = []

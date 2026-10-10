@@ -62,7 +62,10 @@ async def test_gemini_llm_provider_uses_system_prompt_and_language() -> None:
     assert "[S1] Before 23:00" in request["contents"]
     assert "tiếng Anh" in request["contents"]
     assert request["config"].system_instruction
-    assert request["config"].max_output_tokens == 200
+    # Bước trả lời: nhiệt độ thấp, có suy luận; token suy luận cộng thêm vào giới hạn đầu ra.
+    assert request["config"].temperature == 0.2
+    assert request["config"].thinking_config.thinking_budget == 512
+    assert request["config"].max_output_tokens == 200 + 512
 
 
 @pytest.mark.asyncio
@@ -89,3 +92,48 @@ async def test_gemini_classifies_general_question_with_short_response() -> None:
     assert await provider.is_general_question("Thủ đô của Pháp là gì?") is True
     request = fake_client.aio.models.generation_requests[0]
     assert request["config"].max_output_tokens == 8
+
+
+@pytest.mark.asyncio
+async def test_gemini_answer_settings_are_configurable() -> None:
+    fake_client = FakeGemini()
+    provider = GeminiLlmProvider(
+        cast(genai.Client, fake_client),
+        "gemini-2.5-flash",
+        300,
+        answer_temperature=0.0,
+        answer_thinking_budget=0,
+    )
+
+    await provider.answer("Hỏi?", "[S1] Nguồn")
+
+    config = fake_client.aio.models.generation_requests[0]["config"]
+    assert config.temperature == 0.0
+    assert config.thinking_config.thinking_budget == 0
+    assert config.max_output_tokens == 300
+
+
+@pytest.mark.asyncio
+async def test_gemini_helper_calls_are_deterministic_without_thinking() -> None:
+    fake_client = FakeGemini()
+    fake_client.aio.models.response_text = "Hạn thanh toán đăng ký KTX là bao lâu?"
+    provider = GeminiLlmProvider(cast(genai.Client, fake_client), "gemini-2.5-flash", 200)
+
+    await provider.rewrite_question("Người dùng: Đăng ký KTX\nTrợ lý: ...", "Hạn bao lâu?")
+    await provider.is_general_question("Thủ đô của Pháp là gì?")
+
+    for request in fake_client.aio.models.generation_requests:
+        assert request["config"].temperature == 0.0
+        assert request["config"].thinking_config.thinking_budget == 0
+
+
+@pytest.mark.asyncio
+async def test_other_models_keep_their_default_thinking() -> None:
+    fake_client = FakeGemini()
+    provider = GeminiLlmProvider(cast(genai.Client, fake_client), "gemini-2.5-pro", 200)
+
+    await provider.answer("Hỏi?", "[S1] Nguồn")
+
+    config = fake_client.aio.models.generation_requests[0]["config"]
+    assert config.thinking_config is None
+    assert config.max_output_tokens == 200

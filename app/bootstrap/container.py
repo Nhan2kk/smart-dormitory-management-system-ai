@@ -75,6 +75,8 @@ class Container:
             self.gemini_client,
             self.settings.gemini_llm_model,
             self.settings.llm_max_output_tokens,
+            self.settings.llm_answer_temperature,
+            self.settings.llm_answer_thinking_budget,
         )
         self.ask_question = AskQuestion(
             self.repository,

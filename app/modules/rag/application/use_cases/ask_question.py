@@ -1,4 +1,4 @@
-"""Retrieve grounded context and answer a regulation question."""
+"""Retrieve grounded context and answer a dormitory question (regulations and business flows)."""
 
 import logging
 import re
@@ -13,6 +13,21 @@ from app.modules.rag.domain.ports.llm_provider import LlmProvider
 from app.modules.rag.domain.ports.vector_repository import VectorRepository
 
 logger = logging.getLogger(__name__)
+
+NOT_FOUND_ANSWER = "Chưa tìm thấy thông tin phù hợp trong tài liệu của KTX."
+
+# Một cặp ngoặc chứa một hoặc nhiều mã nguồn: [S1], [S1, S3], [S1; S2], [S1 và S2].
+_CITATION_GROUP = re.compile(r"\[\s*S\d+(?:\s*(?:,|;|và|and)\s*S\d+)*\s*\]", re.IGNORECASE)
+_SOURCE_ID = re.compile(r"S\d+", re.IGNORECASE)
+
+
+def cited_source_ids(answer: str) -> set[str]:
+    """Các mã nguồn (S1, S2...) mà câu trả lời thực sự trích dẫn, kể cả dạng gộp [S1, S3]."""
+    return {
+        source.upper()
+        for group in _CITATION_GROUP.findall(answer)
+        for source in _SOURCE_ID.findall(group)
+    }
 
 
 class AskQuestion:
@@ -82,7 +97,7 @@ class AskQuestion:
         if not chunks:
             if command.allow_out_of_scope:
                 return await self._answer_out_of_scope(command, conversation_id)
-            answer = "Chưa tìm thấy thông tin phù hợp trong tài liệu nội quy KTX."
+            answer = NOT_FOUND_ANSWER
             interaction_id = await self._interactions.save_interaction(
                 conversation_id, command.user_id, command.question, answer, (), False
             )
@@ -122,11 +137,9 @@ class AskQuestion:
             command.response_tone,
             command.response_language,
         )
-        cited_ids = {
-            source.upper() for source in re.findall(r"\[S\d+\]", answer, flags=re.IGNORECASE)
-        }
+        cited_ids = cited_source_ids(answer)
         # Câu trả lời không dẫn nguồn nào thì không được coi là có căn cứ từ tài liệu.
-        citations = [citation for citation in citations if f"[{citation.source_id}]" in cited_ids]
+        citations = [citation for citation in citations if citation.source_id in cited_ids]
         grounded = bool(citations)
         interaction_id = await self._interactions.save_interaction(
             conversation_id, command.user_id, command.question, answer, chunks, grounded

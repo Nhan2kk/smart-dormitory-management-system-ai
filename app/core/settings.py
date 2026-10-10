@@ -55,6 +55,10 @@ class Settings(BaseSettings):
     max_upload_size_bytes: int = Field(default=10 * 1024 * 1024, ge=1024)
     max_question_length: int = Field(default=2000, ge=10, le=20000)
     llm_max_output_tokens: int = Field(default=1400, ge=50, le=8000)
+    # Bước trả lời bám tài liệu: nhiệt độ thấp; ngân sách suy luận (token) chỉ áp dụng cho
+    # gemini-2.5-flash, 0 là tắt suy luận.
+    llm_answer_temperature: float = Field(default=0.2, ge=0.0, le=2.0)
+    llm_answer_thinking_budget: int = Field(default=512, ge=0, le=8192)
 
     @field_validator("api_v1_prefix")
     @classmethod

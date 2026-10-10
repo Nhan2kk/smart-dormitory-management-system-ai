@@ -5,6 +5,7 @@ from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
 from docx import Document as DocxDocument
+from docx.table import Table
 from pypdf import PdfReader
 
 from app.modules.rag.domain.entities.chunk import ParsedPage
@@ -77,23 +78,56 @@ class ParserRegistry:
                 )
                 blocks.clear()
 
-        for paragraph in document.paragraphs:
-            value = paragraph.text.strip()
+        # Duyệt đoạn văn và bảng theo đúng thứ tự trong tài liệu: bảng phải nằm trong mục chứa nó,
+        # nếu không (vd. bảng giá, bảng mức phạt) sẽ bị gắn nhầm vào mục cuối cùng.
+        for block in document.iter_inner_content():
+            if isinstance(block, Table):
+                blocks.extend(ParserRegistry._table_rows(block))
+                continue
+            value = block.text.strip()
             if not value:
                 continue
-            if paragraph.style and paragraph.style.name.lower().startswith("heading"):
+            if block.style and block.style.name.lower().startswith("heading"):
                 flush_section()
                 current_section = value
-                blocks.append(value)
-            else:
-                blocks.append(value)
-        for table in document.tables:
-            for row in table.rows:
-                values = [cell.text.strip() for cell in row.cells if cell.text.strip()]
-                if values:
-                    blocks.append(" | ".join(values))
+            blocks.append(value)
         flush_section()
         return pages
+
+    @staticmethod
+    def _table_rows(table: Table) -> list[str]:
+        """Mỗi dòng bảng thành một đoạn tự hiểu được, ghép tên cột từ dòng tiêu đề.
+
+        "Loại phòng: Phòng 4 người; Giá/tháng: 500.000đ" tìm kiếm và trích dẫn tốt hơn
+        "Phòng 4 người | 500.000đ" vì đoạn đứng riêng vẫn biết từng giá trị là gì.
+        """
+        rows: list[list[str]] = []
+        for row in table.rows:
+            values: list[str] = []
+            seen_cells: set[int] = set()
+            for cell in row.cells:
+                # Ô gộp (merge) được python-docx trả lặp lại cho từng cột nó chiếm, cùng một phần
+                # tử XML: chỉ lấy một lần. Hai ô khác nhau có cùng giá trị vẫn được giữ.
+                if id(cell._tc) in seen_cells:
+                    continue
+                seen_cells.add(id(cell._tc))
+                values.append(" ".join(cell.text.split()))
+            if any(values):
+                rows.append(values)
+        if not rows:
+            return []
+        header, body = rows[0], rows[1:]
+        if not body or len(header) < 2 or not all(header):
+            return [" | ".join(value for value in row if value) for row in rows]
+        lines: list[str] = []
+        for row in body:
+            if len(row) != len(header):
+                lines.append(" | ".join(value for value in row if value))
+                continue
+            pairs = [f"{name}: {value}" for name, value in zip(header, row, strict=True) if value]
+            if pairs:
+                lines.append("; ".join(pairs))
+        return lines
 
     @staticmethod
     def _parse_text(content: bytes) -> list[ParsedPage]:
