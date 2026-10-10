@@ -3,8 +3,11 @@ from typing import Any, cast
 
 import pytest
 from google import genai
+from pydantic import SecretStr
 
+from app.core.settings import Settings
 from app.modules.rag.infrastructure.providers import GeminiEmbeddingProvider, GeminiLlmProvider
+from app.modules.rag.infrastructure.providers.gemini_client import create_gemini_client
 
 
 class FakeModels:
@@ -137,3 +140,18 @@ async def test_other_models_keep_their_default_thinking() -> None:
     config = fake_client.aio.models.generation_requests[0]["config"]
     assert config.thinking_config is None
     assert config.max_output_tokens == 200
+
+
+def test_gemini_client_retries_rate_limit_and_server_errors() -> None:
+    settings = Settings(
+        gemini_api_key=SecretStr("test-key"), gemini_retry_attempts=3, gemini_retry_max_delay=20
+    )
+
+    client = create_gemini_client(settings)
+
+    retry = client._api_client._http_options.retry_options
+    assert retry is not None
+    assert retry.attempts == 3
+    assert retry.max_delay == 20
+    assert 429 in (retry.http_status_codes or [])
+    assert 503 in (retry.http_status_codes or [])

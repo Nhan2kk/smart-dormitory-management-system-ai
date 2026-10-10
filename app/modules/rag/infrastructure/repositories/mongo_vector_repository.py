@@ -218,6 +218,7 @@ class MongoVectorRepository:
                     "content": 1,
                     "page_number": 1,
                     "section": 1,
+                    "position": 1,
                     "score": {"$meta": "vectorSearchScore"},
                 }
             },
@@ -234,6 +235,7 @@ class MongoVectorRepository:
                     score=float(item.get("score", 0.0)),
                     page_number=item.get("page_number"),
                     section=item.get("section"),
+                    position=item.get("position"),
                 )
                 async for item in cursor
             ]
@@ -241,6 +243,46 @@ class MongoVectorRepository:
             raise ExternalServiceError(
                 "Tìm kiếm vector thất bại; hãy kiểm tra Atlas Vector Search index."
             ) from exc
+
+    async def get_chunks(self, versions: Sequence[tuple[str, int]]) -> list[RetrievedChunk]:
+        if not versions:
+            return []
+        query = {
+            "status": DocumentStatus.ACTIVE.value,
+            "$or": [
+                {"document_id": document_id, "document_version": version}
+                for document_id, version in versions
+            ],
+        }
+        projection = {
+            "_id": 0,
+            "chunk_id": 1,
+            "document_id": 1,
+            "document_version": 1,
+            "filename": 1,
+            "content": 1,
+            "page_number": 1,
+            "section": 1,
+            "position": 1,
+        }
+        try:
+            cursor = self._chunks.find(query, projection).sort("position", ASCENDING)
+            return [
+                RetrievedChunk(
+                    id=item["chunk_id"],
+                    document_id=item["document_id"],
+                    document_version=item["document_version"],
+                    filename=item["filename"],
+                    content=item["content"],
+                    score=0.0,
+                    page_number=item.get("page_number"),
+                    section=item.get("section"),
+                    position=item.get("position"),
+                )
+                async for item in cursor
+            ]
+        except PyMongoError as exc:
+            raise ExternalServiceError("Không đọc được các đoạn tài liệu liên quan.") from exc
 
     async def get_recent_messages(
         self, conversation_id: str, user_id: str | None, limit: int

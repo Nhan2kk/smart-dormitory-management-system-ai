@@ -37,3 +37,7 @@ class VectorRepository(Protocol):
     async def search(
         self, query_vector: list[float], limit: int, num_candidates: int
     ) -> list[RetrievedChunk]: ...
+
+    async def get_chunks(self, versions: Sequence[tuple[str, int]]) -> list[RetrievedChunk]:
+        """Mọi đoạn đang hoạt động của các phiên bản tài liệu (document_id, version)."""
+        ...

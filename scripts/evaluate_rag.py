@@ -21,6 +21,11 @@ Chỉ số:
   tỷ lệ từ chối đúng, độ trễ P50/P95.
 
 Câu hỏi đánh giá được lưu vào lịch sử hội thoại với ``user_id=rag-eval`` để dễ lọc/xóa.
+
+Tùy chọn:
+- ``--retrieval-only``: chỉ đo truy xuất (không gọi LLM trả lời) — hợp với hạn mức Gemini
+  miễn phí (gemini-2.5-flash chỉ 5 lượt/phút); vẫn gọi LLM để viết lại câu hỏi có lịch sử.
+- ``--limit N``: chỉ chạy N câu đầu. ``--delay S``: nghỉ S giây giữa các câu (tránh lỗi 429).
 Kết quả ghi ra ``tests/evaluation/rag_eval_report.json``.
 """
 
@@ -36,12 +41,10 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from app.bootstrap.container import Container  # noqa: E402
+from app.core.exceptions import ExternalServiceError  # noqa: E402
 from app.core.settings import get_settings  # noqa: E402
 from app.modules.rag.application.dto import AskQuestionCommand  # noqa: E402
-from app.modules.rag.infrastructure.providers import (  # noqa: E402
-    GeminiEmbeddingProvider,
-    GeminiLlmProvider,
-)
+from app.modules.rag.infrastructure.providers import GeminiLlmProvider  # noqa: E402
 
 REPORT_FILE = PROJECT_ROOT / "tests" / "evaluation" / "rag_eval_report.json"
 EVAL_USER = "rag-eval"
@@ -63,16 +66,26 @@ def load_dataset(path: Path) -> list[dict]:
     return items
 
 
-async def evaluate(dataset: Path, k: int) -> dict:
+def _score_stats(values: list[float]) -> dict | None:
+    if not values:
+        return None
+    ordered = sorted(values)
+    return {
+        "min": round(ordered[0], 4),
+        "median": round(statistics.median(ordered), 4),
+        "max": round(ordered[-1], 4),
+    }
+
+
+async def evaluate(
+    dataset: Path, k: int, retrieval_only: bool = False, limit: int | None = None, delay: float = 0
+) -> dict:
     settings = get_settings()
     container = Container(settings)
     await container.startup()
     if not container.ready or container.ask_question is None or container.repository is None:
         raise SystemExit(f"Service is not configured: {', '.join(container.missing_configuration)}")
     assert container.gemini_client is not None
-    embeddings = GeminiEmbeddingProvider(
-        container.gemini_client, settings.gemini_embedding_model, settings.embedding_dimensions
-    )
     llm = GeminiLlmProvider(
         container.gemini_client,
         settings.gemini_llm_model,
@@ -83,20 +96,27 @@ async def evaluate(dataset: Path, k: int) -> dict:
 
     rows = []
     try:
-        for item in load_dataset(dataset):
+        items = load_dataset(dataset)[:limit] if limit else load_dataset(dataset)
+        for position, item in enumerate(items):
+            if position and delay:
+                await asyncio.sleep(delay)
             history = "\n".join(
                 f"Người dùng: {question}\nTrợ lý: {answer}"
                 for question, answer in item.get("history", [])
             )
-            retrieval_question = (
-                await llm.rewrite_question(history, item["question"])
-                if history
-                else item["question"]
-            )
-            vector = await embeddings.embed_query(retrieval_question)
-            retrieved = await container.repository.search(
-                vector, max(k, settings.retrieval_limit), settings.retrieval_num_candidates
-            )
+            retrieval_question = item["question"]
+            if history:
+                try:
+                    retrieval_question = await llm.rewrite_question(history, item["question"])
+                except ExternalServiceError:
+                    if not retrieval_only:
+                        raise
+                    # Hết hạn mức sinh văn bản: ghép câu hỏi trước để vẫn đo được truy xuất.
+                    previous = item["history"][-1][0]
+                    retrieval_question = f"{previous} {item['question']}"
+                    print(f"{item['id']}: rewrite unavailable, using '{retrieval_question}'")
+            # Đo đúng bước truy xuất mà service dùng (lọc điểm, bỏ trùng, xếp hạng lại...).
+            retrieved = await container.ask_question.retrieve(retrieval_question)
             rank = next(
                 (
                     index
@@ -105,6 +125,34 @@ async def evaluate(dataset: Path, k: int) -> dict:
                 ),
                 None,
             )
+
+            top_score = retrieved[0].score if retrieved else None
+            # Hạng của nguồn (trọn Điều/mục) chứa đáp án trong ngữ cảnh thực sự gửi cho LLM.
+            sources = await container.ask_question.build_sources(retrieved)
+            source_rank = next(
+                (
+                    index
+                    for index, source in enumerate(sources, start=1)
+                    if matches(source.content, item.get("expected_contains", []))
+                ),
+                None,
+            )
+            if retrieval_only:
+                rows.append(
+                    {
+                        "id": item["id"],
+                        "must_refuse": bool(item.get("must_refuse")),
+                        "retrieval_question": retrieval_question,
+                        "rank": rank,
+                        "source_rank": source_rank,
+                        "sources": len(sources),
+                        "context_chars": sum(len(source.content) for source in sources),
+                        "top_score": top_score,
+                        "top_contents": [chunk.content[:120] for chunk in retrieved[:k]],
+                    }
+                )
+                print(f"{item['id']}: rank={rank} source_rank={source_rank} top={top_score}")
+                continue
 
             conversation_id = None
             for question, answer in item.get("history", []):
@@ -125,8 +173,18 @@ async def evaluate(dataset: Path, k: int) -> dict:
                     "must_refuse": bool(item.get("must_refuse")),
                     "retrieval_question": retrieval_question,
                     "rank": rank,
+                    "source_rank": source_rank,
+                    "top_score": top_score,
                     "grounded": result.grounded,
+                    # Nguồn được trích (cùng tài liệu + mục) có chứa đáp án trong toàn bộ nội dung.
                     "citation_correct": any(
+                        matches(source.content, item.get("expected_contains", []))
+                        for source in sources
+                        for citation in result.citations
+                        if (citation.document_id, citation.section)
+                        == (source.document_id, source.section)
+                    )
+                    or any(
                         matches(citation.excerpt, item.get("expected_contains", []))
                         for citation in result.citations
                     ),
@@ -140,7 +198,7 @@ async def evaluate(dataset: Path, k: int) -> dict:
 
     answerable = [row for row in rows if not row["must_refuse"]]
     refusals = [row for row in rows if row["must_refuse"]]
-    latencies = sorted(row["latency_s"] for row in rows)
+    latencies = sorted(row["latency_s"] for row in rows if "latency_s" in row)
     report = {
         "dataset": str(dataset),
         "questions": len(rows),
@@ -160,8 +218,30 @@ async def evaluate(dataset: Path, k: int) -> dict:
             "mrr": round(sum(1 / r["rank"] for r in answerable if r["rank"]) / len(answerable), 3)
             if answerable
             else None,
+            # Trên các nguồn đã gom/mở rộng: đáp án có nằm trong ngữ cảnh gửi LLM không.
+            "context_hit": round(
+                sum(r["source_rank"] is not None for r in answerable) / len(answerable), 3
+            )
+            if answerable
+            else None,
+            "context_mrr": round(
+                sum(1 / r["source_rank"] for r in answerable if r["source_rank"]) / len(answerable),
+                3,
+            )
+            if answerable
+            else None,
         },
-        "generation": {
+        "top_score": {
+            "answerable": _score_stats(
+                [r["top_score"] for r in answerable if r["top_score"] is not None]
+            ),
+            "must_refuse": _score_stats(
+                [r["top_score"] for r in refusals if r["top_score"] is not None]
+            ),
+        },
+        "generation": None
+        if retrieval_only
+        else {
             "grounded_with_correct_citation": round(
                 sum(r["grounded"] and r["citation_correct"] for r in answerable) / len(answerable),
                 3,
@@ -179,7 +259,8 @@ async def evaluate(dataset: Path, k: int) -> dict:
         "rows": rows,
     }
     REPORT_FILE.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(json.dumps({key: report[key] for key in ("retrieval", "generation")}, indent=2))
+    summary = {key: report[key] for key in ("retrieval", "top_score", "generation")}
+    print(json.dumps(summary, indent=2))
     return report
 
 
@@ -187,8 +268,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dataset", type=Path)
     parser.add_argument("--k", type=int, default=5)
+    parser.add_argument("--retrieval-only", action="store_true")
+    parser.add_argument("--limit", type=int, default=None)
+    parser.add_argument("--delay", type=float, default=0)
     args = parser.parse_args()
-    asyncio.run(evaluate(args.dataset, args.k))
+    asyncio.run(evaluate(args.dataset, args.k, args.retrieval_only, args.limit, args.delay))
 
 
 if __name__ == "__main__":

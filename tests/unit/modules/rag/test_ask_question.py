@@ -317,3 +317,82 @@ async def test_no_context_answer_is_not_limited_to_regulations() -> None:
 
     assert result.answer == NOT_FOUND_ANSWER
     assert "nội quy" not in result.answer
+
+
+def _article(section: str, *contents: str, start: int = 0) -> list[RetrievedChunk]:
+    return [
+        RetrievedChunk(
+            id=f"{section}-{index}",
+            document_id="doc-1",
+            document_version=1,
+            filename="03-dang-ky-ktx.md",
+            content=content,
+            score=0.9,
+            section=section,
+            position=start + index,
+        )
+        for index, content in enumerate(contents)
+    ]
+
+
+@pytest.mark.asyncio
+async def test_context_contains_whole_article_of_heading_hit() -> None:
+    article = _article(
+        "Chương II › Điều 11. Các trạng thái",
+        "Điều 11. Các trạng thái của đăng ký KTX",
+        "- Chờ thanh toán (PENDING_PAYMENT): đã giữ giường.",
+        "- Hết hạn (EXPIRED): quá 24 giờ chưa thanh toán.",
+    )
+    repository = FakeRepository([article[0]], document_chunks=article)
+    llm = FakeLlmProvider("Có trạng thái Chờ thanh toán [S1].")
+    use_case = AskQuestion(repository, repository, FakeEmbeddingProvider(), llm, 5, 100, 0.5)
+
+    result = await use_case.execute(AskQuestionCommand(question="Có những trạng thái nào?"))
+
+    assert llm.context is not None
+    assert "PENDING_PAYMENT" in llm.context and "EXPIRED" in llm.context
+    assert llm.context.count("[S") == 1
+    assert "mục Chương II › Điều 11. Các trạng thái" in llm.context
+    assert "không rõ trang" not in llm.context
+    assert result.citations[0].section == "Chương II › Điều 11. Các trạng thái"
+    assert "PENDING_PAYMENT" in result.citations[0].excerpt
+
+
+@pytest.mark.asyncio
+async def test_candidates_are_searched_wider_than_sources_kept() -> None:
+    articles = [
+        chunk
+        for number in range(4)
+        for chunk in _article(f"Điều {number}", f"Nội dung điều {number}.", start=number * 10)
+    ]
+    repository = FakeRepository(articles, document_chunks=articles)
+    llm = FakeLlmProvider()
+    use_case = AskQuestion(
+        repository, repository, FakeEmbeddingProvider(), llm, 2, 100, 0.5, candidate_limit=20
+    )
+
+    await use_case.execute(AskQuestionCommand(question="Hỏi?"))
+
+    assert repository.search_limits == [20]
+    assert llm.context is not None
+    assert "[S2]" in llm.context and "[S3]" not in llm.context
+
+
+@pytest.mark.asyncio
+async def test_low_score_candidates_are_dropped() -> None:
+    weak = RetrievedChunk(
+        id="weak",
+        document_id="doc-1",
+        document_version=1,
+        filename="noi-quy.md",
+        content="Đoạn không liên quan.",
+        score=0.7,
+    )
+    repository = FakeRepository([weak])
+    llm = FakeLlmProvider()
+    use_case = AskQuestion(repository, repository, FakeEmbeddingProvider(), llm, 5, 100, 0.78)
+
+    result = await use_case.execute(AskQuestionCommand(question="Căng tin mở mấy giờ?"))
+
+    assert result.answer == NOT_FOUND_ANSWER
+    assert llm.context is None

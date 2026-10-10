@@ -47,7 +47,11 @@ Phần phát hiện bất thường chạy được ngay, không cần MongoDB h
 | `GEMINI_LLM_MODEL` / `GEMINI_EMBEDDING_MODEL` | | `gemini-2.5-flash` / `gemini-embedding-001` |
 | `MONGODB_GEMINI_VECTOR_INDEX`, `EMBEDDING_DIMENSIONS` | | `rag_gemini_vector_index`, 1536 |
 | `CHUNK_SIZE`, `CHUNK_OVERLAP` | | Độ dài đoạn cắt tài liệu (mặc định 350 ký tự, không chồng lấn) |
-| `RETRIEVAL_LIMIT`, `RETRIEVAL_MIN_SCORE` | | Lấy tối đa 8 đoạn, chỉ giữ đoạn có độ giống ≥ 0,65 |
+| `RETRIEVAL_LIMIT`, `RETRIEVAL_CANDIDATES` | | Đưa cho Gemini tối đa 6 nguồn (trọn Điều/mục), chọn từ 20 đoạn ứng viên |
+| `RETRIEVAL_MIN_SCORE`, `RETRIEVAL_SOURCE_MAX_CHARS` | | Bỏ đoạn có điểm < 0,78; mỗi nguồn tối đa 1.800 ký tự |
+| `RETRIEVAL_HYBRID`, `RETRIEVAL_LEXICAL_WEIGHT` | | Xếp hạng lại thêm bằng khớp từ khóa (mặc định tắt, xem mục D) |
+| `GEMINI_RETRY_ATTEMPTS`, `GEMINI_RETRY_MAX_DELAY` | | Tự gọi lại khi Gemini báo 429/5xx: 4 lần, chờ tối đa 30 giây |
+| `LLM_ANSWER_TEMPERATURE`, `LLM_ANSWER_THINKING_BUDGET` | | Bước trả lời: nhiệt độ 0,2, suy luận 512 token (chỉ gemini-2.5-flash) |
 | `SERVICE_AUTH_ENABLED`, `INTERNAL_SERVICE_TOKEN` | Production | Spring Boot gửi token này khi gọi AI. Local để `false` |
 | `ANOMALY_MODEL_STORE_DIR` | Nút Train lại | Thư mục ghi được để lưu model train lại (Docker volume). Để trống thì tắt nút |
 | `IOT_MONGODB_URI`, `IOT_MONGODB_DATABASE` | | Chỉ đặt khi telemetry IoT nằm ở MongoDB khác. Để trống thì dùng `MONGODB_*` |
@@ -84,11 +88,14 @@ Tài liệu có thể bật/tắt (`PATCH /documents/{id}/availability`) hoặc 
 Câu hỏi
   1. Nếu là câu hỏi nối tiếp ("thế còn phòng 8 người?") → Gemini viết lại thành câu hỏi đầy đủ
   2. Gemini tạo vector cho câu hỏi
-  3. Atlas Vector Search lấy ≤ 8 đoạn giống nhất, bỏ đoạn có độ giống < 0,65 và đoạn trùng
-  4. Không còn đoạn nào → "Chưa tìm thấy thông tin phù hợp trong tài liệu nội quy KTX."
-  5. Có đoạn → gửi Gemini: câu hỏi + các đoạn đánh số [S1], [S2]...
-  6. Chỉ giữ trích dẫn mà câu trả lời thật sự nhắc tới; không trích nguồn nào ⇒ grounded = false
-  7. Lưu lịch sử hỏi đáp (để hỏi tiếp và để đánh giá 1–5 sao)
+  3. Atlas Vector Search lấy 20 đoạn ứng viên, bỏ đoạn có điểm < 0,78 và đoạn trùng
+  4. Không còn đoạn nào → "Chưa tìm thấy thông tin phù hợp trong tài liệu của KTX."
+  5. Gom đoạn thành ≤ 6 nguồn: mỗi nguồn là trọn Điều/mục chứa đoạn tìm được (≤ 1.800 ký tự),
+     nhiều đoạn cùng Điều chỉ chiếm một nguồn; tài liệu không có Chương/Điều thì lấy đoạn liền kề
+  6. Gửi Gemini: câu hỏi + các nguồn đánh số [S1], [S2]...
+  7. Chỉ giữ trích dẫn mà câu trả lời thật sự nhắc tới (kể cả dạng [S1, S3]);
+     không trích nguồn nào ⇒ grounded = false
+  8. Lưu lịch sử hỏi đáp (để hỏi tiếp và để đánh giá 1–5 sao)
 ```
 
 Ví dụ:
@@ -152,11 +159,31 @@ mức phạt, và câu ngoài tài liệu.
 | **Từ chối đúng** | Câu `must_refuse` được trả lời "không tìm thấy" |
 | **Độ trễ P50/P95** | Thời gian trả lời |
 
+| **Đáp án trong ngữ cảnh** (`context_hit`, `context_mrr`) | Nguồn (trọn Điều) gửi cho Gemini có chứa `expected_contains` không, và xếp thứ mấy |
+
 ```powershell
 .\.venv\Scripts\python.exe scripts/evaluate_rag.py tests/evaluation/datasets/rag_eval_vi.jsonl --k 5
+# Chỉ đo truy xuất (không gọi Gemini trả lời) — hợp với hạn mức gói miễn phí
+.\.venv\Scripts\python.exe scripts/evaluate_rag.py tests/evaluation/datasets/rag_eval_nghiep_vu_vi.jsonl --retrieval-only
+# Đo cả câu trả lời nhưng nghỉ giữa các câu để không vượt 5 lượt/phút
+.\.venv\Scripts\python.exe scripts/evaluate_rag.py tests/evaluation/datasets/rag_eval_nghiep_vu_vi.jsonl --limit 10 --delay 30
 ```
 
 Câu hỏi đánh giá được lưu với `user_id=rag-eval` để dễ lọc hoặc xóa.
+
+**Hạn mức Gemini gói miễn phí** (kiểm tra 10/10/2026): `gemini-2.5-flash` 5 lượt/phút và **20 lượt/ngày**,
+embedding 1.000 lượt/ngày, tính chung cho cả project. Một lần chạy đánh giá đầy đủ 56 câu dùng hết hạn mức
+sinh văn bản của cả ngày, nên chỉ chạy `--retrieval-only` hoặc `--limit` trên project dùng cho sản phẩm.
+
+**Kết quả trên bộ 56 câu nghiệp vụ** (chỉ truy xuất, 10/10/2026):
+
+| Cấu hình | Đáp án trong ngữ cảnh | MRR ngữ cảnh |
+|---|---|---|
+| Trước đợt 3: 5 đoạn rời, ngưỡng 0,65 | 0,962 | 0,74 |
+| Mở rộng trọn Điều, 6 nguồn (mặc định) | **1,000** | 0,833 |
+| + khớp từ khóa, trọng số 0,5 (`RETRIEVAL_HYBRID=true`) | 0,981 | **0,873** |
+
+Câu ngoài phạm vi có điểm cao nhất 0,82–0,85, câu có đáp án từ 0,85 trở lên (cơ sở chọn ngưỡng 0,78).
 
 ---
 

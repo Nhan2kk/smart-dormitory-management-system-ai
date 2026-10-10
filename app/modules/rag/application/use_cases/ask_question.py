@@ -6,11 +6,14 @@ from uuid import uuid4
 
 from app.modules.rag.application.dto import AskQuestionCommand
 from app.modules.rag.domain.entities.answer import RagAnswer
+from app.modules.rag.domain.entities.chunk import ContextSource, RetrievedChunk
 from app.modules.rag.domain.entities.citation import Citation
 from app.modules.rag.domain.ports.embedding_provider import EmbeddingProvider
 from app.modules.rag.domain.ports.interaction_repository import InteractionRepository
 from app.modules.rag.domain.ports.llm_provider import LlmProvider
 from app.modules.rag.domain.ports.vector_repository import VectorRepository
+from app.modules.rag.domain.services.context_builder import build_sources
+from app.modules.rag.domain.services.hybrid_ranker import hybrid_rerank
 
 logger = logging.getLogger(__name__)
 
@@ -40,14 +43,53 @@ class AskQuestion:
         retrieval_limit: int,
         num_candidates: int,
         min_score: float,
+        candidate_limit: int | None = None,
+        source_max_chars: int = 1800,
+        hybrid: bool = True,
+        lexical_weight: float = 1.0,
     ) -> None:
         self._repository = repository
         self._interactions = interactions
         self._embeddings = embeddings
         self._llm = llm
+        # Số nguồn (Điều/mục) tối đa đưa cho LLM.
         self._retrieval_limit = retrieval_limit
+        # Số đoạn ứng viên lấy từ Vector Search trước khi xếp hạng lại và gom theo Điều.
+        self._candidate_limit = max(candidate_limit or retrieval_limit, retrieval_limit)
         self._num_candidates = num_candidates
         self._min_score = min_score
+        self._source_max_chars = source_max_chars
+        self._hybrid = hybrid
+        self._lexical_weight = lexical_weight
+
+    async def retrieve(self, question: str) -> list[RetrievedChunk]:
+        """Đoạn ứng viên đã lọc điểm, bỏ trùng và xếp hạng lại (dùng chung cho đánh giá)."""
+        vector = await self._embeddings.embed_query(question)
+        chunks = await self._repository.search(vector, self._candidate_limit, self._num_candidates)
+        chunks = [chunk for chunk in chunks if chunk.score >= self._min_score]
+        seen_contents: set[tuple[str, str]] = set()
+        unique_chunks = []
+        for chunk in chunks:
+            content_key = (chunk.document_id, " ".join(chunk.content.casefold().split()))
+            if content_key not in seen_contents:
+                seen_contents.add(content_key)
+                unique_chunks.append(chunk)
+        if not self._hybrid:
+            return unique_chunks
+        return hybrid_rerank(question, unique_chunks, self._lexical_weight)
+
+    async def build_sources(self, chunks: list[RetrievedChunk]) -> list[ContextSource]:
+        """Gom đoạn thành tối đa ``retrieval_limit`` nguồn, mỗi nguồn là trọn Điều/mục chứa nó."""
+        versions = list(
+            dict.fromkeys((chunk.document_id, chunk.document_version) for chunk in chunks)
+        )
+        documents: dict[tuple[str, int], list[RetrievedChunk]] = {}
+        try:
+            for chunk in await self._repository.get_chunks(versions):
+                documents.setdefault((chunk.document_id, chunk.document_version), []).append(chunk)
+        except Exception as exc:  # noqa: BLE001 - không mở rộng được thì vẫn trả lời bằng đoạn gốc
+            logger.warning("Could not expand retrieved chunks to their sections: %s", exc)
+        return build_sources(chunks, documents, self._retrieval_limit, self._source_max_chars)
 
     async def execute(self, command: AskQuestionCommand) -> RagAnswer:
         conversation_id = command.conversation_id or str(uuid4())
@@ -79,21 +121,7 @@ class AskQuestion:
         if general_question:
             return await self._answer_out_of_scope(command, conversation_id)
 
-        chunks = []
-        if command.use_regulations:
-            vector = await self._embeddings.embed_query(retrieval_question)
-            chunks = await self._repository.search(
-                vector, self._retrieval_limit, self._num_candidates
-            )
-            chunks = [chunk for chunk in chunks if chunk.score >= self._min_score]
-            seen_contents: set[tuple[str, str]] = set()
-            unique_chunks = []
-            for chunk in chunks:
-                content_key = (chunk.document_id, " ".join(chunk.content.casefold().split()))
-                if content_key not in seen_contents:
-                    seen_contents.add(content_key)
-                    unique_chunks.append(chunk)
-            chunks = unique_chunks
+        chunks = await self.retrieve(retrieval_question) if command.use_regulations else []
         if not chunks:
             if command.allow_out_of_scope:
                 return await self._answer_out_of_scope(command, conversation_id)
@@ -111,24 +139,23 @@ class AskQuestion:
 
         context_parts: list[str] = []
         citations: list[Citation] = []
-        for index, chunk in enumerate(chunks, start=1):
+        for index, source in enumerate(await self.build_sources(chunks), start=1):
             source_id = f"S{index}"
-            location = f"trang {chunk.page_number}" if chunk.page_number else "không rõ trang"
-            if chunk.section:
-                location = f"{location}, mục {chunk.section}"
-            context_parts.append(
-                f"[{source_id}] Tài liệu: {chunk.filename}; {location}\n{chunk.content}"
-            )
+            location = [f"trang {source.page_number}"] if source.page_number else []
+            if source.section:
+                location.append(f"mục {source.section}")
+            header = "; ".join([f"Tài liệu: {source.filename}", *location])
+            context_parts.append(f"[{source_id}] {header}\n{source.content}")
             citations.append(
                 Citation(
                     source_id=source_id,
-                    document_id=chunk.document_id,
-                    document_version=chunk.document_version,
-                    filename=chunk.filename,
-                    excerpt=chunk.content[:350],
-                    score=chunk.score,
-                    page_number=chunk.page_number,
-                    section=chunk.section,
+                    document_id=source.document_id,
+                    document_version=source.document_version,
+                    filename=source.filename,
+                    excerpt=source.excerpt[:350],
+                    score=source.score,
+                    page_number=source.page_number,
+                    section=source.section,
                 )
             )
         answer = await self._llm.answer(

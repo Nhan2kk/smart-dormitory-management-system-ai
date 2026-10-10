@@ -16,6 +16,7 @@ from app.modules.rag.application.use_cases.set_document_availability import SetD
 from app.modules.rag.domain.services.text_chunker import TextChunker
 from app.modules.rag.infrastructure.parsers import ParserRegistry
 from app.modules.rag.infrastructure.providers import GeminiEmbeddingProvider, GeminiLlmProvider
+from app.modules.rag.infrastructure.providers.gemini_client import create_gemini_client
 from app.modules.rag.infrastructure.repositories import MongoVectorRepository
 
 logger = logging.getLogger(__name__)
@@ -65,7 +66,7 @@ class Container:
         await self.repository.ping()
         await self.repository.ensure_regular_indexes()
 
-        self.gemini_client = genai.Client(api_key=self.settings.gemini_api_key.get_secret_value())
+        self.gemini_client = create_gemini_client(self.settings)
         embeddings = GeminiEmbeddingProvider(
             self.gemini_client,
             self.settings.gemini_embedding_model,
@@ -86,6 +87,10 @@ class Container:
             self.settings.retrieval_limit,
             self.settings.retrieval_num_candidates,
             self.settings.retrieval_min_score,
+            candidate_limit=self.settings.retrieval_candidates,
+            source_max_chars=self.settings.retrieval_source_max_chars,
+            hybrid=self.settings.retrieval_hybrid,
+            lexical_weight=self.settings.retrieval_lexical_weight,
         )
         self.add_feedback = AddFeedback(self.repository)
         self.ingest_document = IngestDocument(

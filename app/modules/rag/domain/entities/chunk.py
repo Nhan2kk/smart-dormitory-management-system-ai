@@ -34,3 +34,21 @@ class RetrievedChunk:
     score: float
     page_number: int | None = None
     section: str | None = None
+    position: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ContextSource:
+    """Một nguồn đưa cho LLM: trọn Điều/mục chứa đoạn tìm được (hoặc các đoạn liền kề).
+
+    ``excerpt`` là đoạn khớp nhất để hiển thị trích dẫn; ``content`` là toàn bộ ngữ cảnh.
+    """
+
+    document_id: str
+    document_version: int
+    filename: str
+    content: str
+    excerpt: str
+    score: float
+    page_number: int | None = None
+    section: str | None = None

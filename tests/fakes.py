@@ -65,10 +65,17 @@ class FakeLlmProvider:
 
 
 class FakeRepository:
-    def __init__(self, search_results: list[RetrievedChunk] | None = None) -> None:
+    def __init__(
+        self,
+        search_results: list[RetrievedChunk] | None = None,
+        document_chunks: list[RetrievedChunk] | None = None,
+    ) -> None:
         self.documents: list[Document] = []
         self.chunks: list[DocumentChunk] = []
         self.search_results = search_results or []
+        # Toàn bộ đoạn của các tài liệu, dùng khi mở rộng nguồn ra trọn Điều/mục.
+        self.document_chunks = document_chunks or []
+        self.search_limits: list[int] = []
         self.interactions: list[dict[str, Any]] = []
 
     async def ping(self) -> None: ...
@@ -129,7 +136,19 @@ class FakeRepository:
         self, query_vector: list[float], limit: int, num_candidates: int
     ) -> list[RetrievedChunk]:
         del query_vector, num_candidates
+        self.search_limits.append(limit)
         return self.search_results[:limit]
+
+    async def get_chunks(self, versions: Sequence[tuple[str, int]]) -> list[RetrievedChunk]:
+        wanted = set(versions)
+        return sorted(
+            (
+                chunk
+                for chunk in self.document_chunks
+                if (chunk.document_id, chunk.document_version) in wanted
+            ),
+            key=lambda chunk: chunk.position or 0,
+        )
 
     async def save_interaction(
         self,

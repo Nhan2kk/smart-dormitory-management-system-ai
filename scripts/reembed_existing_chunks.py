@@ -4,11 +4,11 @@ import argparse
 import asyncio
 from typing import Any
 
-from google import genai
 from pymongo import AsyncMongoClient
 
 from app.core.settings import get_settings
 from app.modules.rag.infrastructure.providers import GeminiEmbeddingProvider
+from app.modules.rag.infrastructure.providers.gemini_client import create_gemini_client
 
 
 def parse_args() -> argparse.Namespace:
@@ -30,7 +30,7 @@ async def migrate(batch_size: int) -> None:
     mongo_client: AsyncMongoClient[Any] = AsyncMongoClient(
         settings.mongodb_uri.get_secret_value(), serverSelectionTimeoutMS=5000
     )
-    gemini_client = genai.Client(api_key=settings.gemini_api_key.get_secret_value())
+    gemini_client = create_gemini_client(settings)
     provider = GeminiEmbeddingProvider(
         gemini_client, settings.gemini_embedding_model, settings.embedding_dimensions
     )
