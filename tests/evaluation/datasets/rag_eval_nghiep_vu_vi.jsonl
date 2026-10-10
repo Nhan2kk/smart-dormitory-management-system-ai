@@ -1,0 +1,56 @@
+{"id": "NV01", "question": "Đăng ký KTX xong thì phải thanh toán trong bao lâu?", "expected_contains": ["trong vòng 24 giờ"]}
+{"id": "NV02", "question": "Nếu quá hạn mà chưa thanh toán tiền đăng ký thì sao?", "expected_contains": ["tự chuyển sang Hết hạn và giường được trả lại"], "history": [["Đăng ký KTX xong thì phải thanh toán trong bao lâu?", "Sinh viên phải thanh toán trong vòng 24 giờ kể từ lúc đăng ký."]]}
+{"id": "NV03", "question": "Thanh toán xong rồi có cần chờ nhân viên duyệt đăng ký không?", "expected_contains": ["duyệt tự động"]}
+{"id": "NV04", "question": "Tiền phòng KTX được tính như thế nào?", "expected_contains": ["Giá phòng một tháng × số tháng"]}
+{"id": "NV05", "question": "Có những lựa chọn thời hạn ở nào khi đăng ký KTX?", "expected_contains": ["6 tháng hoặc 1 năm"]}
+{"id": "NV06", "question": "Tôi báo lỗi hồ sơ chưa có năm nhập học khi đăng ký thì phải làm gì?", "expected_contains": ["cập nhật năm nhập học"]}
+{"id": "NV07", "question": "Tại sao tôi không đặt được giường ở tầng 3?", "expected_contains": ["tầng đúng giới tính"]}
+{"id": "NV08", "question": "Tôi có thể hủy đăng ký KTX đã thanh toán không?", "expected_contains": ["không tự hủy được"]}
+{"id": "NV09", "question": "Một sinh viên được có mấy đăng ký KTX cùng lúc?", "expected_contains": ["một đăng ký KTX đang hoạt động"]}
+{"id": "NV10", "question": "Ở KTX lần trước còn nợ thì có đăng ký lại được không?", "expected_contains": ["Chưa hoàn tất công nợ"]}
+{"id": "NV11", "question": "Đăng ký KTX có những trạng thái nào?", "expected_contains": ["Chờ thanh toán (PENDING_PAYMENT)"]}
+{"id": "NV12", "question": "Ban quản lý được sửa đợt đăng ký trong trường hợp nào?", "expected_contains": ["chỉ sửa được đợt đăng ký chưa mở"]}
+{"id": "NV13", "question": "Khi nhận phòng tôi phải làm những bước gì?", "expected_contains": ["kiểm tra lần lượt từng tài sản"]}
+{"id": "NV14", "question": "Nhận phòng thấy bàn bị hỏng thì có phải trả tiền sửa không?", "expected_contains": ["không phải trả chi phí sửa chữa"]}
+{"id": "NV15", "question": "Đánh dấu tài sản có vấn đề lúc nhận phòng thì chọn những loại nào?", "expected_contains": ["Hư hỏng, Thiếu (mất), Không hoạt động, hoặc Bất thường"]}
+{"id": "NV16", "question": "Nhận phòng mà phòng có sự cố, tôi xin chuyển phòng luôn được không?", "expected_contains": ["gửi yêu cầu chuyển phòng ngay từ màn hình Nhận phòng"]}
+{"id": "NV17", "question": "Sau khi hoàn tất nhận phòng tôi có sửa lại biên bản được không?", "expected_contains": ["biên bản nhận phòng bị khóa và không sửa được nữa"]}
+{"id": "NV18", "question": "Điều kiện để gửi yêu cầu chuyển phòng là gì?", "expected_contains": ["Chỉ sinh viên đang ở KTX (có hồ sơ lưu trú hiện hành) mới gửi được yêu cầu chuyển phòng"]}
+{"id": "NV19", "question": "Muốn đổi sang giường khác cùng phòng thì có phải làm yêu cầu không?", "expected_contains": ["kể cả đổi sang giường khác trong cùng phòng"]}
+{"id": "NV20", "question": "Tiền chênh lệch khi chuyển phòng được tính thế nào?", "expected_contains": ["(Giá tháng phòng mới − Giá tháng phòng cũ) × Số tháng còn lại"]}
+{"id": "NV21", "question": "Phần ngày lẻ khi tính số tháng đã ở được tính ra sao?", "expected_contains": ["từ 1 đến 15 ngày tính là nửa tháng"]}
+{"id": "NV22", "question": "Hóa đơn chênh lệch chuyển phòng có hạn thanh toán bao lâu?", "expected_contains": ["hạn thanh toán là 3 ngày"]}
+{"id": "NV23", "question": "Quá hạn đó mà chưa trả thì yêu cầu chuyển phòng thế nào?", "expected_contains": ["giường mới được trả lại, sinh viên ở nguyên phòng cũ"], "history": [["Hóa đơn chênh lệch chuyển phòng có hạn thanh toán bao lâu?", "Hạn thanh toán là 3 ngày kể từ lúc duyệt."]]}
+{"id": "NV24", "question": "Chuyển sang phòng rẻ hơn thì có được hoàn tiền không?", "expected_contains": ["KTX hoàn lại tiền chênh lệch cho sinh viên"]}
+{"id": "NV25", "question": "Ban quản lý xử lý yêu cầu chuyển phòng qua những bước nào?", "expected_contains": ["Tiếp nhận và hẹn ngày kiểm tra"]}
+{"id": "NV26", "question": "Đang có yêu cầu trả phòng thì có xin chuyển phòng được không?", "expected_contains": ["Đang có yêu cầu trả phòng chưa hoàn tất"]}
+{"id": "NV27", "question": "Chọn ngày kiểm tra phòng khi trả phòng thế nào cho hợp lệ?", "expected_contains": ["phải trước ngày trả phòng dự kiến"]}
+{"id": "NV28", "question": "Trả phòng sớm có được hoàn lại tiền phòng không?", "expected_contains": ["được hoàn tiền cho số tháng chưa ở"]}
+{"id": "NV29", "question": "Tiền hoàn khi trả phòng có bị trừ nợ không?", "expected_contains": ["Hóa đơn cũ nhất được trừ trước"]}
+{"id": "NV30", "question": "Trả phòng được duyệt rồi thì khi nào giường được giải phóng?", "expected_contains": ["Giường được giữ cho sinh viên đến hết ngày trả phòng dự kiến"]}
+{"id": "NV31", "question": "Yêu cầu trả phòng của tôi bị hết hạn nghĩa là gì?", "expected_contains": ["mà Ban quản lý chưa tiếp nhận hoặc chưa kiểm tra phòng"]}
+{"id": "NV32", "question": "Ký túc xá có thu tiền cọc không?", "expected_contains": ["không có tiền đặt cọc"]}
+{"id": "NV33", "question": "Làm sao để báo hỏng điện trong phòng?", "expected_contains": ["Báo sự cố sửa chữa"]}
+{"id": "NV34", "question": "Yêu cầu sửa chữa có những mức ưu tiên nào?", "expected_contains": ["Thấp, Trung bình và Cao"]}
+{"id": "NV35", "question": "Sửa xong mà tôi không xác nhận thì sao?", "expected_contains": ["tự động chuyển sang Hoàn tất"]}
+{"id": "NV36", "question": "Sửa rồi nhưng vẫn hỏng thì tôi làm gì?", "expected_contains": ["Chưa khắc phục"]}
+{"id": "NV37", "question": "Khi nào tôi phải trả tiền sửa chữa?", "expected_contains": ["Chỉ khi bên chịu là sinh viên và chi phí lớn hơn 0"]}
+{"id": "NV38", "question": "Tiền điện nước hiển thị trong app có phải hóa đơn phải đóng không?", "expected_contains": ["không phải hóa đơn"]}
+{"id": "NV39", "question": "Vì sao tháng trước không hiện chi phí điện nước?", "expected_contains": ["chỉ hiển thị cho tháng hiện tại"]}
+{"id": "NV40", "question": "Giá điện bậc thang được tính thế nào?", "expected_contains": ["lượng dùng được chia vào từng bậc"]}
+{"id": "NV41", "question": "Thế nào thì bị cảnh báo quá tải điện?", "expected_contains": ["2.200W"]}
+{"id": "NV42", "question": "Cảnh báo nghi rò rỉ nước ban đêm là gì?", "expected_contains": ["Từ 1 giờ đến 5 giờ sáng"]}
+{"id": "NV43", "question": "Điểm rủi ro bao nhiêu thì được coi là bất thường?", "expected_contains": ["từ 0,70 trở lên"]}
+{"id": "NV44", "question": "Mô hình AI phát hiện bất thường điện nước dùng thuật toán gì?", "expected_contains": ["Isolation Forest"]}
+{"id": "NV45", "question": "Ai nhận được cảnh báo khi có sự cố IoT ở phòng?", "expected_contains": ["các sinh viên đang ở phòng xảy ra sự cố"]}
+{"id": "NV46", "question": "Rò nước cả đêm thì có bị báo mỗi giờ một lần không?", "expected_contains": ["không gửi thông báo lặp lại mỗi giờ"]}
+{"id": "NV47", "question": "Ứng dụng có gửi thông báo đẩy về điện thoại không?", "expected_contains": ["chưa gửi thông báo đẩy (push)"]}
+{"id": "NV48", "question": "Ban quản lý có thể gửi thông báo cho những đối tượng nào?", "expected_contains": ["theo tòa, tầng, phòng"]}
+{"id": "NV49", "question": "Mật khẩu ban đầu của tài khoản sinh viên là gì?", "expected_contains": ["đều là mã sinh viên"]}
+{"id": "NV50", "question": "Mã OTP quên mật khẩu có hiệu lực bao lâu?", "expected_contains": ["10 phút"]}
+{"id": "NV51", "question": "Mật khẩu mới phải thỏa mãn điều kiện gì?", "expected_contains": ["từ 8 đến 72 ký tự"]}
+{"id": "NV52", "question": "Trợ lý AI có xem được hóa đơn của tôi không?", "expected_contains": ["không xem được dữ liệu cá nhân"]}
+{"id": "NV53", "question": "Tôi chưa ở KTX thì có gửi yêu cầu sửa chữa được không?", "expected_contains": ["không gửi được yêu cầu hỗ trợ bảo trì"]}
+{"id": "NV54", "question": "Giá vé xe buýt từ KTX lên trường là bao nhiêu?", "must_refuse": true}
+{"id": "NV55", "question": "Học phí học kỳ này của ngành công nghệ thông tin là bao nhiêu?", "must_refuse": true}
+{"id": "NV56", "question": "Căng tin KTX mở cửa lúc mấy giờ?", "must_refuse": true}
