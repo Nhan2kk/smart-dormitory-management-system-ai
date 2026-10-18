@@ -185,6 +185,25 @@ sinh văn bản của cả ngày, nên chỉ chạy `--retrieval-only` hoặc `-
 
 Câu ngoài phạm vi có điểm cao nhất 0,82–0,85, câu có đáp án từ 0,85 trở lên (cơ sở chọn ngưỡng 0,78).
 
+### E. Tra cứu dữ liệu thật theo vai trò (`POST /chat/agent`, `/chat/agent/continue`)
+
+Sinh viên hỏi dữ liệu của chính mình (công nợ, phòng, điện nước, yêu cầu...), quản lý hỏi số liệu
+(doanh thu, lấp đầy, sự cố...). AI service **không** đọc dữ liệu nghiệp vụ: Spring Boot gửi danh
+sách công cụ đã lọc theo vai trò + quyền của người hỏi, Gemini chỉ đề nghị gọi công cụ, Spring Boot
+kiểm tra lại quyền, tự thực thi trong phiên đăng nhập của người hỏi rồi gửi kết quả về.
+
+```text
+Câu hỏi → phân loại DATA / REGULATION / GENERAL
+  REGULATION, GENERAL → luồng RAG ở trên (giữ nguyên)
+  DATA → Gemini + khai báo công cụ → tool_calls (lưu lượt chờ vào chat_agent_turns, TTL 10 phút)
+       → Spring Boot thực thi, gửi kết quả → Gemini viết câu trả lời (tối đa 3 vòng, 6 lượt gọi)
+       → không có kết quả dữ liệu hợp lệ nào ⇒ trả câu từ chối chuẩn do Spring Boot gửi
+```
+
+Mỗi câu hỏi dữ liệu tốn 2–3 lượt gọi Gemini (phân loại, chọn công cụ, trả lời). Cấu hình:
+`AGENT_MAX_ROUNDS`, `AGENT_MAX_TOOL_CALLS`, `AGENT_TURN_TTL_SECONDS`, `AGENT_RESULT_MAX_CHARS`,
+`AGENT_THINKING_BUDGET`.
+
 ---
 
 ## Phần 2: Phát hiện bất thường điện nước

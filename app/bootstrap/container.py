@@ -1,12 +1,19 @@
 """Composition root for wiring ports to infrastructure adapters."""
 
 import logging
+from pathlib import Path
 from typing import Any
 
 from google import genai
 from pymongo import AsyncMongoClient
 
 from app.core.settings import Settings
+from app.modules.chat_agent.application.chat_agent_service import ChatAgentService
+from app.modules.chat_agent.application.instructions import AgentInstructionBuilder
+from app.modules.chat_agent.infrastructure.gemini_agent_provider import GeminiAgentProvider
+from app.modules.chat_agent.infrastructure.mongo_agent_turn_repository import (
+    MongoAgentTurnRepository,
+)
 from app.modules.rag.application.use_cases.add_feedback import AddFeedback
 from app.modules.rag.application.use_cases.ask_question import AskQuestion
 from app.modules.rag.application.use_cases.delete_document import DeleteDocument
@@ -34,6 +41,7 @@ class Container:
         self.delete_document: DeleteDocument | None = None
         self.list_documents: ListDocuments | None = None
         self.set_document_availability: SetDocumentAvailability | None = None
+        self.chat_agent: ChatAgentService | None = None
         self.missing_configuration = settings.validate_runtime_secrets()
 
     @property
@@ -103,6 +111,33 @@ class Container:
         self.delete_document = DeleteDocument(self.repository)
         self.list_documents = ListDocuments(self.repository)
         self.set_document_availability = SetDocumentAvailability(self.repository)
+
+        agent_turns = MongoAgentTurnRepository(self.mongo_client, self.settings.mongodb_database)
+        await agent_turns.ensure_indexes()
+        prompt_path = (
+            Path(__file__).parents[1]
+            / "modules"
+            / "chat_agent"
+            / "infrastructure"
+            / "prompts"
+            / "agent_system.txt"
+        )
+        self.chat_agent = ChatAgentService(
+            GeminiAgentProvider(
+                self.gemini_client,
+                self.settings.gemini_llm_model,
+                self.settings.llm_max_output_tokens,
+                self.settings.agent_thinking_budget,
+            ),
+            agent_turns,
+            self.repository,
+            self.ask_question,
+            AgentInstructionBuilder(prompt_path.read_text(encoding="utf-8").strip()),
+            max_rounds=self.settings.agent_max_rounds,
+            max_tool_calls=self.settings.agent_max_tool_calls,
+            turn_ttl_seconds=self.settings.agent_turn_ttl_seconds,
+            result_max_chars=self.settings.agent_result_max_chars,
+        )
 
     async def shutdown(self) -> None:
         if self.gemini_client is not None:

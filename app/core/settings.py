@@ -69,12 +69,18 @@ class Settings(BaseSettings):
     gemini_retry_attempts: int = Field(default=4, ge=1, le=10)
     gemini_retry_max_delay: float = Field(default=30.0, ge=1.0, le=120.0)
     max_upload_size_bytes: int = Field(default=10 * 1024 * 1024, ge=1024)
-    max_question_length: int = Field(default=2000, ge=10, le=20000)
     llm_max_output_tokens: int = Field(default=1400, ge=50, le=8000)
     # Bước trả lời bám tài liệu: nhiệt độ thấp; ngân sách suy luận (token) chỉ áp dụng cho
     # gemini-2.5-flash, 0 là tắt suy luận.
     llm_answer_temperature: float = Field(default=0.2, ge=0.0, le=2.0)
     llm_answer_thinking_budget: int = Field(default=512, ge=0, le=8192)
+    # Trợ lý tra cứu dữ liệu (function calling): số vòng gọi công cụ, tổng số lượt gọi trong một
+    # câu hỏi và thời gian giữ lượt đang chờ Spring Boot trả kết quả công cụ.
+    agent_max_rounds: int = Field(default=3, ge=1, le=6)
+    agent_max_tool_calls: int = Field(default=6, ge=1, le=20)
+    agent_turn_ttl_seconds: int = Field(default=600, ge=30, le=3600)
+    agent_result_max_chars: int = Field(default=12000, ge=1000, le=100000)
+    agent_thinking_budget: int = Field(default=256, ge=0, le=8192)
 
     @field_validator("api_v1_prefix")
     @classmethod
@@ -92,10 +98,6 @@ class Settings(BaseSettings):
         if value >= chunk_size:
             raise ValueError("CHUNK_OVERLAP phải nhỏ hơn CHUNK_SIZE")
         return value
-
-    @property
-    def is_production(self) -> bool:
-        return self.app_env == "production"
 
     def validate_runtime_secrets(self) -> list[str]:
         missing: list[str] = []
