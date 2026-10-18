@@ -103,9 +103,3 @@ class DocumentAvailabilityRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     enabled: bool
-
-
-class ErrorResponse(BaseModel):
-    code: str
-    message: str
-    request_id: str | None = None

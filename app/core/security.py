@@ -1,20 +1,12 @@
 """Internal service authentication and authorization helpers."""
 
 import secrets
-from dataclasses import dataclass
 from typing import Annotated
 
 from fastapi import HTTPException, Request, Security, status
 from fastapi.security import APIKeyHeader
 
 from app.core.settings import Settings
-
-
-@dataclass(frozen=True, slots=True)
-class RequestPrincipal:
-    user_id: str
-    roles: tuple[str, ...]
-
 
 service_token_header = APIKeyHeader(name="X-Service-Token", auto_error=False)
 
