@@ -13,6 +13,7 @@ from app.modules.rag.domain.ports.interaction_repository import InteractionRepos
 from app.modules.rag.domain.ports.llm_provider import LlmProvider
 from app.modules.rag.domain.ports.vector_repository import VectorRepository
 from app.modules.rag.domain.services.context_builder import build_sources
+from app.modules.rag.domain.services.conversation_history import ConversationHistory
 from app.modules.rag.domain.services.hybrid_ranker import hybrid_rerank
 
 logger = logging.getLogger(__name__)
@@ -93,14 +94,13 @@ class AskQuestion:
 
     async def execute(self, command: AskQuestionCommand) -> RagAnswer:
         conversation_id = command.conversation_id or str(uuid4())
-        recent_messages = (
-            await self._interactions.get_recent_messages(conversation_id, command.user_id, 3)
+        recent = (
+            await self._interactions.get_recent_interactions(conversation_id, command.user_id, 3)
             if command.conversation_id
             else []
         )
-        history = "\n".join(
-            f"Người dùng: {question}\nTrợ lý: {answer}" for question, answer in recent_messages
-        )
+        # Luồng nội quy không dùng công cụ dữ liệu: ẩn mọi câu trả lời tra cứu dữ liệu cũ.
+        history = ConversationHistory(recent).render()
         contextual_question = (
             f"Lịch sử hội thoại:\n{history}\n\nCâu hỏi hiện tại: {command.question}"
             if history

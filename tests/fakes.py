@@ -5,6 +5,7 @@ from typing import Any
 
 from app.modules.rag.domain.entities.chunk import DocumentChunk, RetrievedChunk
 from app.modules.rag.domain.entities.document import Document, DocumentStatus
+from app.modules.rag.domain.entities.interaction import PastInteraction
 
 
 class FakeEmbeddingProvider:
@@ -158,9 +159,11 @@ class FakeRepository:
         answer: str,
         chunks: Sequence[RetrievedChunk],
         grounded: bool,
+        metadata: dict[str, Any] | None = None,
     ) -> str:
         self.interactions.append(
             {
+                **(metadata or {}),
                 "conversation_id": conversation_id,
                 "user_id": user_id,
                 "question": question,
@@ -171,11 +174,17 @@ class FakeRepository:
         )
         return "interaction-1"
 
-    async def get_recent_messages(
+    async def get_recent_interactions(
         self, conversation_id: str, user_id: str | None, limit: int
-    ) -> list[tuple[str, str]]:
+    ) -> list[PastInteraction]:
         matches = [
-            (item["question"], item["answer"])
+            PastInteraction(
+                question=item["question"],
+                answer=item["answer"],
+                intent=item.get("intent"),
+                tools_used=tuple(item.get("tools_used") or ()),
+                tool_authorities=item.get("tool_authorities") or {},
+            )
             for item in self.interactions
             if item["conversation_id"] == conversation_id and item["user_id"] == user_id
         ]

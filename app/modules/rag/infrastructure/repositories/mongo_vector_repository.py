@@ -11,6 +11,7 @@ from pymongo.errors import PyMongoError
 from app.core.exceptions import ExternalServiceError
 from app.modules.rag.domain.entities.chunk import DocumentChunk, RetrievedChunk
 from app.modules.rag.domain.entities.document import Document, DocumentStatus
+from app.modules.rag.domain.entities.interaction import PastInteraction
 
 
 class MongoVectorRepository:
@@ -284,17 +285,29 @@ class MongoVectorRepository:
         except PyMongoError as exc:
             raise ExternalServiceError("Không đọc được các đoạn tài liệu liên quan.") from exc
 
-    async def get_recent_messages(
+    async def get_recent_interactions(
         self, conversation_id: str, user_id: str | None, limit: int
-    ) -> list[tuple[str, str]]:
+    ) -> list[PastInteraction]:
         query: dict[str, Any] = {"conversation_id": conversation_id, "user_id": user_id}
         cursor = (
-            self._interactions.find(query, {"question": 1, "answer": 1})
+            self._interactions.find(
+                query,
+                {"question": 1, "answer": 1, "intent": 1, "tools_used": 1, "tool_authorities": 1},
+            )
             .sort("created_at", DESCENDING)
             .limit(limit)
         )
-        messages = [(item["question"], item["answer"]) async for item in cursor]
-        return list(reversed(messages))
+        interactions = [
+            PastInteraction(
+                question=item["question"],
+                answer=item["answer"],
+                intent=item.get("intent"),
+                tools_used=tuple(item.get("tools_used") or ()),
+                tool_authorities=item.get("tool_authorities") or {},
+            )
+            async for item in cursor
+        ]
+        return list(reversed(interactions))
 
     async def save_interaction(
         self,
@@ -304,10 +317,12 @@ class MongoVectorRepository:
         answer: str,
         chunks: Sequence[RetrievedChunk],
         grounded: bool,
+        metadata: dict[str, Any] | None = None,
     ) -> str:
         interaction_id = str(uuid4())
         await self._interactions.insert_one(
             {
+                **(metadata or {}),
                 "interaction_id": interaction_id,
                 "conversation_id": conversation_id,
                 "user_id": user_id,
