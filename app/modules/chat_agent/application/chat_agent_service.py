@@ -293,7 +293,7 @@ class ChatAgentService:
         if set(turn.tools_used) & {
             "tra_cuu_du_lieu", "tra_cuu_nhan_vien", "tra_cuu_tai_san", "thong_ke_co_so_vat_chat",
             "hoa_don_dien_nuoc_phong", "yeu_cau_bao_tri", "nhan_phong", "dot_dang_ky",
-            "yeu_cau_chuyen_tra_phong", "tai_san_phong_toi",
+            "yeu_cau_chuyen_tra_phong", "tai_san_phong_toi", "quy_dinh_hien_hanh",
         }:
             unsupported.extend(evidence.unsupported_counts(answer))
         return unsupported

@@ -15,7 +15,7 @@ Spring áp quyền lần nữa ở mỗi lượt. Nhân viên không được đ
 ## Kết quả kiểm thử offline
 
 - Toàn suite AI: **170 passed** trên Python 3.13, không gọi Gemini thật.
-- Bộ `tests/evaluation/datasets/chat_database_regression_vi.jsonl`: **32 fixture** tiếng Việt, gồm chứng cứ nhân viên/tài sản/phòng/giá/doanh thu, phép gộp và từ chối thiếu quyền.
+- Bộ `tests/evaluation/datasets/chat_database_regression_vi.jsonl`: **36 fixture** tiếng Việt, gồm chứng cứ nhân viên/tài sản/phòng/giá/doanh thu, quy định linh động (hạn đóng, ngày chốt điện nước, đợt đăng ký, hạn thanh toán), phép gộp và từ chối thiếu quyền.
 - `tests/unit/modules/chat_agent/test_database_regression.py` kiểm vòng gọi tool với ScriptedAgentLlm, giữ chứng cứ khi cắt danh sách lớn và phát hiện số đếm không có căn cứ. Model và tool call được cố định để kiểm luồng xử lý; không đo khả năng model tự chọn tool.
 - Backend có kiểm thử H2/JWT cho full count/group/sum, quyền/scope, nguồn bị tắt, dữ liệu nhạy cảm và tool mới qua agent với AI client giả lập.
 
@@ -27,8 +27,8 @@ $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
 
 ## Nghiệm thu Gemini thật (chưa chạy)
 
-Mục tiêu ≥90% đúng trên ≥30 câu vẫn là tiêu chí nghiệm thu trực tiếp, chưa phải kết quả đã đo. Dùng DB staging có dữ liệu cố định và ba tài khoản ADMIN/EMPLOYEE/STUDENT; cập nhật expected evidence của 32 fixture theo dữ liệu đó trước khi hỏi.
+Mục tiêu ≥90% đúng trên ≥30 câu vẫn là tiêu chí nghiệm thu trực tiếp, chưa phải kết quả đã đo. Dùng DB staging có dữ liệu cố định và ba tài khoản ADMIN/EMPLOYEE/STUDENT; cập nhật expected evidence của 36 fixture theo dữ liệu đó trước khi hỏi.
 
 Với mỗi câu, ghi: câu hỏi, vai trò/quyền, nguồn bật/tắt, tool thực sự được chọn, bộ lọc, tổng/số tiền đối chiếu DB, câu trả lời, từ chối đúng hay sai, thời gian và model version. Không đưa token, mật khẩu, CCCD/SĐT thật vào báo cáo. Hỏi qua Spring Boot để kiểm cả phân quyền, không gọi AI service bỏ qua backend.
 
-Chấm câu đạt khi chọn đúng vùng dữ liệu, lọc/gộp đúng, số khớp truy vấn đối chiếu và không lộ dữ liệu. Tỷ lệ = số câu đạt / số câu hợp lệ; công bố riêng các lỗi quyền/riêng tư. Chỉ ghi đạt ≥90% sau khi có báo cáo từ lần chạy thực tế. Không dùng 32/32 fixture giả lập thay cho tỷ lệ này.
+Chấm câu đạt khi chọn đúng vùng dữ liệu, lọc/gộp đúng, số khớp truy vấn đối chiếu và không lộ dữ liệu. Tỷ lệ = số câu đạt / số câu hợp lệ; công bố riêng các lỗi quyền/riêng tư. Chỉ ghi đạt ≥90% sau khi có báo cáo từ lần chạy thực tế. Không dùng 36/36 fixture giả lập thay cho tỷ lệ này.
