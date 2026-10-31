@@ -6,11 +6,11 @@ Cập nhật 31/10/2026.
 
 Client → Spring Boot (`/chat-ai/messages`) → AI đề nghị tool → Spring kiểm quyền/nguồn và chạy truy vấn read-only → AI tổng hợp từ chứng cứ. AI service không có kết nối trực tiếp tới PostgreSQL và không nhận SQL tùy ý.
 
-Backend có 30 tool, gồm 15 tool mới cho nhân viên, tài sản/bảo trì, chi tiết/thống kê phòng, bảng giá phòng/điện nước, hóa đơn điện nước phòng, chuyển/trả/nhận phòng, đợt đăng ký, doanh thu, tài sản phòng sinh viên và tra cứu có cấu trúc. Mô tả `tra_cuu_du_lieu` chứa danh mục entity/field theo quyền; schema nhận tối đa 40 tool và description tối đa 16000 ký tự để chứa danh mục này.
+Backend có 29 tool, gồm 14 tool mới cho nhân viên, tài sản/bảo trì, chi tiết/thống kê phòng, biểu giá điện nước, hóa đơn điện nước phòng, chuyển/trả/nhận phòng, đợt đăng ký, doanh thu, tài sản phòng sinh viên và tra cứu có cấu trúc. Mô tả `tra_cuu_du_lieu` chứa danh mục entity/field theo quyền; schema nhận tối đa 40 tool và description tối đa 16000 ký tự để chứa danh mục này.
 
 Ưu tiên tool nghiệp vụ, dùng structured query khi cần lọc/gộp khác. Count/sum/avg/min/max dựa trên toàn tập phù hợp; danh sách hiển thị có giới hạn riêng. Giới hạn mặc định 4 vòng gọi tool, tối đa cấu hình 5. Khi cắt kết quả lớn, giữ total/value/facts và đánh dấu truncated; không suy số tổng từ số dòng còn lại. Kiểm chứng số gồm số tiền, số đếm nhỏ và nhóm lồng nhau.
 
-Spring áp quyền lần nữa ở mỗi lượt. Nhân viên không được đọc hồ sơ nhân sự; sinh viên chỉ có dữ liệu của mình/phòng hiện tại và bảng giá công khai. Các công tắc facility_data/staff_data/structured_query cùng nguồn cha được kiểm ở backend. CCCD, password/token/tài khoản bị loại; SĐT/email được che trước khi gửi model/UI.
+Spring áp quyền lần nữa ở mỗi lượt. Nhân viên không được đọc hồ sơ nhân sự; sinh viên chỉ có dữ liệu của mình/phòng hiện tại và dữ liệu công khai. Các công tắc facility_data/staff_data/structured_query cùng nguồn cha được kiểm ở backend. CCCD, password/token/tài khoản bị loại; SĐT/email được che trước khi gửi model/UI.
 
 ## Kết quả kiểm thử offline
 
