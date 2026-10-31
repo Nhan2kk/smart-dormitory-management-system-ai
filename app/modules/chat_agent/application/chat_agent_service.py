@@ -3,6 +3,7 @@
 import json
 import logging
 from collections.abc import Callable, Sequence
+from copy import deepcopy
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
@@ -288,7 +289,14 @@ class ChatAgentService:
     @staticmethod
     def _unsupported_numbers(turn: AgentTurn, answer: str) -> list[str]:
         evidence = NumericEvidence(turn.evidence)
-        return evidence.unsupported(answer)
+        unsupported = evidence.unsupported(answer)
+        if set(turn.tools_used) & {
+            "tra_cuu_du_lieu", "tra_cuu_nhan_vien", "tra_cuu_tai_san", "thong_ke_co_so_vat_chat",
+            "hoa_don_dien_nuoc_phong", "yeu_cau_bao_tri", "nhan_phong", "dot_dang_ky",
+            "yeu_cau_chuyen_tra_phong", "tai_san_phong_toi",
+        }:
+            unsupported.extend(evidence.unsupported_counts(answer))
+        return unsupported
 
     def _limit_size(self, result: AgentToolResult) -> AgentToolResult:
         if not result.ok:
@@ -296,4 +304,36 @@ class ChatAgentService:
         size = len(json.dumps(result.data, ensure_ascii=False, default=str))
         if size <= self._result_max_chars:
             return result
+        # Trim display lists only; totals, aggregate values and financial facts stay intact.
+        data = deepcopy(result.data)
+        if isinstance(data, dict):
+            while len(json.dumps(data, ensure_ascii=False, default=str)) > self._result_max_chars:
+                candidates = self._display_lists(data)
+                if not candidates:
+                    break
+                parent, key = max(
+                    candidates,
+                    key=lambda pair: len(json.dumps(pair[0][pair[1]], default=str)),
+                )
+                rows = parent[key]
+                removed = max(1, len(rows) // 2)
+                del rows[-removed:]
+                parent["rowsOmitted"] = parent.get("rowsOmitted", 0) + removed
+                if key in {"items", "rows"} and "rowsListed" in parent:
+                    parent["rowsListed"] = len(rows)
+                data["truncated"] = True
+            if len(json.dumps(data, ensure_ascii=False, default=str)) <= self._result_max_chars:
+                return AgentToolResult(result.id, result.name, True, data=data)
         return AgentToolResult(result.id, result.name, False, error=self.OVERSIZED_RESULT_ERROR)
+
+    @classmethod
+    def _display_lists(cls, data: dict) -> list[tuple[dict, str]]:
+        candidates = []
+        for key, value in data.items():
+            if key == "facts":
+                continue
+            if isinstance(value, list) and value:
+                candidates.append((data, key))
+            elif isinstance(value, dict):
+                candidates.extend(cls._display_lists(value))
+        return candidates

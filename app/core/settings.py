@@ -76,7 +76,7 @@ class Settings(BaseSettings):
     llm_answer_thinking_budget: int = Field(default=512, ge=0, le=8192)
     # Trợ lý tra cứu dữ liệu (function calling): số vòng gọi công cụ, tổng số lượt gọi trong một
     # câu hỏi và thời gian giữ lượt đang chờ Spring Boot trả kết quả công cụ.
-    agent_max_rounds: int = Field(default=3, ge=1, le=6)
+    agent_max_rounds: int = Field(default=4, ge=1, le=5)
     agent_max_tool_calls: int = Field(default=6, ge=1, le=20)
     agent_turn_ttl_seconds: int = Field(default=600, ge=30, le=3600)
     agent_result_max_chars: int = Field(default=12000, ge=1000, le=100000)

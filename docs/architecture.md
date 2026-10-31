@@ -17,6 +17,10 @@ and interaction history; it does not generate answers.
    When outside-scope answers are enabled, a response without matching evidence is labeled
    as general information and cannot claim to verify dormitory-specific rules.
 5. Interaction history and user feedback for offline evaluation.
+6. Role-aware operational database queries through the Spring-owned tool registry. Business tools
+   are preferred; a caller-specific entity/field allowlist enables structured Criteria queries.
+   Full-set aggregates are separate from display limits. The AI service validates numeric evidence
+   and never executes SQL or connects to the operational database. See [evaluation](chat-database-evaluation.md).
 
 ## Trust boundaries
 

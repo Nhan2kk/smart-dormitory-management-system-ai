@@ -1,11 +1,12 @@
 # Smart Dormitory AI Service
 
-Service AI (FastAPI) của hệ thống quản lý ký túc xá. Service làm **hai việc**:
+Service AI (FastAPI) của hệ thống quản lý ký túc xá. Service làm **ba việc**:
 
 | Phần | Làm gì | Dùng gì |
 |---|---|---|
 | **1. Hỏi đáp nội quy (RAG)** | Sinh viên hỏi, AI trả lời **dựa trên tài liệu nội quy** và ghi rõ nguồn `[S1]`, `[S2]`... | MongoDB Atlas Vector Search + Gemini |
 | **2. Phát hiện bất thường điện nước** | Mỗi giờ chấm điểm rủi ro 0–1 cho từng phòng (rò nước, quá tải, sụt áp...) | Isolation Forest (scikit-learn) + luật nghiệp vụ |
+| **3. Tra cứu dữ liệu nghiệp vụ** | Đề nghị tool theo quyền; Spring thực thi trên database và AI tổng hợp từ chứng cứ | Gemini function calling + kiểm chứng số liệu |
 
 ```text
 React ──► Spring Boot ──► AI Service (FastAPI)
@@ -16,6 +17,8 @@ IoT service ── mỗi giờ ──► POST /anomaly/predict
 
 Spring Boot giữ tài khoản, phân quyền và dữ liệu nghiệp vụ. AI service chỉ giữ tài liệu, vector,
 lịch sử hỏi đáp và model. Xem thêm [docs/architecture.md](docs/architecture.md).
+
+Tra cứu database không cấp SQL tùy ý cho model. Xem [triển khai và đánh giá](docs/chat-database-evaluation.md) về 30 tool ở backend, nguồn dữ liệu, 32 fixture offline và bước nghiệm thu Gemini thật.
 
 ---
 

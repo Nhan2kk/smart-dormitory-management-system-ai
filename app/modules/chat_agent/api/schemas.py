@@ -13,7 +13,8 @@ class AgentToolSpecRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(pattern=r"^[a-z][a-z0-9_]{1,63}$")
-    description: str = Field(min_length=1, max_length=1000)
+    # Structured lookup advertises the caller-specific allowlisted catalog here.
+    description: str = Field(min_length=1, max_length=16000)
     parameters: dict[str, Any]
     authorities: list[str] = Field(default_factory=list, max_length=100)
 

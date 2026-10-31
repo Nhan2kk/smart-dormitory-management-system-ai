@@ -64,6 +64,16 @@ class NumericEvidence:
         """Dạng lưu được vào MongoDB để dùng lại ở vòng sau."""
         return sorted(str(value) for value in self._values)
 
+    def unsupported_counts(self, answer: str) -> list[str]:
+        """Check explicit business counts, including figures below the money threshold."""
+        pattern = re.compile(
+            r"(?<![\w.,])(\d+)\s+(?:nhân viên|tài sản|phòng|giường|tòa|hóa đơn|yêu cầu|lượt"
+            r"|employees?|assets?|rooms?|beds?|buildings?|bills?|requests?)\b",
+            re.IGNORECASE,
+        )
+        return [match.group(1) for match in pattern.finditer(answer)
+                if Decimal(match.group(1)) not in self._values]
+
     @classmethod
     def has_money(cls, text: str) -> bool:
         """Văn bản có số tiền (kèm đ/đồng/VND hoặc nghìn/triệu/tỷ)."""
