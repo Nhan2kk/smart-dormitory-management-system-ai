@@ -53,7 +53,7 @@ Phần phát hiện bất thường chạy được ngay, không cần MongoDB h
 | `RETRIEVAL_LIMIT`, `RETRIEVAL_CANDIDATES` | | Đưa cho Gemini tối đa 6 nguồn (trọn Điều/mục), chọn từ 20 đoạn ứng viên |
 | `RETRIEVAL_MIN_SCORE`, `RETRIEVAL_SOURCE_MAX_CHARS` | | Bỏ đoạn có điểm < 0,78; mỗi nguồn tối đa 1.800 ký tự |
 | `RETRIEVAL_HYBRID`, `RETRIEVAL_LEXICAL_WEIGHT` | | Xếp hạng lại thêm bằng khớp từ khóa (mặc định tắt, xem mục D) |
-| `GEMINI_RETRY_ATTEMPTS`, `GEMINI_RETRY_MAX_DELAY` | | Tự gọi lại khi Gemini báo 429/5xx: 4 lần, chờ tối đa 30 giây |
+| `GEMINI_RETRY_ATTEMPTS`, `GEMINI_RETRY_MAX_DELAY` | | Tự gọi lại khi Gemini báo 500/502/503/504: tối đa 4 lần, chờ tối đa 30 giây; không tự gọi lại lỗi quota 429 |
 | `LLM_ANSWER_TEMPERATURE`, `LLM_ANSWER_THINKING_BUDGET` | | Bước trả lời: nhiệt độ 0,2, suy luận 512 token (chỉ gemini-2.5-flash) |
 | `SERVICE_AUTH_ENABLED`, `INTERNAL_SERVICE_TOKEN` | Production | Spring Boot gửi token này khi gọi AI. Local để `false` |
 | `ANOMALY_MODEL_STORE_DIR` | Nút Train lại | Thư mục ghi được để lưu model train lại (Docker volume). Để trống thì tắt nút |
@@ -61,6 +61,37 @@ Phần phát hiện bất thường chạy được ngay, không cần MongoDB h
 
 `GEMINI_API_KEY` (gọi model) và `INTERNAL_SERVICE_TOKEN` (xác thực giữa các service) là hai thứ
 khác nhau, không thay thế cho nhau.
+
+### Khi chat báo hết hạn mức Gemini
+
+Gemini trả `429 RESOURCE_EXHAUSTED` khi project vượt hạn mức. Kiểm tra quota của đúng
+project chứa API key đang dùng trên VPS trong [Google AI Studio](https://ai.dev/rate-limit).
+Hạn mức áp dụng theo project, không theo API key; tạo key khác trong cùng project không
+làm tăng quota. Xem [tài liệu giới hạn Gemini](https://aistudio.google.com/docs/rate-limits).
+Nếu hết quota ngày, chờ quota được đặt lại hoặc cấu hình billing/quota phù hợp cho project đó.
+Khởi động lại container không đặt lại quota.
+
+AI service dừng lượt hỏi ngay khi nhận 429, kể cả ở bước phân loại hoặc viết lại câu hỏi;
+không tiếp tục gọi Gemini qua luồng dự phòng. Phản hồi gồm:
+
+- HTTP `429`, mã `ai_quota_exhausted` nếu hết quota ngày, hoặc `ai_rate_limited` với giới hạn khác.
+- `Retry-After` và `retry_after_seconds` nếu Gemini cung cấp thời gian thử lại.
+- Thông báo an toàn cho người dùng, không trả nguyên payload lỗi của nhà cung cấp.
+
+Backend giữ HTTP 429 và `Retry-After`, đổi mã thành `AI_QUOTA_EXHAUSTED` hoặc
+`AI_RATE_LIMITED` cho web/mobile. Lỗi dịch vụ ngoài khác vẫn trả 502.
+Health check sống trả 200 chỉ xác nhận service đang chạy, không xác nhận Gemini còn quota.
+
+Sau khi đồng bộ mã nguồn đã sửa lên VPS, build và tạo lại **cả AI service lẫn backend**:
+
+```bash
+cd /opt/sdms/smart-dormitory-management-system-iot
+sudo docker compose -f deploy/compose.stack.yml build ai-service backend
+sudo docker compose -f deploy/compose.stack.yml up -d --no-deps ai-service backend
+```
+
+Nếu thay đổi cấu hình trong `.env` của AI service, cần tạo lại container `ai-service`
+để nạp giá trị mới. Bản sửa xử lý lỗi không tự tăng quota Gemini.
 
 ---
 

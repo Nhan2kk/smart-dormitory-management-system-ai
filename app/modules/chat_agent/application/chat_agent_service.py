@@ -5,9 +5,10 @@ import logging
 from collections.abc import Callable, Sequence
 from copy import deepcopy
 from datetime import UTC, datetime, timedelta
+from typing import Any
 from uuid import uuid4
 
-from app.core.exceptions import NotFoundError
+from app.core.exceptions import ExternalServiceRateLimitError, NotFoundError
 from app.modules.chat_agent.application.dto import ResumeAgentCommand, StartAgentCommand
 from app.modules.chat_agent.application.instructions import AgentInstructionBuilder
 from app.modules.chat_agent.domain.entities import (
@@ -257,6 +258,8 @@ class ChatAgentService:
     async def _classify(self, prompt: str) -> AgentIntent:
         try:
             return await self._llm.classify_intent(prompt)
+        except ExternalServiceRateLimitError:
+            raise
         except Exception as exc:  # noqa: BLE001 - phân loại lỗi thì quay về luồng nội quy cũ
             logger.warning("Intent classification failed, falling back to RAG: %s", exc)
             return AgentIntent.REGULATION
@@ -327,7 +330,7 @@ class ChatAgentService:
         return AgentToolResult(result.id, result.name, False, error=self.OVERSIZED_RESULT_ERROR)
 
     @classmethod
-    def _display_lists(cls, data: dict) -> list[tuple[dict, str]]:
+    def _display_lists(cls, data: dict[str, Any]) -> list[tuple[dict[str, Any], str]]:
         candidates = []
         for key, value in data.items():
             if key == "facts":

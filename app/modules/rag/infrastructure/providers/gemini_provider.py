@@ -8,6 +8,7 @@ from google import genai
 from google.genai import errors, types
 
 from app.core.exceptions import ExternalServiceError
+from app.modules.rag.infrastructure.providers.gemini_errors import gemini_error
 
 
 class GeminiEmbeddingProvider:
@@ -33,9 +34,10 @@ class GeminiEmbeddingProvider:
         vectors: list[list[float]] = []
         try:
             for start in range(0, len(cleaned), self._batch_size):
+                batch: list[types.ContentUnion] = list(cleaned[start : start + self._batch_size])
                 response = await self._client.aio.models.embed_content(
                     model=self._model,
-                    contents=cleaned[start : start + self._batch_size],
+                    contents=batch,
                     config=types.EmbedContentConfig(
                         task_type=task_type,
                         output_dimensionality=self._dimensions,
@@ -45,7 +47,7 @@ class GeminiEmbeddingProvider:
                     list(embedding.values or []) for embedding in response.embeddings or []
                 )
         except (errors.APIError, ValueError, TypeError, AttributeError) as exc:
-            raise ExternalServiceError("Không thể tạo embedding bằng Gemini.") from exc
+            raise gemini_error(exc, "Không thể tạo embedding bằng Gemini.") from exc
 
         if len(vectors) != len(cleaned) or any(
             len(vector) != self._dimensions for vector in vectors
@@ -199,7 +201,7 @@ class GeminiLlmProvider:
             )
             answer = (response.text or "").strip()
         except (errors.APIError, ValueError, TypeError, AttributeError) as exc:
-            raise ExternalServiceError("Không thể tạo câu trả lời bằng Gemini.") from exc
+            raise gemini_error(exc, "Không thể tạo câu trả lời bằng Gemini.") from exc
 
         if not answer:
             raise ExternalServiceError("Gemini trả về câu trả lời rỗng.")

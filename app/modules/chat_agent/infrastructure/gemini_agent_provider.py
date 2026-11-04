@@ -13,6 +13,7 @@ from app.modules.chat_agent.domain.entities import (
     AgentToolResult,
     AgentToolSpec,
 )
+from app.modules.rag.infrastructure.providers.gemini_errors import gemini_error
 
 
 class GeminiAgentProvider:
@@ -159,12 +160,13 @@ class GeminiAgentProvider:
     async def _call(
         self, contents: list[types.Content], config: types.GenerateContentConfig
     ) -> types.GenerateContentResponse:
+        request_contents: list[types.ContentUnion] = list(contents)
         try:
             return await self._client.aio.models.generate_content(
-                model=self._model, contents=contents, config=config
+                model=self._model, contents=request_contents, config=config
             )
         except (errors.APIError, ValueError, TypeError, AttributeError) as exc:
-            raise ExternalServiceError("Không thể tạo câu trả lời bằng Gemini.") from exc
+            raise gemini_error(exc, "Không thể tạo câu trả lời bằng Gemini.") from exc
 
     def _thinking(self, budget: int) -> types.ThinkingConfig | None:
         # Chỉ gemini-2.5-flash cho phép chỉnh/tắt suy luận; model khác dùng mặc định của nó.

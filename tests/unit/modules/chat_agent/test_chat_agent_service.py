@@ -1,9 +1,10 @@
 from collections.abc import Sequence
 from dataclasses import replace
+from unittest.mock import AsyncMock
 
 import pytest
 
-from app.core.exceptions import NotFoundError
+from app.core.exceptions import ExternalServiceRateLimitError, NotFoundError
 from app.modules.chat_agent.application.chat_agent_service import ChatAgentService
 from app.modules.chat_agent.application.dto import ResumeAgentCommand, StartAgentCommand
 from app.modules.chat_agent.application.instructions import AgentInstructionBuilder
@@ -111,6 +112,25 @@ def start_command(tools: tuple[AgentToolSpec, ...] = (DEBT_TOOL,)) -> StartAgent
         tools=tools,
         refusal_message=REFUSAL,
     )
+
+
+async def test_quota_during_classification_stops_without_rag_fallback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    llm = ScriptedAgentLlm(AgentIntent.DATA, [])
+    classify = AsyncMock(side_effect=ExternalServiceRateLimitError("Quota", 71233))
+    monkeypatch.setattr(llm, "classify_intent", classify)
+    service, turns, repository = build_service(llm)
+    rag = AsyncMock()
+    monkeypatch.setattr(service._ask_question, "execute", rag)
+
+    with pytest.raises(ExternalServiceRateLimitError):
+        await service.start(start_command())
+
+    classify.assert_awaited_once()
+    rag.assert_not_awaited()
+    assert not llm.allow_tools_history
+    assert not turns.turns
 
 
 async def test_data_question_requests_tool_then_answers_from_backend_result() -> None:

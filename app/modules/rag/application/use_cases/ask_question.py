@@ -4,6 +4,7 @@ import logging
 import re
 from uuid import uuid4
 
+from app.core.exceptions import ExternalServiceRateLimitError
 from app.modules.rag.application.dto import AskQuestionCommand
 from app.modules.rag.domain.entities.answer import RagAnswer
 from app.modules.rag.domain.entities.chunk import ContextSource, RetrievedChunk
@@ -112,6 +113,8 @@ class AskQuestion:
         if history:
             try:
                 retrieval_question = await self._llm.rewrite_question(history, command.question)
+            except ExternalServiceRateLimitError:
+                raise
             except Exception as exc:  # noqa: BLE001 - viết lại thất bại thì vẫn trả lời được
                 logger.warning("Question rewrite failed, using conversation context: %s", exc)
                 retrieval_question = contextual_question

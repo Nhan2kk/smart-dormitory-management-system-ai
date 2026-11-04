@@ -12,6 +12,7 @@ from app.core.exceptions import (
     AppError,
     ConflictError,
     ExternalServiceError,
+    ExternalServiceRateLimitError,
     NotFoundError,
     ValidationError,
 )
@@ -79,17 +80,25 @@ def register_error_handlers(app: FastAPI) -> None:
             status_code = status.HTTP_404_NOT_FOUND
         elif isinstance(exc, ConflictError):
             status_code = status.HTTP_409_CONFLICT
+        elif isinstance(exc, ExternalServiceRateLimitError):
+            status_code = status.HTTP_429_TOO_MANY_REQUESTS
         elif isinstance(exc, ExternalServiceError):
             status_code = status.HTTP_502_BAD_GATEWAY
         if status_code >= 500:
             logger.exception("Yêu cầu ứng dụng xử lý thất bại.", exc_info=exc)
+        content: dict[str, Any] = {
+            "code": exc.code,
+            "message": exc.message,
+            "request_id": _request_id(request),
+        }
+        headers = {}
+        if isinstance(exc, ExternalServiceRateLimitError) and exc.retry_after_seconds is not None:
+            content["retry_after_seconds"] = exc.retry_after_seconds
+            headers["Retry-After"] = str(exc.retry_after_seconds)
         return JSONResponse(
             status_code=status_code,
-            content={
-                "code": exc.code,
-                "message": exc.message,
-                "request_id": _request_id(request),
-            },
+            content=content,
+            headers=headers,
         )
 
     @app.exception_handler(RequestValidationError)

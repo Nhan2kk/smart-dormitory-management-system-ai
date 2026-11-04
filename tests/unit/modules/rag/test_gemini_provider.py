@@ -142,7 +142,7 @@ async def test_other_models_keep_their_default_thinking() -> None:
     assert config.max_output_tokens == 200
 
 
-def test_gemini_client_retries_rate_limit_and_server_errors() -> None:
+def test_gemini_client_retries_server_errors_but_not_exhausted_quota() -> None:
     settings = Settings(
         gemini_api_key=SecretStr("test-key"), gemini_retry_attempts=3, gemini_retry_max_delay=20
     )
@@ -153,5 +153,5 @@ def test_gemini_client_retries_rate_limit_and_server_errors() -> None:
     assert retry is not None
     assert retry.attempts == 3
     assert retry.max_delay == 20
-    assert 429 in (retry.http_status_codes or [])
+    assert 429 not in (retry.http_status_codes or [])
     assert 503 in (retry.http_status_codes or [])

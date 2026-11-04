@@ -5,15 +5,16 @@ from google.genai import types
 
 from app.core.settings import Settings
 
-# 429: hết hạn mức theo phút (gói miễn phí gemini-2.5-flash chỉ 5 lượt/phút); 5xx: lỗi tạm thời.
-RETRYABLE_STATUS_CODES = [429, 500, 502, 503, 504]
+# Quota 429 can last until the next day. Return it immediately with Retry-After;
+# retrying it here hides the metadata and amplifies calls across classifier/RAG fallbacks.
+RETRYABLE_STATUS_CODES = [500, 502, 503, 504]
 
 
 def create_gemini_client(settings: Settings) -> genai.Client:
     """Client có backoff mũ: chờ 2s, 4s, 8s... (tối đa ``gemini_retry_max_delay``) rồi gọi lại.
 
-    Không có cơ chế này, một lượt vượt hạn mức làm câu hỏi của sinh viên hoặc việc nạp tài liệu
-    thất bại ngay ("Không thể tạo embedding bằng Gemini").
+    Chỉ retry lỗi máy chủ tạm thời. Lỗi hạn mức 429 được chuyển rõ ràng về client,
+    không tự lặp lại nhiều lần khi quota ngày đã hết.
     """
     return genai.Client(
         api_key=settings.gemini_api_key.get_secret_value(),

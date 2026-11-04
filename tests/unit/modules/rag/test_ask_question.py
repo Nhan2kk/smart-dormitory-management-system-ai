@@ -1,5 +1,8 @@
+from unittest.mock import AsyncMock
+
 import pytest
 
+from app.core.exceptions import ExternalServiceRateLimitError
 from app.modules.rag.application.dto import AskQuestionCommand
 from app.modules.rag.application.use_cases.ask_question import (
     NOT_FOUND_ANSWER,
@@ -8,6 +11,33 @@ from app.modules.rag.application.use_cases.ask_question import (
 )
 from app.modules.rag.domain.entities.chunk import RetrievedChunk
 from tests.fakes import FakeEmbeddingProvider, FakeLlmProvider, FakeRepository
+
+
+async def test_quota_during_rewrite_stops_before_embedding_or_answer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repository = FakeRepository()
+    await repository.save_interaction(
+        "conversation", "student", "Previous question", "Previous answer", (), False
+    )
+    llm = FakeLlmProvider()
+    monkeypatch.setattr(
+        llm,
+        "rewrite_question",
+        AsyncMock(side_effect=ExternalServiceRateLimitError("Quota", 71233)),
+    )
+    use_case = AskQuestion(repository, repository, FakeEmbeddingProvider(), llm, 5, 100, 0.5)
+    retrieve = AsyncMock()
+    monkeypatch.setattr(use_case, "retrieve", retrieve)
+
+    with pytest.raises(ExternalServiceRateLimitError):
+        await use_case.execute(
+            AskQuestionCommand(
+                question="Question", conversation_id="conversation", user_id="student"
+            )
+        )
+    retrieve.assert_not_awaited()
+    assert llm.context is None
 
 
 @pytest.mark.asyncio
