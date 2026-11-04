@@ -1,0 +1,278 @@
+{
+  "modelVersion": "v2.0.0-iforest",
+  "threshold": 0.7,
+  "dataset": {
+    "normalHours": 104058,
+    "anomalousHours": 5688,
+    "rooms": 234,
+    "events": 216,
+    "bootstrap": 200
+  },
+  "summary": {
+    "precision": 0.9664,
+    "recall": 1.0,
+    "f1": 0.9829,
+    "prAuc": 0.8395,
+    "falseAlertsPerRoomDay": 0.0064,
+    "medianDelayHours": 0.0,
+    "kindRecall": {
+      "NIGHT_LEAK": 1.0,
+      "OVERLOAD": 1.0,
+      "PIPE_BURST": 1.0,
+      "RUNNING_TOILET": 1.0,
+      "SENSOR_STUCK": 1.0,
+      "UNREGISTERED_OCCUPANCY": 1.0,
+      "VOLTAGE_DROP": 1.0
+    },
+    "mildRecall": 0.4583,
+    "realFalseAlertsPerDay": null,
+    "realEvaluatedHours": 0,
+    "holdoutFalseAlertsPerRoomDay": 0.0,
+    "confusion": {
+      "tp": 3250,
+      "fp": 22,
+      "fn": 1286,
+      "tn": 82148
+    }
+  },
+  "confidence95": {
+    "ml": {
+      "point": {
+        "precision": 0.9664,
+        "recall": 1.0,
+        "f1": 0.9829,
+        "prAuc": 0.8391,
+        "rocAuc": 0.9278,
+        "falseAlertsPerRoomDay": 0.0064
+      },
+      "ci": {
+        "precision": {
+          "low": 0.9341,
+          "high": 0.9887
+        },
+        "recall": {
+          "low": 1.0,
+          "high": 1.0
+        },
+        "f1": {
+          "low": 0.9659,
+          "high": 0.9943
+        },
+        "prAuc": {
+          "low": 0.8123,
+          "high": 0.8647
+        },
+        "rocAuc": {
+          "low": 0.9059,
+          "high": 0.9478
+        },
+        "falseAlertsPerRoomDay": {
+          "low": 0.0023,
+          "high": 0.0126
+        }
+      }
+    },
+    "combined": {
+      "point": {
+        "precision": 0.9664,
+        "recall": 1.0,
+        "f1": 0.9829,
+        "prAuc": 0.8395,
+        "rocAuc": 0.9278,
+        "falseAlertsPerRoomDay": 0.0064
+      },
+      "ci": {
+        "precision": {
+          "low": 0.9341,
+          "high": 0.9887
+        },
+        "recall": {
+          "low": 1.0,
+          "high": 1.0
+        },
+        "f1": {
+          "low": 0.9659,
+          "high": 0.9943
+        },
+        "prAuc": {
+          "low": 0.8125,
+          "high": 0.8651
+        },
+        "rocAuc": {
+          "low": 0.9059,
+          "high": 0.9478
+        },
+        "falseAlertsPerRoomDay": {
+          "low": 0.0023,
+          "high": 0.0126
+        }
+      }
+    }
+  },
+  "byKind": {
+    "ml": {
+      "MILD_ELECTRICITY": {
+        "events": 24,
+        "recall": 0.6667,
+        "hourRecall": 0.0903,
+        "medianDelayHours": 10.5,
+        "severity": "MILD"
+      },
+      "MILD_WATER": {
+        "events": 24,
+        "recall": 0.25,
+        "hourRecall": 0.0174,
+        "medianDelayHours": 14.5,
+        "severity": "MILD"
+      },
+      "NIGHT_LEAK": {
+        "events": 24,
+        "recall": 1.0,
+        "hourRecall": 1.0,
+        "medianDelayHours": 0.0,
+        "severity": "NORMAL"
+      },
+      "OVERLOAD": {
+        "events": 24,
+        "recall": 1.0,
+        "hourRecall": 1.0,
+        "medianDelayHours": 0.0,
+        "severity": "NORMAL"
+      },
+      "PIPE_BURST": {
+        "events": 24,
+        "recall": 1.0,
+        "hourRecall": 1.0,
+        "medianDelayHours": 0.0,
+        "severity": "NORMAL"
+      },
+      "RUNNING_TOILET": {
+        "events": 24,
+        "recall": 1.0,
+        "hourRecall": 0.5764,
+        "medianDelayHours": 2.0,
+        "severity": "NORMAL"
+      },
+      "SENSOR_STUCK": {
+        "events": 24,
+        "recall": 1.0,
+        "hourRecall": 1.0,
+        "medianDelayHours": 0.0,
+        "severity": "NORMAL"
+      },
+      "UNREGISTERED_OCCUPANCY": {
+        "events": 24,
+        "recall": 1.0,
+        "hourRecall": 0.7595,
+        "medianDelayHours": 0.0,
+        "severity": "NORMAL"
+      },
+      "VOLTAGE_DROP": {
+        "events": 24,
+        "recall": 1.0,
+        "hourRecall": 1.0,
+        "medianDelayHours": 0.0,
+        "severity": "NORMAL"
+      }
+    },
+    "combined": {
+      "MILD_ELECTRICITY": {
+        "events": 24,
+        "recall": 0.6667,
+        "hourRecall": 0.0903,
+        "medianDelayHours": 10.5,
+        "severity": "MILD"
+      },
+      "MILD_WATER": {
+        "events": 24,
+        "recall": 0.25,
+        "hourRecall": 0.0174,
+        "medianDelayHours": 14.5,
+        "severity": "MILD"
+      },
+      "NIGHT_LEAK": {
+        "events": 24,
+        "recall": 1.0,
+        "hourRecall": 1.0,
+        "medianDelayHours": 0.0,
+        "severity": "NORMAL"
+      },
+      "OVERLOAD": {
+        "events": 24,
+        "recall": 1.0,
+        "hourRecall": 1.0,
+        "medianDelayHours": 0.0,
+        "severity": "NORMAL"
+      },
+      "PIPE_BURST": {
+        "events": 24,
+        "recall": 1.0,
+        "hourRecall": 1.0,
+        "medianDelayHours": 0.0,
+        "severity": "NORMAL"
+      },
+      "RUNNING_TOILET": {
+        "events": 24,
+        "recall": 1.0,
+        "hourRecall": 0.5764,
+        "medianDelayHours": 2.0,
+        "severity": "NORMAL"
+      },
+      "SENSOR_STUCK": {
+        "events": 24,
+        "recall": 1.0,
+        "hourRecall": 1.0,
+        "medianDelayHours": 0.0,
+        "severity": "NORMAL"
+      },
+      "UNREGISTERED_OCCUPANCY": {
+        "events": 24,
+        "recall": 1.0,
+        "hourRecall": 0.7595,
+        "medianDelayHours": 0.0,
+        "severity": "NORMAL"
+      },
+      "VOLTAGE_DROP": {
+        "events": 24,
+        "recall": 1.0,
+        "hourRecall": 1.0,
+        "medianDelayHours": 0.0,
+        "severity": "NORMAL"
+      }
+    }
+  },
+  "falseAlertsByOccupancy": {
+    "ml": {
+      "0": 0.0016,
+      "1": 0.0265,
+      "2": 0.002,
+      "3": 0.002,
+      "4": 0.002,
+      "5": 0.0,
+      "6": 0.0,
+      "7": 0.0097,
+      "8": 0.0072
+    },
+    "combined": {
+      "0": 0.0016,
+      "1": 0.0265,
+      "2": 0.002,
+      "3": 0.002,
+      "4": 0.002,
+      "5": 0.0,
+      "6": 0.0,
+      "7": 0.0097,
+      "8": 0.0072
+    }
+  },
+  "falseAlertsBySplit": {
+    "ml": {
+      "holdout": 0.0,
+      "test": 0.0059
+    },
+    "combined": {
+      "holdout": 0.0,
+      "test": 0.0059
+    }
+  }
+}

@@ -26,6 +26,7 @@ from sklearn.metrics import average_precision_score, precision_recall_curve  # t
 
 from app.modules.anomaly.schemas import AnomalyPredictRequest
 from app.modules.anomaly.service import ANOMALY_THRESHOLD
+from app.modules.anomaly.training.chart_data import EvaluationChartData
 from app.modules.anomaly.training.dataset import group_by_series, iter_requests, series_key
 from app.modules.anomaly.training.evaluation import rule_alert
 
@@ -196,13 +197,42 @@ def evaluate_detailed(
     normal_samples: list[dict[str, Any]],
     anomaly_samples: list[dict[str, Any]],
     keep_normal: Callable[[dict[str, Any]], bool],
+    bootstrap_iterations: int = 0,
 ) -> dict[str, Any]:
-    """Báo cáo đầy đủ cho một model: chỉ số tổng, theo loại sự cố, mức độ, số người, nguồn."""
+    """Báo cáo đầy đủ cho một model: chỉ số tổng, theo loại sự cố, mức độ, số người, nguồn.
+
+    ``bootstrap_iterations`` > 0 thì tính thêm khoảng tin cậy 95% (tốn thời gian).
+    """
+    normal_rows, scenario_rows = score_evaluation_rows(
+        service, normal_samples, anomaly_samples, keep_normal
+    )
+    return build_detailed_report(
+        service.model_version, normal_rows, scenario_rows, bootstrap_iterations
+    )
+
+
+def score_evaluation_rows(
+    service: "AnomalyDetectionService",
+    normal_samples: list[dict[str, Any]],
+    anomaly_samples: list[dict[str, Any]],
+    keep_normal: Callable[[dict[str, Any]], bool],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Chấm điểm từng giờ và gắn ``role``; dùng lại được cho báo cáo và biểu đồ."""
     normal_rows = score_hours(service, normal_samples, keep_normal)
     scenario_rows = score_hours(service, anomaly_samples, lambda _sample: True)
     for row in normal_rows:
         row["role"] = "normal"
     label_rows(scenario_rows)
+    return normal_rows, scenario_rows
+
+
+def build_detailed_report(
+    model_version: str,
+    normal_rows: list[dict[str, Any]],
+    scenario_rows: list[dict[str, Any]],
+    bootstrap_iterations: int = 0,
+) -> dict[str, Any]:
+    """Tính báo cáo từ các giờ đã chấm điểm (xem ``score_evaluation_rows``)."""
     rows = normal_rows + scenario_rows
     gated = [row for row in rows if row["severity"] != "MILD"]
 
@@ -237,7 +267,7 @@ def evaluate_detailed(
         }
 
     return {
-        "modelVersion": service.model_version,
+        "modelVersion": model_version,
         "threshold": ANOMALY_THRESHOLD,
         "note": (
             "Đo trên kịch bản mô phỏng và giờ bình thường giữ riêng; số liệu nguồn REAL "
@@ -271,4 +301,5 @@ def evaluate_detailed(
             method: false_alert_breakdown(method, "split") for method in METHODS
         },
         "prCurve": {method: pr_curve(gated, method) for method in METHODS},
+        "charts": EvaluationChartData(gated, bootstrap_iterations).build(),
     }

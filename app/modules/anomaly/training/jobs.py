@@ -48,6 +48,8 @@ from app.modules.anomaly.training.trainer import (
 logger = logging.getLogger(__name__)
 
 # Cổng chất lượng (đã chốt trong KE_HOACH_TRAIN_MODEL_TOAN_BO_DU_LIEU.md mục 2).
+# Số lần bootstrap theo phòng cho khoảng tin cậy 95% trong báo cáo của model ứng viên.
+REPORT_BOOTSTRAP_ITERATIONS = 100
 MAX_FALSE_ALERTS_PER_ROOM_DAY = 0.05
 MIN_PRECISION = 0.90
 MIN_KIND_RECALL = 0.95
@@ -396,7 +398,9 @@ class RetrainJobManager:
                 candidate_service = AnomalyDetectionService(models_dir=Path(measure_dir))
                 if not candidate_service.models_verified:
                     raise RuntimeError("Model vừa train không nạp được")
-                candidate_report = evaluate_detailed(candidate_service, normal, anomalies, keep)
+                candidate_report = evaluate_detailed(
+                    candidate_service, normal, anomalies, keep, REPORT_BOOTSTRAP_ITERATIONS
+                )
             candidate = summarize_report(candidate_report)
             current = None
             current_report = None
