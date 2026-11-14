@@ -71,8 +71,11 @@ class NumericEvidence:
             r"|employees?|assets?|rooms?|beds?|buildings?|bills?|requests?)\b",
             re.IGNORECASE,
         )
-        return [match.group(1) for match in pattern.finditer(answer)
-                if Decimal(match.group(1)) not in self._values]
+        return [
+            match.group(1)
+            for match in pattern.finditer(answer)
+            if Decimal(match.group(1)) not in self._values
+        ]
 
     @classmethod
     def has_money(cls, text: str) -> bool:

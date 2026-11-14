@@ -263,7 +263,8 @@ class AnomalyDetectionService:
         if reading.minVoltageV > 0 and reading.minVoltageV < 190.0:
             elec_risk = max(elec_risk, 0.75)
             reasons.append(
-                f"Điện áp thấp bất thường ({reading.minVoltageV:.1f}V < 190V) gây nguy cơ sụt áp hệ thống."
+                f"Điện áp thấp bất thường ({reading.minVoltageV:.1f}V < 190V) "
+                "gây nguy cơ sụt áp hệ thống."
             )
 
         elec_band_risk = self._band_risk(
@@ -330,7 +331,8 @@ class AnomalyDetectionService:
         ):
             water_risk = max(water_risk, 0.80)
             reasons.append(
-                f"Dòng nước chảy liên tục ({reading.activeMinutes} phút, {reading.avgFlowRateLpm:.2f} L/phút) trong khung giờ đêm (1h-5h)."
+                f"Dòng nước chảy liên tục ({reading.activeMinutes} phút, "
+                f"{reading.avgFlowRateLpm:.2f} L/phút) trong khung giờ đêm (1h-5h)."
             )
 
         elec_risk = float(np.clip(elec_risk, 0.0, 1.0))
@@ -348,22 +350,25 @@ class AnomalyDetectionService:
                 )
             if reading.peakPowerW >= 1800.0:
                 reasons.append(
-                    f"Công suất đỉnh {reading.peakPowerW:.0f}W đạt mức cao bất thường đối với phòng {stats['occupants']} người."
+                    f"Công suất đỉnh {reading.peakPowerW:.0f}W đạt mức cao bất thường "
+                    f"đối với phòng {stats['occupants']} người."
                 )
 
         if water_risk >= 0.65:
             ratio = stats["water_ratio_24h"]
             if ratio >= 2.0 and stats["water_24h_mean"] >= 1.0:
                 reasons.append(
-                    f"Lượng nước tiêu thụ ({stats['water_consumption']:.1f} Lít) gấp {ratio:.1f} lần "
+                    f"Lượng nước tiêu thụ ({stats['water_consumption']:.1f} Lít) "
+                    f"gấp {ratio:.1f} lần "
                     f"mức trung bình 24h qua ({stats['water_24h_mean']:.1f} Lít)."
                 )
-            # Phòng có người thì giờ nào cũng có thể dùng nước; "chảy liên tục" chỉ đáng ngờ khi phòng
-            # trống hoặc vào ban đêm (1h-5h), lúc bình thường gần như không ai dùng nước.
+            # Phòng có người thì giờ nào cũng có thể dùng nước; "chảy liên tục" chỉ đáng ngờ
+            # khi phòng trống hoặc vào ban đêm (1h-5h), lúc bình thường gần như không ai dùng nước.
             night = 1 <= reading.hourOfDay <= 5
             if stats["consecutive_water_hours"] >= 2 and (stats["occupants"] == 0 or night):
                 reasons.append(
-                    f"Phát hiện dòng nước duy trì liên tục qua {stats['consecutive_water_hours']} giờ (nguy cơ rò rỉ van/bồn cầu)."
+                    f"Phát hiện dòng nước duy trì liên tục qua "
+                    f"{stats['consecutive_water_hours']} giờ (nguy cơ rò rỉ van/bồn cầu)."
                 )
 
         return AnomalyPredictResponse(

@@ -47,9 +47,9 @@ class TextChunker:
                     article = _heading(article_match)
                 # Khoản "a) ..." đứng riêng mất nghĩa; ghi kèm Chương/Điều đang chứa nó vào section
                 # để lúc embed và trích dẫn biết khoản đó thuộc điều nào.
-                section = " › ".join(
-                    part for part in (page.section, chapter, article) if part
-                ) or None
+                section = (
+                    " › ".join(part for part in (page.section, chapter, article) if part) or None
+                )
                 chunks.extend(
                     ParsedPage(number=page.number, text=part, section=section)
                     for part in self._split_long_paragraph(paragraph)
