@@ -9,6 +9,7 @@ from app.modules.anomaly.dependencies import (
     anomaly_service,
     evaluation_sets,
     model_methodology,
+    model_reevaluator,
     model_registry,
     retrain_jobs,
     series_scorer,
@@ -20,6 +21,8 @@ from app.modules.anomaly.schemas import (
     EvaluationSetDownloadRequest,
     EvaluationSetSeriesRequest,
     ModelVersionInfo,
+    ReevaluateRequest,
+    ReevaluationJob,
     RetrainJob,
     RetrainJobDetailsRequest,
     RetrainJobListRequest,
@@ -62,6 +65,7 @@ async def get_model_status() -> AnomalyModelStatus:
     )
     manifest = model_registry.manifest(bundle.models_dir) if bundle.verified else None
     job = retrain_jobs.current_job()
+    evaluation_job = model_reevaluator.current_job()
     return AnomalyModelStatus(
         activeVersion=bundle.model_version,
         source=source,
@@ -74,6 +78,7 @@ async def get_model_status() -> AnomalyModelStatus:
         retrainEnabled=retrain_jobs.enabled,
         versions=[ModelVersionInfo(**item) for item in model_registry.list_versions()],
         job=RetrainJob(**job) if job else None,
+        evaluationJob=ReevaluationJob(**evaluation_job) if evaluation_job else None,
     )
 
 
@@ -129,6 +134,18 @@ async def get_model_evaluation() -> dict[str, Any]:
             "report": None,
         }
     return {"modelVersion": bundle.model_version, "modelCheck": check, **evaluation}
+
+
+@router.post(
+    "/models/evaluation/refresh",
+    response_model=ReevaluationJob,
+    status_code=status.HTTP_202_ACCEPTED,
+    summary="Re-evaluate the active model in the background (no training) and store its report",
+)
+async def refresh_model_evaluation(request: ReevaluateRequest) -> ReevaluationJob:
+    """Tính lại báo cáo + dữ liệu biểu đồ cho model đang chạy; tiến độ ở ``evaluationJob``
+    của ``/models/status``."""
+    return ReevaluationJob(**model_reevaluator.start(request.requestedBy))
 
 
 @router.post(

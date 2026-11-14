@@ -1,5 +1,6 @@
 """FastAPI application factory."""
 
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -14,6 +15,17 @@ from app.core.logging import configure_logging
 from app.core.settings import Settings, get_settings
 
 
+def _refresh_anomaly_report() -> None:
+    """Model đang chạy chưa có báo cáo đầy đủ (vd model đã train lại từ bản AI cũ) thì đánh giá
+    lại ở nền, để trang Model AI có biểu đồ mà không cần train lại. Lỗi không chặn khởi động."""
+    from app.modules.anomaly.dependencies import model_reevaluator
+
+    try:
+        model_reevaluator.ensure_current_report()
+    except Exception:  # noqa: BLE001
+        logging.getLogger(__name__).exception("Could not start anomaly model re-evaluation")
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level)
@@ -22,6 +34,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         container = Container(settings)
         app.state.container = container
+        _refresh_anomaly_report()
         try:
             await container.startup()
             yield

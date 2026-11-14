@@ -99,6 +99,21 @@ class RetrainJobDetailsRequest(BaseModel):
     id: str = Field(min_length=1, max_length=100)
 
 
+class ReevaluateRequest(BaseModel):
+    requestedBy: str | None = Field(default=None, max_length=200)
+
+
+class ReevaluationJob(BaseModel):
+    """Lượt đánh giá lại model đang chạy (không train), xem ``training.reevaluation``."""
+
+    status: str  # RUNNING | SUCCEEDED | FAILED
+    modelVersion: str
+    requestedBy: str | None = None
+    startedAt: str
+    finishedAt: str | None = None
+    message: str | None = None
+
+
 class RetrainJobListRequest(BaseModel):
     limit: int = Field(default=50, ge=1, le=200)
 
@@ -122,6 +137,7 @@ class AnomalyModelStatus(BaseModel):
     retrainEnabled: bool
     versions: list[ModelVersionInfo] = Field(default_factory=list)
     job: RetrainJob | None = None
+    evaluationJob: ReevaluationJob | None = None
 
 
 class EvaluationSetDownloadRequest(BaseModel):
