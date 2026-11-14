@@ -51,7 +51,7 @@ from app.modules.anomaly.training.jobs import (  # noqa: E402
 )
 from app.modules.anomaly.training.methodology import ModelMethodology  # noqa: E402
 from app.modules.anomaly.training.metrics import evaluate_detailed  # noqa: E402
-from app.modules.anomaly.training.registry import EVALUATION_FILE, HISTORY_DIR  # noqa: E402
+from app.modules.anomaly.training.registry import HISTORY_DIR, ModelRegistry  # noqa: E402
 from app.modules.anomaly.training.synthetic import (  # noqa: E402
     generate_evaluation_anomalies,
     generate_normal,
@@ -344,9 +344,7 @@ def main() -> None:
             "model_manifest.json",
         ):
             shutil.copy2(staging / name, BUNDLED_MODELS_DIR / name)
-        (BUNDLED_MODELS_DIR / EVALUATION_FILE).write_text(
-            json.dumps(evaluation, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
+        ModelRegistry.write_evaluation(BUNDLED_MODELS_DIR, evaluation)
     history = BUNDLED_MODELS_DIR / HISTORY_DIR
     history.mkdir(exist_ok=True)
     (history / f"{run_id}.json").write_text(

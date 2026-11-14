@@ -21,6 +21,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from app.modules.anomaly.training.evaluation_stamp import EvaluationModelCheck, EvaluationStamp
 from app.modules.anomaly.training.trainer import MANIFEST_FILE
 
 EVALUATION_FILE = "evaluation.json"
@@ -67,7 +68,7 @@ class ModelRegistry:
         return path
 
     def commit_version(self, staging: Path, version: str, evaluation: dict[str, Any]) -> Path:
-        _write_json(staging / EVALUATION_FILE, evaluation)
+        self.write_evaluation(staging, evaluation)
         target = self.version_dir(version)
         os.replace(staging, target)
         return target
@@ -108,6 +109,21 @@ class ModelRegistry:
         data = _read_json(models_dir / EVALUATION_FILE)
         return data if isinstance(data, dict) else None
 
+    @staticmethod
+    def write_evaluation(models_dir: Path, evaluation: dict[str, Any]) -> None:
+        """Ghi báo cáo đánh giá kèm dấu vân tay của model trong ``models_dir`` (cần manifest)."""
+        _write_json(models_dir / EVALUATION_FILE, EvaluationStamp.stamp(evaluation, models_dir))
+
+    def checked_evaluation(
+        self, models_dir: Path
+    ) -> tuple[dict[str, Any] | None, EvaluationModelCheck | None]:
+        """Báo cáo của ``models_dir`` và kết quả so dấu vân tay; báo cáo lệch model thì bỏ."""
+        evaluation = self.evaluation(models_dir)
+        if evaluation is None:
+            return None, None
+        check = EvaluationStamp.check(evaluation, models_dir)
+        return (None if check == EvaluationModelCheck.MISMATCH else evaluation), check
+
     def list_versions(self) -> list[dict[str, Any]]:
         if self.store_dir is None or not (self.store_dir / "versions").exists():
             return []
@@ -117,7 +133,7 @@ class ModelRegistry:
             manifest = _read_json(path / MANIFEST_FILE)
             if path.name.startswith(".") or not isinstance(manifest, dict):
                 continue
-            evaluation = self.evaluation(path) or {}
+            evaluation = self.checked_evaluation(path)[0] or {}
             versions.append(
                 {
                     "version": path.name,

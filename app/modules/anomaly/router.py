@@ -27,6 +27,7 @@ from app.modules.anomaly.schemas import (
 )
 from app.modules.anomaly.service import BUNDLED_MODELS_DIR
 from app.modules.anomaly.training.evaluation_sets import EvaluationSetNotFoundError
+from app.modules.anomaly.training.evaluation_stamp import EVALUATED_AT_KEY, STAMP_KEY
 from app.modules.anomaly.training.jobs import RetrainUnavailableError
 
 router = APIRouter(prefix="/anomaly", tags=["IoT Anomaly Detection"])
@@ -56,7 +57,9 @@ async def get_model_status() -> AnomalyModelStatus:
         source = "BUNDLED"
     else:
         source = "RETRAINED"
-    evaluation = model_registry.evaluation(bundle.models_dir) if bundle.verified else None
+    evaluation = (
+        model_registry.checked_evaluation(bundle.models_dir)[0] if bundle.verified else None
+    )
     manifest = model_registry.manifest(bundle.models_dir) if bundle.verified else None
     job = retrain_jobs.current_job()
     return AnomalyModelStatus(
@@ -102,16 +105,30 @@ def _dataset_overview(manifest: dict[str, Any] | None) -> dict[str, Any] | None:
 
 @router.post(
     "/models/evaluation",
-    summary="Reliability report (precision, recall, F1, PR curve, ...) of the active model",
+    summary="Reliability report and chart data of the active model, checked against its files",
 )
 async def get_model_evaluation() -> dict[str, Any]:
+    """Báo cáo đánh giá kèm ``modelCheck``: chỉ trả số liệu khi báo cáo được tính trên đúng các
+    file model đang chạy (``MATCH``) hoặc là báo cáo cũ chưa có dấu vân tay (``UNSTAMPED``)."""
     bundle = anomaly_service.bundle
-    evaluation = model_registry.evaluation(bundle.models_dir) if bundle.verified else None
-    if not evaluation:
+    evaluation, check = (
+        model_registry.checked_evaluation(bundle.models_dir) if bundle.verified else (None, None)
+    )
+    if check is None:
         raise HTTPException(
             status.HTTP_404_NOT_FOUND, detail={"message": "Model chưa có báo cáo đánh giá"}
         )
-    return {"modelVersion": bundle.model_version, **evaluation}
+    if evaluation is None:
+        stale = model_registry.evaluation(bundle.models_dir) or {}
+        return {
+            "modelVersion": bundle.model_version,
+            "modelCheck": check,
+            "evaluatedModel": stale.get(STAMP_KEY),
+            "evaluatedAt": stale.get(EVALUATED_AT_KEY),
+            "summary": None,
+            "report": None,
+        }
+    return {"modelVersion": bundle.model_version, "modelCheck": check, **evaluation}
 
 
 @router.post(

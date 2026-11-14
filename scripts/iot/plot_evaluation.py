@@ -56,7 +56,7 @@ from app.modules.anomaly.training.metrics import (  # noqa: E402
     build_detailed_report,
     score_evaluation_rows,
 )
-from app.modules.anomaly.training.registry import EVALUATION_FILE  # noqa: E402
+from app.modules.anomaly.training.registry import EVALUATION_FILE, ModelRegistry  # noqa: E402
 from app.modules.anomaly.training.synthetic import generate_evaluation_anomalies  # noqa: E402
 
 OUTPUT_DIR = PROJECT_ROOT / "docs" / "bao-cao-ai" / "charts"
@@ -610,7 +610,8 @@ class BundledEvaluationWriter:
 
     def write(self, report: dict[str, Any]) -> None:
         payload = {"summary": summarize_report(report), "report": report}
-        self._path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        # Kèm dấu vân tay model để trang web chỉ hiện báo cáo khi khớp đúng file model đang chạy.
+        ModelRegistry.write_evaluation(self._path.parent, payload)
         print(f"Báo cáo cho trang Model AI: {self._path.relative_to(PROJECT_ROOT)}")
 
 

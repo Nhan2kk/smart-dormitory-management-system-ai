@@ -2062,5 +2062,13 @@
         }
       }
     }
-  }
+  },
+  "evaluatedModel": {
+    "modelVersion": "v2.0.0-iforest",
+    "artifacts": {
+      "isolation_forest_electricity": "14a8993e9034cbbaaf66fb8338b32f95bc43fcf36cbd217c0d433b2d6f0d77fa",
+      "isolation_forest_water": "f7b7d4c5b8654220e1c791f93c6657185f7a1a31f6086fc8cd7897c28ec612dc"
+    }
+  },
+  "evaluatedAt": "2026-11-13T03:19:03.364686+00:00"
 }
