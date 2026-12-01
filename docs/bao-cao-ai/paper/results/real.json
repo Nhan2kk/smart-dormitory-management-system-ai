@@ -1,0 +1,815 @@
+{
+  "shadow": {
+    "hours": 1047,
+    "days": 67,
+    "roomDays": 43.62,
+    "from": "2026-09-26T15:00:00+00:00",
+    "to": "2026-12-01T16:00:00+00:00",
+    "occupancyHours": {
+      "2": 280,
+      "3": 648,
+      "1": 23,
+      "0": 96
+    },
+    "scan": {
+      "PARTIAL_INTERVAL": 243,
+      "KEPT": 1047,
+      "SENSOR_ERROR": 221
+    },
+    "ai": {
+      "alertHours": 141,
+      "alertEpisodes": 113,
+      "alertHoursPerDay": 3.2321
+    },
+    "iotRules": {
+      "alertHours": 120,
+      "alertEpisodes": 100,
+      "alertHoursPerDay": 2.7507
+    },
+    "combined": {
+      "alertHours": 141,
+      "alertEpisodes": 113,
+      "alertHoursPerDay": 3.2321
+    },
+    "aiAlertReasons": {
+      "Lượng nước tiêu thụ": 30,
+      "Điện năng 0.01 kWh vượt mức cao nhất từng ghi nhận của phòng": 9,
+      "Lưu lượng nước đỉnh 10.53 L/phút vượt mức cao nhất từng ghi ": 3,
+      "Công suất đỉnh 26.80 W vượt mức cao nhất từng ghi nhận của p": 3,
+      "Lưu lượng nước đỉnh 30.40 L/phút vượt mức cao nhất từng ghi ": 2,
+      "Lưu lượng nước đỉnh 36.00 L/phút vượt mức cao nhất từng ghi ": 2,
+      "Lưu lượng nước đỉnh 23.60 L/phút vượt mức cao nhất từng ghi ": 2,
+      "Lưu lượng nước đỉnh 31.20 L/phút vượt mức cao nhất từng ghi ": 2,
+      "Lưu lượng nước đỉnh 10.80 L/phút vượt mức cao nhất từng ghi ": 2,
+      "Lưu lượng nước đỉnh 72.80 L/phút vượt mức cao nhất từng ghi ": 2,
+      "Lưu lượng nước đỉnh 16.00 L/phút vượt mức cao nhất từng ghi ": 2,
+      "Lưu lượng nước đỉnh 24.13 L/phút vượt mức cao nhất từng ghi ": 2,
+      "Lưu lượng nước đỉnh 25.33 L/phút vượt mức cao nhất từng ghi ": 2,
+      "Lưu lượng nước đỉnh 18.93 L/phút vượt mức cao nhất từng ghi ": 2,
+      "Lưu lượng nước đỉnh 92.93 L/phút vượt mức cao nhất từng ghi ": 2,
+      "Lưu lượng nước đỉnh 44.40 L/phút vượt mức cao nhất từng ghi ": 2,
+      "Lưu lượng nước đỉnh 66.93 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 146.80 L/phút vượt mức cao nhất từng ghi": 1,
+      "Lưu lượng nước đỉnh 13.20 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 115.87 L/phút vượt mức cao nhất từng ghi": 1,
+      "Lưu lượng nước đỉnh 43.33 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 72.93 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 60.80 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 40.53 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 92.67 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 70.40 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 63.33 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 16.67 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 74.13 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 57.60 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 47.20 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 112.53 L/phút vượt mức cao nhất từng ghi": 1,
+      "Lưu lượng nước đỉnh 113.07 L/phút vượt mức cao nhất từng ghi": 1,
+      "Lưu lượng nước đỉnh 85.20 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 145.07 L/phút vượt mức cao nhất từng ghi": 1,
+      "Lưu lượng nước đỉnh 13.33 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 15.47 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 13.60 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 16.53 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 15.20 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 51.33 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 42.67 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 141.20 L/phút vượt mức cao nhất từng ghi": 1,
+      "Lưu lượng nước đỉnh 14.93 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 53.87 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 27.33 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 83.73 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 57.33 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 157.20 L/phút vượt mức cao nhất từng ghi": 1,
+      "Lưu lượng nước đỉnh 14.80 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 98.27 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 78.93 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 48.40 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 42.80 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 17.87 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 18.80 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 37.20 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 82.00 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 43.60 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 35.20 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 73.87 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 15.60 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 61.87 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 28.40 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 56.53 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Công suất đỉnh 16.30 W vượt mức cao nhất từng ghi nhận của p": 1,
+      "Công suất đỉnh 11.50 W vượt mức cao nhất từng ghi nhận của p": 1,
+      "Công suất đỉnh 13.30 W vượt mức cao nhất từng ghi nhận của p": 1,
+      "Lưu lượng nước đỉnh 92.13 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 20.13 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 51.73 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Nước 24h qua gấp 5.8 lần mức nền của phòng 0 người, vượt dải": 1,
+      "Công suất đỉnh 27.00 W vượt mức cao nhất từng ghi nhận của p": 1,
+      "Lưu lượng nước đỉnh 26.67 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Phát hiện dòng nước duy trì liên tục qua 2 giờ": 1,
+      "Công suất đỉnh 26.60 W vượt mức cao nhất từng ghi nhận của p": 1,
+      "Nước 24h qua gấp 5.9 lần mức nền của phòng 0 người, vượt dải": 1,
+      "Lưu lượng nước đỉnh 10.93 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Công suất đỉnh 10.50 W vượt mức cao nhất từng ghi nhận của p": 1,
+      "Điện năng 0.02 kWh vượt mức cao nhất từng ghi nhận của phòng": 1,
+      "Công suất đỉnh 26.90 W vượt mức cao nhất từng ghi nhận của p": 1,
+      "Lưu lượng nước đỉnh 40.40 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Công suất đỉnh 27.20 W vượt mức cao nhất từng ghi nhận của p": 1,
+      "Công suất đỉnh 17.30 W vượt mức cao nhất từng ghi nhận của p": 1,
+      "Công suất đỉnh 15.60 W vượt mức cao nhất từng ghi nhận của p": 1,
+      "Lưu lượng nước đỉnh 45.07 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Công suất đỉnh 15.50 W vượt mức cao nhất từng ghi nhận của p": 1,
+      "Lưu lượng nước đỉnh 40.92 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 30.53 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 34.27 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 36.40 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 94.13 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 15.73 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 97.07 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 88.53 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 14.00 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 32.80 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 24.67 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 11.87 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 18.40 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 19.47 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 10.67 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 28.13 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 26.93 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 179.33 L/phút vượt mức cao nhất từng ghi": 1,
+      "Lưu lượng nước đỉnh 65.07 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 14.67 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 608.67 L/phút vượt mức cao nhất từng ghi": 1,
+      "Lưu lượng nước đỉnh 33.47 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 25.60 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 11.33 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 142.27 L/phút vượt mức cao nhất từng ghi": 1,
+      "Lưu lượng nước đỉnh 21.47 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 12.93 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 23.87 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 41.33 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 19.87 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 19.33 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 82.80 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 11.07 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 14.40 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 56.93 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 51.47 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 74.53 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 22.67 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 52.80 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 87.33 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 56.67 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Dòng nước chảy liên tục": 1,
+      "Phát hiện dòng nước duy trì liên tục qua 3 giờ": 1,
+      "Lưu lượng nước đỉnh 43.73 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 16.13 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 21.60 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 43.87 L/phút vượt mức cao nhất từng ghi ": 1,
+      "Lưu lượng nước đỉnh 197.73 L/phút vượt mức cao nhất từng ghi": 1,
+      "Lưu lượng nước đỉnh 125.33 L/phút vượt mức cao nhất từng ghi": 1
+    },
+    "iotRuleBreakdown": {
+      "peakFlow>=12": 120,
+      "peakFlow>30(vượt dải cảm biến)": 76,
+      "nightFlow": 1
+    },
+    "aiElectricAlertHours": 14,
+    "aiWaterAlertHours": 130,
+    "peakFlowQuantiles": {
+      "0.5": 0.0,
+      "0.9": 16.05,
+      "0.99": 112.82
+    }
+  },
+  "profileComparison": {
+    "0": {
+      "realHours": 96,
+      "simHours": 4032,
+      "kwh": {
+        "realMean": 0.0047,
+        "simMean": 0.0038,
+        "realP95": 0.0103,
+        "simP95": 0.006,
+        "realZeroShare": 0.0,
+        "simZeroShare": 0.0,
+        "wasserstein": 0.001,
+        "ksStatistic": 0.3874,
+        "ksPValue": 3.671919450423968e-13,
+        "hourlyMean": {
+          "real": [
+            0.004,
+            0.0035,
+            0.004,
+            0.004,
+            0.004333333333333334,
+            0.004,
+            0.004,
+            0.004333333333333334,
+            0.0036666666666666666,
+            0.00375,
+            0.004,
+            0.003,
+            0.004,
+            0.004,
+            0.004,
+            0.00375,
+            0.003833333333333333,
+            0.004,
+            0.004,
+            0.007800000000000001,
+            0.007857142857142856,
+            0.008799999999999999,
+            0.005333333333333333,
+            0.00425
+          ],
+          "sim": [
+            0.0037976190476190484,
+            0.00374404761904762,
+            0.003821428571428572,
+            0.003803571428571429,
+            0.003857142857142858,
+            0.0037738095238095243,
+            0.00386904761904762,
+            0.0038095238095238104,
+            0.0037619047619047627,
+            0.0037857142857142864,
+            0.0037976190476190484,
+            0.0038095238095238104,
+            0.003875000000000001,
+            0.0037916666666666676,
+            0.0037738095238095243,
+            0.0037619047619047627,
+            0.0037916666666666676,
+            0.003875,
+            0.0037976190476190484,
+            0.003821428571428572,
+            0.0038095238095238104,
+            0.003857142857142858,
+            0.0037678571428571435,
+            0.0037619047619047627
+          ]
+        }
+      },
+      "liters": {
+        "realMean": 0.1281,
+        "simMean": 0.132,
+        "realP95": 0.525,
+        "simP95": 0.0,
+        "realZeroShare": 0.7812,
+        "simZeroShare": 0.9933,
+        "wasserstein": 0.2052,
+        "ksStatistic": 0.2121,
+        "ksPValue": 0.00035629280009480586,
+        "hourlyMean": {
+          "real": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.7666666666666666,
+            0.03333333333333333,
+            0.025,
+            0.0,
+            0.025,
+            0.65,
+            0.125,
+            0.06666666666666667,
+            0.05,
+            0.03333333333333333,
+            0.0,
+            0.1,
+            0.2,
+            0.08571428571428572,
+            0.18,
+            0.0,
+            0.0
+          ],
+          "sim": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.194047619047619,
+            0.7041666666666667,
+            1.2702380952380952,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "2": {
+      "realHours": 280,
+      "simHours": 4032,
+      "kwh": {
+        "realMean": 0.0069,
+        "simMean": 0.1372,
+        "realP95": 0.022,
+        "simP95": 0.3784,
+        "realZeroShare": 0.025,
+        "simZeroShare": 0.0,
+        "wasserstein": 0.1306,
+        "ksStatistic": 0.7615,
+        "ksPValue": 2.7307218833516727e-156,
+        "hourlyMean": {
+          "real": [
+            0.004923076923076923,
+            0.003923076923076924,
+            0.003933333333333335,
+            0.004071428571428572,
+            0.004142857142857144,
+            0.0038461538461538472,
+            0.004666666666666666,
+            0.0066,
+            0.004727272727272728,
+            0.005,
+            0.004909090909090909,
+            0.0041666666666666675,
+            0.0045000000000000005,
+            0.00811111111111111,
+            0.0125,
+            0.00977777777777778,
+            0.009111111111111111,
+            0.010333333333333335,
+            0.009900000000000003,
+            0.007916666666666667,
+            0.010363636363636365,
+            0.014076923076923079,
+            0.012000000000000002,
+            0.006285714285714288
+          ],
+          "sim": [
+            0.14867857142857144,
+            0.11536904761904762,
+            0.11811904761904761,
+            0.11136904761904762,
+            0.11104166666666668,
+            0.11596428571428571,
+            0.11946428571428572,
+            0.13145238095238096,
+            0.05639880952380953,
+            0.062625,
+            0.05795238095238096,
+            0.05447023809523809,
+            0.09860714285714285,
+            0.08369047619047619,
+            0.05376785714285714,
+            0.061369047619047636,
+            0.05910714285714286,
+            0.12464285714285712,
+            0.20069642857142855,
+            0.2877261904761904,
+            0.3053869047619048,
+            0.31319642857142854,
+            0.30188095238095236,
+            0.1990952380952381
+          ]
+        }
+      },
+      "liters": {
+        "realMean": 2.6114,
+        "simMean": 7.8825,
+        "realP95": 23.53,
+        "simP95": 49.39,
+        "realZeroShare": 0.7286,
+        "simZeroShare": 0.5551,
+        "wasserstein": 5.2711,
+        "ksStatistic": 0.3126,
+        "ksPValue": 3.3073690447405965e-23,
+        "hourlyMean": {
+          "real": [
+            0.11538461538461539,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.525,
+            4.4799999999999995,
+            5.127272727272727,
+            6.1000000000000005,
+            4.872727272727274,
+            3.5999999999999996,
+            3.6,
+            2.988888888888889,
+            9.73,
+            0.0,
+            0.0,
+            0.05555555555555555,
+            2.93,
+            3.9166666666666665,
+            7.545454545454546,
+            5.684615384615385,
+            4.135714285714285,
+            0.028571428571428574
+          ],
+          "sim": [
+            0.7142857142857143,
+            0.6071428571428571,
+            0.6428571428571429,
+            0.5,
+            0.6428571428571429,
+            0.5357142857142857,
+            19.53095238095238,
+            15.942857142857141,
+            16.295238095238094,
+            5.064880952380952,
+            5.502976190476191,
+            4.016666666666667,
+            3.9970238095238093,
+            4.548214285714287,
+            3.107142857142857,
+            3.5773809523809526,
+            4.879761904761905,
+            4.618452380952381,
+            17.692261904761903,
+            21.06904761904762,
+            17.826785714285716,
+            18.071428571428573,
+            15.842261904761905,
+            3.9535714285714287
+          ]
+        }
+      }
+    },
+    "3": {
+      "realHours": 648,
+      "simHours": 4032,
+      "kwh": {
+        "realMean": 0.0047,
+        "simMean": 0.1777,
+        "realP95": 0.0096,
+        "simP95": 0.442,
+        "realZeroShare": 0.0417,
+        "simZeroShare": 0.0,
+        "wasserstein": 0.1729,
+        "ksStatistic": 0.882,
+        "ksPValue": 4.4e-322,
+        "hourlyMean": {
+          "real": [
+            0.004724137931034483,
+            0.003866666666666667,
+            0.003833333333333334,
+            0.0039032258064516136,
+            0.003931034482758621,
+            0.003862068965517242,
+            0.0038518518518518524,
+            0.004666666666666667,
+            0.0039259259259259265,
+            0.004576923076923077,
+            0.00388,
+            0.004416666666666667,
+            0.005555555555555557,
+            0.005222222222222223,
+            0.005192307692307692,
+            0.004846153846153846,
+            0.005666666666666668,
+            0.005291666666666667,
+            0.0068000000000000005,
+            0.004920000000000001,
+            0.0052307692307692315,
+            0.005888888888888889,
+            0.00525,
+            0.005192307692307692
+          ],
+          "sim": [
+            0.1875952380952381,
+            0.1549107142857143,
+            0.154,
+            0.15789880952380952,
+            0.15364880952380955,
+            0.15019047619047618,
+            0.14661904761904762,
+            0.16721428571428573,
+            0.09086309523809523,
+            0.08578571428571428,
+            0.09163690476190477,
+            0.08402380952380953,
+            0.13715476190476192,
+            0.11629166666666665,
+            0.08326785714285714,
+            0.07904166666666666,
+            0.07511309523809524,
+            0.1520238095238095,
+            0.2668095238095238,
+            0.34119642857142857,
+            0.38051785714285713,
+            0.37597619047619046,
+            0.38475595238095234,
+            0.24772023809523813
+          ]
+        }
+      },
+      "liters": {
+        "realMean": 2.7395,
+        "simMean": 11.412,
+        "realP95": 15.93,
+        "simP95": 58.59,
+        "realZeroShare": 0.7855,
+        "simZeroShare": 0.4301,
+        "wasserstein": 8.6724,
+        "ksStatistic": 0.4293,
+        "ksPValue": 1.9314704006372885e-93,
+        "hourlyMean": {
+          "real": [
+            2.36551724137931,
+            0.0,
+            0.013333333333333334,
+            0.0,
+            0.0,
+            0.0,
+            0.07777777777777778,
+            3.9518518518518513,
+            2.1185185185185187,
+            2.473076923076923,
+            2.948,
+            3.8791666666666664,
+            5.7370370370370365,
+            2.1999999999999997,
+            2.9423076923076925,
+            3.880769230769231,
+            6.0814814814814815,
+            4.745833333333334,
+            5.848,
+            5.787999999999999,
+            4.738461538461539,
+            2.9814814814814814,
+            1.1964285714285714,
+            4.276923076923077
+          ],
+          "sim": [
+            0.75,
+            1.2142857142857142,
+            0.8214285714285714,
+            1.0357142857142858,
+            0.6428571428571429,
+            0.8214285714285714,
+            20.985714285714288,
+            24.919047619047618,
+            23.623809523809523,
+            7.754166666666667,
+            7.476190476190476,
+            6.735714285714285,
+            5.761904761904763,
+            5.711904761904762,
+            7.043452380952381,
+            5.695833333333333,
+            6.25,
+            6.841071428571429,
+            28.03511904761905,
+            24.951785714285712,
+            28.574404761904763,
+            27.510714285714283,
+            24.753571428571426,
+            5.976785714285715
+          ]
+        }
+      }
+    }
+  },
+  "semiSynthetic": {
+    "NIGHT_LEAK": {
+      "injected_combined": {
+        "detected": 24,
+        "events": 24,
+        "delay": 0.0
+      },
+      "control_combined": {
+        "detected": 0,
+        "events": 24,
+        "delay": null
+      },
+      "injected_ml": {
+        "detected": 24,
+        "events": 24,
+        "delay": 0.0
+      },
+      "control_ml": {
+        "detected": 0,
+        "events": 24,
+        "delay": null
+      },
+      "injected_rules": {
+        "detected": 24,
+        "events": 24,
+        "delay": 0.0
+      },
+      "control_rules": {
+        "detected": 0,
+        "events": 24,
+        "delay": null
+      }
+    },
+    "RUNNING_TOILET": {
+      "injected_combined": {
+        "detected": 24,
+        "events": 24,
+        "delay": 1.0
+      },
+      "control_combined": {
+        "detected": 24,
+        "events": 24,
+        "delay": 5.5
+      },
+      "injected_ml": {
+        "detected": 24,
+        "events": 24,
+        "delay": 1.0
+      },
+      "control_ml": {
+        "detected": 24,
+        "events": 24,
+        "delay": 5.5
+      },
+      "injected_rules": {
+        "detected": 24,
+        "events": 24,
+        "delay": 1.0
+      },
+      "control_rules": {
+        "detected": 22,
+        "events": 24,
+        "delay": 6.0
+      }
+    },
+    "PIPE_BURST": {
+      "injected_combined": {
+        "detected": 24,
+        "events": 24,
+        "delay": 0.0
+      },
+      "control_combined": {
+        "detected": 4,
+        "events": 24,
+        "delay": 0.0
+      },
+      "injected_ml": {
+        "detected": 24,
+        "events": 24,
+        "delay": 0.0
+      },
+      "control_ml": {
+        "detected": 4,
+        "events": 24,
+        "delay": 0.0
+      },
+      "injected_rules": {
+        "detected": 24,
+        "events": 24,
+        "delay": 0.0
+      },
+      "control_rules": {
+        "detected": 2,
+        "events": 24,
+        "delay": 0.0
+      }
+    },
+    "UNREGISTERED_OCCUPANCY": {
+      "injected_combined": {
+        "detected": 24,
+        "events": 24,
+        "delay": 1.0
+      },
+      "control_combined": {
+        "detected": 24,
+        "events": 24,
+        "delay": 2.0
+      },
+      "injected_ml": {
+        "detected": 24,
+        "events": 24,
+        "delay": 1.0
+      },
+      "control_ml": {
+        "detected": 24,
+        "events": 24,
+        "delay": 2.0
+      },
+      "injected_rules": {
+        "detected": 24,
+        "events": 24,
+        "delay": 9.0
+      },
+      "control_rules": {
+        "detected": 24,
+        "events": 24,
+        "delay": 3.0
+      }
+    },
+    "OVERLOAD": {
+      "injected_combined": {
+        "detected": 24,
+        "events": 24,
+        "delay": 0.0
+      },
+      "control_combined": {
+        "detected": 4,
+        "events": 24,
+        "delay": 0.0
+      },
+      "injected_ml": {
+        "detected": 24,
+        "events": 24,
+        "delay": 0.0
+      },
+      "control_ml": {
+        "detected": 4,
+        "events": 24,
+        "delay": 0.0
+      },
+      "injected_rules": {
+        "detected": 24,
+        "events": 24,
+        "delay": 0.0
+      },
+      "control_rules": {
+        "detected": 4,
+        "events": 24,
+        "delay": 0.0
+      }
+    },
+    "VOLTAGE_DROP": {
+      "injected_combined": {
+        "detected": 24,
+        "events": 24,
+        "delay": 0.0
+      },
+      "control_combined": {
+        "detected": 6,
+        "events": 24,
+        "delay": 1.5
+      },
+      "injected_ml": {
+        "detected": 24,
+        "events": 24,
+        "delay": 0.0
+      },
+      "control_ml": {
+        "detected": 6,
+        "events": 24,
+        "delay": 1.5
+      },
+      "injected_rules": {
+        "detected": 24,
+        "events": 24,
+        "delay": 0.0
+      },
+      "control_rules": {
+        "detected": 6,
+        "events": 24,
+        "delay": 1.5
+      }
+    },
+    "SENSOR_STUCK": {
+      "injected_combined": {
+        "detected": 24,
+        "events": 24,
+        "delay": 0.0
+      },
+      "control_combined": {
+        "detected": 14,
+        "events": 24,
+        "delay": 2.0
+      },
+      "injected_ml": {
+        "detected": 24,
+        "events": 24,
+        "delay": 0.0
+      },
+      "control_ml": {
+        "detected": 14,
+        "events": 24,
+        "delay": 2.0
+      },
+      "injected_rules": {
+        "detected": 0,
+        "events": 24,
+        "delay": null
+      },
+      "control_rules": {
+        "detected": 14,
+        "events": 24,
+        "delay": 3.0
+      }
+    }
+  }
+}

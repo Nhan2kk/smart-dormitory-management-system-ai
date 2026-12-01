@@ -1,0 +1,362 @@
+{
+  "thresholdSweep": [
+    {
+      "threshold": 0.3,
+      "elecDetected": 24,
+      "waterDetected": 21,
+      "events": 48,
+      "recall": 0.9375,
+      "elecDelay": 5.0,
+      "waterDelay": 7.0,
+      "falseAlertsPerRoomDay": 1.1273
+    },
+    {
+      "threshold": 0.35,
+      "elecDetected": 22,
+      "waterDetected": 20,
+      "events": 48,
+      "recall": 0.875,
+      "elecDelay": 9.5,
+      "waterDelay": 11.5,
+      "falseAlertsPerRoomDay": 0.6362
+    },
+    {
+      "threshold": 0.4,
+      "elecDetected": 20,
+      "waterDetected": 16,
+      "events": 48,
+      "recall": 0.75,
+      "elecDelay": 8.5,
+      "waterDelay": 10.5,
+      "falseAlertsPerRoomDay": 0.3967
+    },
+    {
+      "threshold": 0.45,
+      "elecDetected": 20,
+      "waterDetected": 15,
+      "events": 48,
+      "recall": 0.7292,
+      "elecDelay": 8.5,
+      "waterDelay": 13.0,
+      "falseAlertsPerRoomDay": 0.2284
+    },
+    {
+      "threshold": 0.5,
+      "elecDetected": 16,
+      "waterDetected": 11,
+      "events": 48,
+      "recall": 0.5625,
+      "elecDelay": 8.5,
+      "waterDelay": 11.0,
+      "falseAlertsPerRoomDay": 0.1219
+    },
+    {
+      "threshold": 0.55,
+      "elecDetected": 16,
+      "waterDetected": 9,
+      "events": 48,
+      "recall": 0.5208,
+      "elecDelay": 8.5,
+      "waterDelay": 13.0,
+      "falseAlertsPerRoomDay": 0.0541
+    },
+    {
+      "threshold": 0.6,
+      "elecDetected": 16,
+      "waterDetected": 7,
+      "events": 48,
+      "recall": 0.4792,
+      "elecDelay": 10.0,
+      "waterDelay": 15.0,
+      "falseAlertsPerRoomDay": 0.018
+    },
+    {
+      "threshold": 0.65,
+      "elecDetected": 16,
+      "waterDetected": 7,
+      "events": 48,
+      "recall": 0.4792,
+      "elecDelay": 10.5,
+      "waterDelay": 16.0,
+      "falseAlertsPerRoomDay": 0.0086
+    },
+    {
+      "threshold": 0.7,
+      "elecDetected": 16,
+      "waterDetected": 6,
+      "events": 48,
+      "recall": 0.4583,
+      "elecDelay": 10.5,
+      "waterDelay": 14.5,
+      "falseAlertsPerRoomDay": 0.0017
+    },
+    {
+      "threshold": 0.75,
+      "elecDetected": 16,
+      "waterDetected": 5,
+      "events": 48,
+      "recall": 0.4375,
+      "elecDelay": 10.5,
+      "waterDelay": 13.0,
+      "falseAlertsPerRoomDay": 0.0009
+    },
+    {
+      "threshold": 0.8,
+      "elecDetected": 16,
+      "waterDetected": 5,
+      "events": 48,
+      "recall": 0.4375,
+      "elecDelay": 10.5,
+      "waterDelay": 13.0,
+      "falseAlertsPerRoomDay": 0.0009
+    },
+    {
+      "threshold": 0.85,
+      "elecDetected": 11,
+      "waterDetected": 0,
+      "events": 48,
+      "recall": 0.2292,
+      "elecDelay": 12.0,
+      "waterDelay": null,
+      "falseAlertsPerRoomDay": 0.0
+    },
+    {
+      "threshold": 0.9,
+      "elecDetected": 11,
+      "waterDetected": 0,
+      "events": 48,
+      "recall": 0.2292,
+      "elecDelay": 12.0,
+      "waterDelay": null,
+      "falseAlertsPerRoomDay": 0.0
+    },
+    {
+      "threshold": 0.95,
+      "elecDetected": 11,
+      "waterDetected": 0,
+      "events": 48,
+      "recall": 0.2292,
+      "elecDelay": 12.0,
+      "waterDelay": null,
+      "falseAlertsPerRoomDay": 0.0
+    }
+  ],
+  "cusum": {
+    "k": 0.25,
+    "h": 160,
+    "selectionGrid": [
+      {
+        "k": 0.25,
+        "h": 5,
+        "watchFA": 1.3729,
+        "recall": 0.8958
+      },
+      {
+        "k": 0.25,
+        "h": 10,
+        "watchFA": 0.6503,
+        "recall": 0.7708
+      },
+      {
+        "k": 0.25,
+        "h": 20,
+        "watchFA": 0.2695,
+        "recall": 0.6042
+      },
+      {
+        "k": 0.25,
+        "h": 40,
+        "watchFA": 0.097,
+        "recall": 0.5833
+      },
+      {
+        "k": 0.25,
+        "h": 80,
+        "watchFA": 0.026,
+        "recall": 0.5625
+      },
+      {
+        "k": 0.25,
+        "h": 160,
+        "watchFA": 0.0062,
+        "recall": 0.5625
+      },
+      {
+        "k": 0.5,
+        "h": 5,
+        "watchFA": 0.7306,
+        "recall": 0.7708
+      },
+      {
+        "k": 0.5,
+        "h": 10,
+        "watchFA": 0.3171,
+        "recall": 0.7083
+      },
+      {
+        "k": 0.5,
+        "h": 20,
+        "watchFA": 0.1199,
+        "recall": 0.5625
+      },
+      {
+        "k": 0.5,
+        "h": 40,
+        "watchFA": 0.0297,
+        "recall": 0.5625
+      },
+      {
+        "k": 0.5,
+        "h": 80,
+        "watchFA": 0.0056,
+        "recall": 0.5625
+      },
+      {
+        "k": 0.5,
+        "h": 160,
+        "watchFA": 0.0006,
+        "recall": 0.5625
+      },
+      {
+        "k": 1.0,
+        "h": 5,
+        "watchFA": 0.1354,
+        "recall": 0.625
+      },
+      {
+        "k": 1.0,
+        "h": 10,
+        "watchFA": 0.0501,
+        "recall": 0.5833
+      },
+      {
+        "k": 1.0,
+        "h": 20,
+        "watchFA": 0.013,
+        "recall": 0.5625
+      },
+      {
+        "k": 1.0,
+        "h": 40,
+        "watchFA": 0.0019,
+        "recall": 0.5625
+      },
+      {
+        "k": 1.0,
+        "h": 80,
+        "watchFA": 0.0,
+        "recall": 0.5625
+      },
+      {
+        "k": 1.0,
+        "h": 160,
+        "watchFA": 0.0,
+        "recall": 0.5625
+      }
+    ],
+    "independent": {
+      "current": {
+        "elecDetected": 16,
+        "waterDetected": 6,
+        "eventsPerKind": 24,
+        "elecDelay": 10.5,
+        "waterDelay": 14.5,
+        "falseAlertsPerRoomDay": 0.0017
+      },
+      "cusumOnly": {
+        "elecDetected": 1,
+        "waterDetected": 0,
+        "eventsPerKind": 24,
+        "elecDelay": 1.0,
+        "waterDelay": null,
+        "falseAlertsPerRoomDay": 0.0034
+      },
+      "currentPlusCusum": {
+        "elecDetected": 16,
+        "waterDetected": 6,
+        "eventsPerKind": 24,
+        "elecDelay": 10.0,
+        "waterDelay": 14.5,
+        "falseAlertsPerRoomDay": 0.0052
+      }
+    }
+  },
+  "normStats": {
+    "e": {
+      "0": [
+        -0.00811202860495146,
+        0.12550401757774043
+      ],
+      "1": [
+        -0.21398057805393192,
+        0.847109303228308
+      ],
+      "2": [
+        -0.07879302577432103,
+        0.44725084703324963
+      ],
+      "3": [
+        -0.043127501520961745,
+        0.32253321533790347
+      ],
+      "4": [
+        -0.020589097451472752,
+        0.2364256497288884
+      ],
+      "5": [
+        -0.018259714078615152,
+        0.1878347535804049
+      ],
+      "6": [
+        -0.01715643622945011,
+        0.18508082291224687
+      ],
+      "7": [
+        -0.011796803243236013,
+        0.1455528010293255
+      ],
+      "8": [
+        -0.017088630256584504,
+        0.21969774161865874
+      ]
+    },
+    "w": {
+      "0": [
+        -0.09363372780876315,
+        0.3845243043644305
+      ],
+      "1": [
+        -0.3037292985672362,
+        0.9017450214018808
+      ],
+      "2": [
+        -0.16406567667974278,
+        0.6503317933218796
+      ],
+      "3": [
+        -0.0945282827817956,
+        0.49143692985692256
+      ],
+      "4": [
+        -0.062485678719398176,
+        0.42026744723935244
+      ],
+      "5": [
+        -0.05850936522922833,
+        0.3716246343824125
+      ],
+      "6": [
+        -0.05276851362203256,
+        0.3583345901676311
+      ],
+      "7": [
+        -0.03645477687038294,
+        0.2903315098113171
+      ],
+      "8": [
+        -0.05077343123487424,
+        0.3923663690864828
+      ]
+    }
+  }
+}

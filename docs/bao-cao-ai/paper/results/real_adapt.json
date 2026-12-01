@@ -1,0 +1,514 @@
+{
+  "cut": "2026-10-30T01:00:00+00:00",
+  "trainHours": 523,
+  "evalHours": 524,
+  "variants": {
+    "V0_original": {
+      "shadow": {
+        "ml": {
+          "alertHours": 65,
+          "alertEpisodes": 49,
+          "alertHoursPerDay": 2.9771
+        },
+        "rules": {
+          "alertHours": 55,
+          "alertEpisodes": 42,
+          "alertHoursPerDay": 2.5191
+        },
+        "combined": {
+          "alertHours": 65,
+          "alertEpisodes": 49,
+          "alertHoursPerDay": 2.9771
+        }
+      },
+      "aiAlertReasons": {
+        "peakFlowOutOfRange": 61,
+        "waterOutOfRange": 8,
+        "peakPowerOutOfRange": 5,
+        "kwhOutOfRange": 3,
+        "continuousFlow": 1,
+        "nightFlow": 1
+      },
+      "semiSynthetic": {
+        "NIGHT_LEAK": {
+          "combined": {
+            "detected": 21,
+            "events": 21,
+            "delay": 0.0,
+            "control": 0
+          },
+          "ml": {
+            "detected": 21,
+            "events": 21,
+            "delay": 0.0,
+            "control": 0
+          }
+        },
+        "RUNNING_TOILET": {
+          "combined": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.5,
+            "control": 24
+          },
+          "ml": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.5,
+            "control": 24
+          }
+        },
+        "PIPE_BURST": {
+          "combined": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 1
+          },
+          "ml": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 1
+          }
+        },
+        "UNREGISTERED_OCCUPANCY": {
+          "combined": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 24
+          },
+          "ml": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 24
+          }
+        },
+        "OVERLOAD": {
+          "combined": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 1
+          },
+          "ml": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 1
+          }
+        },
+        "VOLTAGE_DROP": {
+          "combined": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 12
+          },
+          "ml": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 12
+          }
+        },
+        "SENSOR_STUCK": {
+          "combined": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 9
+          },
+          "ml": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 9
+          }
+        }
+      }
+    },
+    "V1_clipFlow": {
+      "shadow": {
+        "ml": {
+          "alertHours": 65,
+          "alertEpisodes": 49,
+          "alertHoursPerDay": 2.9771
+        },
+        "rules": {
+          "alertHours": 55,
+          "alertEpisodes": 42,
+          "alertHoursPerDay": 2.5191
+        },
+        "combined": {
+          "alertHours": 65,
+          "alertEpisodes": 49,
+          "alertHoursPerDay": 2.9771
+        }
+      },
+      "aiAlertReasons": {
+        "peakFlowOutOfRange": 61,
+        "waterOutOfRange": 8,
+        "peakPowerOutOfRange": 5,
+        "kwhOutOfRange": 3,
+        "continuousFlow": 1,
+        "nightFlow": 1
+      },
+      "semiSynthetic": {
+        "NIGHT_LEAK": {
+          "combined": {
+            "detected": 21,
+            "events": 21,
+            "delay": 0.0,
+            "control": 0
+          },
+          "ml": {
+            "detected": 21,
+            "events": 21,
+            "delay": 0.0,
+            "control": 0
+          }
+        },
+        "RUNNING_TOILET": {
+          "combined": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.5,
+            "control": 24
+          },
+          "ml": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.5,
+            "control": 24
+          }
+        },
+        "PIPE_BURST": {
+          "combined": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 1
+          },
+          "ml": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 1
+          }
+        },
+        "UNREGISTERED_OCCUPANCY": {
+          "combined": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 24
+          },
+          "ml": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 24
+          }
+        },
+        "OVERLOAD": {
+          "combined": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 1
+          },
+          "ml": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 1
+          }
+        },
+        "VOLTAGE_DROP": {
+          "combined": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 12
+          },
+          "ml": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 12
+          }
+        },
+        "SENSOR_STUCK": {
+          "combined": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 9
+          },
+          "ml": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 9
+          }
+        }
+      }
+    },
+    "V2_clipFlow_recal": {
+      "shadow": {
+        "ml": {
+          "alertHours": 18,
+          "alertEpisodes": 5,
+          "alertHoursPerDay": 0.8244
+        },
+        "rules": {
+          "alertHours": 55,
+          "alertEpisodes": 42,
+          "alertHoursPerDay": 2.5191
+        },
+        "combined": {
+          "alertHours": 66,
+          "alertEpisodes": 40,
+          "alertHoursPerDay": 3.0229
+        }
+      },
+      "aiAlertReasons": {
+        "waterOutOfRange": 15,
+        "waterBand": 14,
+        "peakPowerOutOfRange": 1,
+        "continuousFlow": 1,
+        "nightFlow": 1
+      },
+      "semiSynthetic": {
+        "NIGHT_LEAK": {
+          "combined": {
+            "detected": 21,
+            "events": 21,
+            "delay": 0.0,
+            "control": 0
+          },
+          "ml": {
+            "detected": 21,
+            "events": 21,
+            "delay": 0.0,
+            "control": 0
+          }
+        },
+        "RUNNING_TOILET": {
+          "combined": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 23
+          },
+          "ml": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 4
+          }
+        },
+        "PIPE_BURST": {
+          "combined": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 1
+          },
+          "ml": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 0
+          }
+        },
+        "UNREGISTERED_OCCUPANCY": {
+          "combined": {
+            "detected": 24,
+            "events": 24,
+            "delay": 5.5,
+            "control": 24
+          },
+          "ml": {
+            "detected": 24,
+            "events": 24,
+            "delay": 23.5,
+            "control": 5
+          }
+        },
+        "OVERLOAD": {
+          "combined": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 1
+          },
+          "ml": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 0
+          }
+        },
+        "VOLTAGE_DROP": {
+          "combined": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 11
+          },
+          "ml": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 3
+          }
+        },
+        "SENSOR_STUCK": {
+          "combined": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 8
+          },
+          "ml": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 1
+          }
+        }
+      }
+    },
+    "V3_clipFlow_recal_roomRule": {
+      "shadow": {
+        "ml": {
+          "alertHours": 18,
+          "alertEpisodes": 5,
+          "alertHoursPerDay": 0.8244
+        },
+        "rules": {
+          "alertHours": 1,
+          "alertEpisodes": 1,
+          "alertHoursPerDay": 0.0458
+        },
+        "combined": {
+          "alertHours": 18,
+          "alertEpisodes": 5,
+          "alertHoursPerDay": 0.8244
+        }
+      },
+      "aiAlertReasons": {
+        "waterOutOfRange": 15,
+        "waterBand": 14,
+        "peakPowerOutOfRange": 1,
+        "continuousFlow": 1,
+        "nightFlow": 1
+      },
+      "semiSynthetic": {
+        "NIGHT_LEAK": {
+          "combined": {
+            "detected": 21,
+            "events": 21,
+            "delay": 0.0,
+            "control": 0
+          },
+          "ml": {
+            "detected": 21,
+            "events": 21,
+            "delay": 0.0,
+            "control": 0
+          }
+        },
+        "RUNNING_TOILET": {
+          "combined": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 4
+          },
+          "ml": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 4
+          }
+        },
+        "PIPE_BURST": {
+          "combined": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 0
+          },
+          "ml": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 0
+          }
+        },
+        "UNREGISTERED_OCCUPANCY": {
+          "combined": {
+            "detected": 24,
+            "events": 24,
+            "delay": 23.5,
+            "control": 5
+          },
+          "ml": {
+            "detected": 24,
+            "events": 24,
+            "delay": 23.5,
+            "control": 5
+          }
+        },
+        "OVERLOAD": {
+          "combined": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 0
+          },
+          "ml": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 0
+          }
+        },
+        "VOLTAGE_DROP": {
+          "combined": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 3
+          },
+          "ml": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 3
+          }
+        },
+        "SENSOR_STUCK": {
+          "combined": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 1
+          },
+          "ml": {
+            "detected": 24,
+            "events": 24,
+            "delay": 0.0,
+            "control": 1
+          }
+        }
+      }
+    }
+  },
+  "roomFlowThreshold": 30.0
+}

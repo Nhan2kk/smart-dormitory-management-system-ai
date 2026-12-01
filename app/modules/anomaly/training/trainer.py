@@ -17,6 +17,7 @@ import hashlib
 import json
 import logging
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -179,10 +180,21 @@ def _source_of(sample: dict[str, Any]) -> str:
     return str(sample.get("source") or sample.get("dataSource") or "UNKNOWN")
 
 
-def _fit(config: TrainConfig, rows: np.ndarray, weights: np.ndarray) -> Pipeline:
+# Hàm tạo model cho một loại (``"electricity"``/``"water"``); model phải có ``fit`` và
+# ``decision_function`` (lớn = bình thường). Dùng để so sánh thuật toán khác trên cùng pipeline.
+ModelFactory = Callable[[str], Any]
+
+
+def _fit(
+    config: TrainConfig,
+    rows: np.ndarray,
+    weights: np.ndarray,
+    kind: str = "",
+    model_factory: ModelFactory | None = None,
+) -> Any:
     """Fit trên ``rows``; mẫu có trọng số > 1 (dữ liệu thật) được lặp lại."""
     repeated = np.repeat(rows, weights, axis=0) if np.any(weights > 1) else rows
-    model = new_model(config)
+    model = model_factory(kind) if model_factory is not None else new_model(config)
     model.fit(repeated)
     return model
 
@@ -193,8 +205,13 @@ def train_models(
     model_version: str,
     config: TrainConfig | None = None,
     mode: str = "split",
+    model_factory: ModelFactory | None = None,
 ) -> dict[str, Any]:
-    """Train và ghi model + manifest vào ``output_dir``; trả về manifest."""
+    """Train và ghi model + manifest vào ``output_dir``; trả về manifest.
+
+    ``model_factory`` (mặc định: Isolation Forest theo ``config``) cho phép thay thuật toán mà vẫn
+    giữ nguyên đặc trưng, cách chia dữ liệu, hiệu chỉnh phân vị và manifest.
+    """
     if mode not in MODES:
         raise ValueError(f"mode must be one of {MODES}")
     config = config or TrainConfig()
@@ -274,13 +291,13 @@ def train_models(
             held_out_scores = []
             for fold in range(CV_FOLDS):
                 inside = fold_array != fold
-                fold_model = _fit(config, matrix[inside], weight_array[inside])
+                fold_model = _fit(config, matrix[inside], weight_array[inside], kind, model_factory)
                 held_out_scores.append(fold_model.decision_function(matrix[~inside]))
             scores = np.concatenate(held_out_scores)
-            model = _fit(config, matrix, weight_array)
+            model = _fit(config, matrix, weight_array, kind, model_factory)
         else:
             train_mask = part_array == "train"
-            model = _fit(config, matrix[train_mask], weight_array[train_mask])
+            model = _fit(config, matrix[train_mask], weight_array[train_mask], kind, model_factory)
             scores = model.decision_function(matrix[part_array == "calibration"])
         logger.info("Trained %s Isolation Forest (%s) on %s rows", kind, mode, matrix.shape)
         calibration[kind] = quantiles(scores)
