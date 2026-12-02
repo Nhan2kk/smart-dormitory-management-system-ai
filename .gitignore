@@ -30,3 +30,6 @@ tmp/
 
 # Model dựng lại cho thực nghiệm bài báo (tạo bằng paper_experiments.py rebuild-v3)
 artifacts/
+
+# Model dung lai va log cua thuc nghiem bai bao (paper_experiments.py), khong commit
+artifacts/
