@@ -1,4 +1,6 @@
 {
+  "modelVersion": "v3-iforest-20261130T145728Z",
+  "evaluatedModel": "v3-iforest-20261130T145728Z-realblind",
   "shadow": {
     "hours": 1047,
     "days": 67,
@@ -103,12 +105,10 @@
       "Lưu lượng nước đỉnh 92.13 L/phút vượt mức cao nhất từng ghi ": 1,
       "Lưu lượng nước đỉnh 20.13 L/phút vượt mức cao nhất từng ghi ": 1,
       "Lưu lượng nước đỉnh 51.73 L/phút vượt mức cao nhất từng ghi ": 1,
-      "Nước 24h qua gấp 5.8 lần mức nền của phòng 0 người, vượt dải": 1,
       "Công suất đỉnh 27.00 W vượt mức cao nhất từng ghi nhận của p": 1,
       "Lưu lượng nước đỉnh 26.67 L/phút vượt mức cao nhất từng ghi ": 1,
       "Phát hiện dòng nước duy trì liên tục qua 2 giờ": 1,
       "Công suất đỉnh 26.60 W vượt mức cao nhất từng ghi nhận của p": 1,
-      "Nước 24h qua gấp 5.9 lần mức nền của phòng 0 người, vượt dải": 1,
       "Lưu lượng nước đỉnh 10.93 L/phút vượt mức cao nhất từng ghi ": 1,
       "Công suất đỉnh 10.50 W vượt mức cao nhất từng ghi nhận của p": 1,
       "Điện năng 0.02 kWh vượt mức cao nhất từng ghi nhận của phòng": 1,
@@ -811,5 +811,10 @@
         "delay": 3.0
       }
     }
+  },
+  "deployedAfterTraining": {
+    "hours": 26,
+    "alertHours": 6,
+    "alertHoursPerDay": 5.5385
   }
 }

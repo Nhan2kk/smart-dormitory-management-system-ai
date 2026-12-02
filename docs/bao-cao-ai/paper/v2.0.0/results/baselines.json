@@ -1,0 +1,1551 @@
+{
+  "selection": {
+    "zscore": {
+      "precision": 0.9128,
+      "recall": 1.0,
+      "f1": 0.9544,
+      "prAuc": 0.9647,
+      "falseAlertsPerRoomDay": 0.0137,
+      "falseAlertEpisodes": 47,
+      "alertEpisodes": 539,
+      "events": 168,
+      "detectedEvents": 168,
+      "hourRecall": 0.7295,
+      "medianDelayHours": 0.0,
+      "confusion": {
+        "tp": 3309,
+        "fp": 53,
+        "fn": 1227,
+        "tn": 92989
+      },
+      "rocAuc": 0.995,
+      "kindsPassing": 7,
+      "kindsTotal": 7,
+      "passesGate": true
+    },
+    "ocsvm_nu0.01": {
+      "precision": 0.7849,
+      "recall": 1.0,
+      "f1": 0.8795,
+      "prAuc": 0.9884,
+      "falseAlertsPerRoomDay": 0.0178,
+      "falseAlertEpisodes": 57,
+      "alertEpisodes": 265,
+      "events": 168,
+      "detectedEvents": 168,
+      "hourRecall": 0.9901,
+      "medianDelayHours": 0.0,
+      "confusion": {
+        "tp": 4491,
+        "fp": 69,
+        "fn": 45,
+        "tn": 92973
+      },
+      "rocAuc": 0.9986,
+      "kindsPassing": 7,
+      "kindsTotal": 7,
+      "passesGate": false
+    },
+    "ocsvm_nu0.05": {
+      "precision": 0.8821,
+      "recall": 1.0,
+      "f1": 0.9373,
+      "prAuc": 0.9894,
+      "falseAlertsPerRoomDay": 0.0137,
+      "falseAlertEpisodes": 46,
+      "alertEpisodes": 390,
+      "events": 168,
+      "detectedEvents": 168,
+      "hourRecall": 0.9354,
+      "medianDelayHours": 0.0,
+      "confusion": {
+        "tp": 4243,
+        "fp": 53,
+        "fn": 293,
+        "tn": 92989
+      },
+      "rocAuc": 0.9983,
+      "kindsPassing": 7,
+      "kindsTotal": 7,
+      "passesGate": false
+    },
+    "lof_k20": {
+      "precision": 0.5823,
+      "recall": 1.0,
+      "f1": 0.736,
+      "prAuc": 0.7861,
+      "falseAlertsPerRoomDay": 0.4741,
+      "falseAlertEpisodes": 193,
+      "alertEpisodes": 462,
+      "events": 168,
+      "detectedEvents": 168,
+      "hourRecall": 0.9306,
+      "medianDelayHours": 0.0,
+      "confusion": {
+        "tp": 4221,
+        "fp": 1838,
+        "fn": 315,
+        "tn": 91204
+      },
+      "rocAuc": 0.9912,
+      "kindsPassing": 7,
+      "kindsTotal": 7,
+      "passesGate": false
+    },
+    "lof_k50": {
+      "precision": 0.8058,
+      "recall": 1.0,
+      "f1": 0.8925,
+      "prAuc": 0.9884,
+      "falseAlertsPerRoomDay": 0.0201,
+      "falseAlertEpisodes": 60,
+      "alertEpisodes": 309,
+      "events": 168,
+      "detectedEvents": 168,
+      "hourRecall": 0.9729,
+      "medianDelayHours": 0.0,
+      "confusion": {
+        "tp": 4413,
+        "fp": 78,
+        "fn": 123,
+        "tn": 92964
+      },
+      "rocAuc": 0.9982,
+      "kindsPassing": 7,
+      "kindsTotal": 7,
+      "passesGate": false
+    },
+    "ae_16-8-16": {
+      "precision": 0.84,
+      "recall": 1.0,
+      "f1": 0.913,
+      "prAuc": 0.9809,
+      "falseAlertsPerRoomDay": 0.0304,
+      "falseAlertEpisodes": 56,
+      "alertEpisodes": 350,
+      "events": 168,
+      "detectedEvents": 168,
+      "hourRecall": 0.9605,
+      "medianDelayHours": 0.0,
+      "confusion": {
+        "tp": 4357,
+        "fp": 118,
+        "fn": 179,
+        "tn": 92924
+      },
+      "rocAuc": 0.9923,
+      "kindsPassing": 7,
+      "kindsTotal": 7,
+      "passesGate": false
+    },
+    "ae_32-16-32": {
+      "precision": 0.7204,
+      "recall": 1.0,
+      "f1": 0.8375,
+      "prAuc": 0.9671,
+      "falseAlertsPerRoomDay": 0.0511,
+      "falseAlertEpisodes": 78,
+      "alertEpisodes": 279,
+      "events": 168,
+      "detectedEvents": 168,
+      "hourRecall": 0.9921,
+      "medianDelayHours": 0.0,
+      "confusion": {
+        "tp": 4500,
+        "fp": 198,
+        "fn": 36,
+        "tn": 92844
+      },
+      "rocAuc": 0.9955,
+      "kindsPassing": 7,
+      "kindsTotal": 7,
+      "passesGate": false
+    }
+  },
+  "independent": {
+    "IsolationForest": {
+      "mlPlusRules": {
+        "overall": {
+          "precision": 0.9664,
+          "recall": 1.0,
+          "f1": 0.9829,
+          "prAuc": 0.8395,
+          "falseAlertsPerRoomDay": 0.0064,
+          "falseAlertEpisodes": 18,
+          "alertEpisodes": 536,
+          "events": 168,
+          "detectedEvents": 168,
+          "hourRecall": 0.7165,
+          "medianDelayHours": 0.0,
+          "confusion": {
+            "tp": 3250,
+            "fp": 22,
+            "fn": 1286,
+            "tn": 82148
+          },
+          "rocAuc": 0.9278,
+          "kindsPassing": 7,
+          "kindsTotal": 7,
+          "passesGate": true
+        },
+        "mild": {
+          "precision": 0.6154,
+          "recall": 0.4583,
+          "f1": 0.5254,
+          "prAuc": 0.0767,
+          "falseAlertsPerRoomDay": 0.0055,
+          "falseAlertEpisodes": 20,
+          "alertEpisodes": 52,
+          "events": 48,
+          "detectedEvents": 22,
+          "hourRecall": 0.0538,
+          "medianDelayHours": 12.5,
+          "confusion": {
+            "tp": 62,
+            "fp": 24,
+            "fn": 1090,
+            "tn": 104034
+          }
+        },
+        "byKind": {
+          "MILD_ELECTRICITY": {
+            "events": 24,
+            "detected": 16,
+            "recall": 0.6667,
+            "hourRecall": 0.0903,
+            "medianDelayHours": 10.5
+          },
+          "MILD_WATER": {
+            "events": 24,
+            "detected": 6,
+            "recall": 0.25,
+            "hourRecall": 0.0174,
+            "medianDelayHours": 14.5
+          },
+          "NIGHT_LEAK": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "OVERLOAD": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "PIPE_BURST": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "RUNNING_TOILET": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 0.5764,
+            "medianDelayHours": 2.0
+          },
+          "SENSOR_STUCK": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "UNREGISTERED_OCCUPANCY": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 0.7595,
+            "medianDelayHours": 0.0
+          },
+          "VOLTAGE_DROP": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          }
+        }
+      },
+      "mlOnly": {
+        "overall": {
+          "precision": 0.8889,
+          "recall": 0.1667,
+          "f1": 0.2807,
+          "prAuc": 0.3315,
+          "falseAlertsPerRoomDay": 0.0012,
+          "falseAlertEpisodes": 4,
+          "alertEpisodes": 36,
+          "events": 168,
+          "detectedEvents": 28,
+          "hourRecall": 0.0075,
+          "medianDelayHours": 0.0,
+          "confusion": {
+            "tp": 34,
+            "fp": 4,
+            "fn": 4502,
+            "tn": 82166
+          },
+          "rocAuc": 0.8402,
+          "kindsPassing": 0,
+          "kindsTotal": 7,
+          "passesGate": false
+        },
+        "mild": {
+          "precision": 0.5,
+          "recall": 0.1042,
+          "f1": 0.1724,
+          "prAuc": 0.039,
+          "falseAlertsPerRoomDay": 0.0012,
+          "falseAlertEpisodes": 5,
+          "alertEpisodes": 10,
+          "events": 48,
+          "detectedEvents": 5,
+          "hourRecall": 0.0043,
+          "medianDelayHours": 20.0,
+          "confusion": {
+            "tp": 5,
+            "fp": 5,
+            "fn": 1147,
+            "tn": 104053
+          }
+        },
+        "byKind": {
+          "MILD_ELECTRICITY": {
+            "events": 24,
+            "detected": 2,
+            "recall": 0.0833,
+            "hourRecall": 0.0035,
+            "medianDelayHours": 18.0
+          },
+          "MILD_WATER": {
+            "events": 24,
+            "detected": 3,
+            "recall": 0.125,
+            "hourRecall": 0.0052,
+            "medianDelayHours": 20.0
+          },
+          "NIGHT_LEAK": {
+            "events": 24,
+            "detected": 0,
+            "recall": 0.0,
+            "hourRecall": 0.0,
+            "medianDelayHours": null
+          },
+          "OVERLOAD": {
+            "events": 24,
+            "detected": 5,
+            "recall": 0.2083,
+            "hourRecall": 0.2083,
+            "medianDelayHours": 0.0
+          },
+          "PIPE_BURST": {
+            "events": 24,
+            "detected": 12,
+            "recall": 0.5,
+            "hourRecall": 0.5,
+            "medianDelayHours": 0.0
+          },
+          "RUNNING_TOILET": {
+            "events": 24,
+            "detected": 10,
+            "recall": 0.4167,
+            "hourRecall": 0.0093,
+            "medianDelayHours": 46.0
+          },
+          "SENSOR_STUCK": {
+            "events": 24,
+            "detected": 0,
+            "recall": 0.0,
+            "hourRecall": 0.0,
+            "medianDelayHours": null
+          },
+          "UNREGISTERED_OCCUPANCY": {
+            "events": 24,
+            "detected": 1,
+            "recall": 0.0417,
+            "hourRecall": 0.0004,
+            "medianDelayHours": 9.0
+          },
+          "VOLTAGE_DROP": {
+            "events": 24,
+            "detected": 0,
+            "recall": 0.0,
+            "hourRecall": 0.0,
+            "medianDelayHours": null
+          }
+        }
+      }
+    },
+    "ZScore": {
+      "mlPlusRules": {
+        "overall": {
+          "precision": 0.9259,
+          "recall": 1.0,
+          "f1": 0.9615,
+          "prAuc": 0.9564,
+          "falseAlertsPerRoomDay": 0.0134,
+          "falseAlertEpisodes": 41,
+          "alertEpisodes": 553,
+          "events": 168,
+          "detectedEvents": 168,
+          "hourRecall": 0.716,
+          "medianDelayHours": 0.0,
+          "confusion": {
+            "tp": 3248,
+            "fp": 46,
+            "fn": 1288,
+            "tn": 82124
+          },
+          "rocAuc": 0.9887,
+          "kindsPassing": 7,
+          "kindsTotal": 7,
+          "passesGate": true
+        },
+        "mild": {
+          "precision": 0.3951,
+          "recall": 0.4583,
+          "f1": 0.4244,
+          "prAuc": 0.0595,
+          "falseAlertsPerRoomDay": 0.0125,
+          "falseAlertEpisodes": 49,
+          "alertEpisodes": 81,
+          "events": 48,
+          "detectedEvents": 22,
+          "hourRecall": 0.0538,
+          "medianDelayHours": 12.5,
+          "confusion": {
+            "tp": 62,
+            "fp": 54,
+            "fn": 1090,
+            "tn": 104004
+          }
+        },
+        "byKind": {
+          "MILD_ELECTRICITY": {
+            "events": 24,
+            "detected": 16,
+            "recall": 0.6667,
+            "hourRecall": 0.0903,
+            "medianDelayHours": 10.5
+          },
+          "MILD_WATER": {
+            "events": 24,
+            "detected": 6,
+            "recall": 0.25,
+            "hourRecall": 0.0174,
+            "medianDelayHours": 14.5
+          },
+          "NIGHT_LEAK": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "OVERLOAD": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "PIPE_BURST": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "RUNNING_TOILET": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 0.5752,
+            "medianDelayHours": 2.0
+          },
+          "SENSOR_STUCK": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "UNREGISTERED_OCCUPANCY": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 0.7595,
+            "medianDelayHours": 0.0
+          },
+          "VOLTAGE_DROP": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          }
+        }
+      },
+      "mlOnly": {
+        "overall": {
+          "precision": 0.6456,
+          "recall": 0.2976,
+          "f1": 0.4074,
+          "prAuc": 0.8095,
+          "falseAlertsPerRoomDay": 0.0082,
+          "falseAlertEpisodes": 28,
+          "alertEpisodes": 79,
+          "events": 168,
+          "detectedEvents": 50,
+          "hourRecall": 0.0207,
+          "medianDelayHours": 0.0,
+          "confusion": {
+            "tp": 94,
+            "fp": 28,
+            "fn": 4442,
+            "tn": 82142
+          },
+          "rocAuc": 0.9778,
+          "kindsPassing": 1,
+          "kindsTotal": 7,
+          "passesGate": false
+        },
+        "mild": {
+          "precision": 0.0541,
+          "recall": 0.0417,
+          "f1": 0.0471,
+          "prAuc": 0.0214,
+          "falseAlertsPerRoomDay": 0.0081,
+          "falseAlertEpisodes": 35,
+          "alertEpisodes": 37,
+          "events": 48,
+          "detectedEvents": 2,
+          "hourRecall": 0.0017,
+          "medianDelayHours": 16.5,
+          "confusion": {
+            "tp": 2,
+            "fp": 35,
+            "fn": 1150,
+            "tn": 104023
+          }
+        },
+        "byKind": {
+          "MILD_ELECTRICITY": {
+            "events": 24,
+            "detected": 0,
+            "recall": 0.0,
+            "hourRecall": 0.0,
+            "medianDelayHours": null
+          },
+          "MILD_WATER": {
+            "events": 24,
+            "detected": 2,
+            "recall": 0.0833,
+            "hourRecall": 0.0035,
+            "medianDelayHours": 16.5
+          },
+          "NIGHT_LEAK": {
+            "events": 24,
+            "detected": 0,
+            "recall": 0.0,
+            "hourRecall": 0.0,
+            "medianDelayHours": null
+          },
+          "OVERLOAD": {
+            "events": 24,
+            "detected": 2,
+            "recall": 0.0833,
+            "hourRecall": 0.0833,
+            "medianDelayHours": 0.0
+          },
+          "PIPE_BURST": {
+            "events": 24,
+            "detected": 21,
+            "recall": 0.875,
+            "hourRecall": 0.875,
+            "medianDelayHours": 0.0
+          },
+          "RUNNING_TOILET": {
+            "events": 24,
+            "detected": 2,
+            "recall": 0.0833,
+            "hourRecall": 0.0046,
+            "medianDelayHours": 68.0
+          },
+          "SENSOR_STUCK": {
+            "events": 24,
+            "detected": 0,
+            "recall": 0.0,
+            "hourRecall": 0.0,
+            "medianDelayHours": null
+          },
+          "UNREGISTERED_OCCUPANCY": {
+            "events": 24,
+            "detected": 1,
+            "recall": 0.0417,
+            "hourRecall": 0.0004,
+            "medianDelayHours": 24.0
+          },
+          "VOLTAGE_DROP": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 0.8611,
+            "medianDelayHours": 0.0
+          }
+        }
+      }
+    },
+    "OCSVM": {
+      "mlPlusRules": {
+        "overall": {
+          "precision": 0.9036,
+          "recall": 1.0,
+          "f1": 0.9494,
+          "prAuc": 0.9825,
+          "falseAlertsPerRoomDay": 0.0131,
+          "falseAlertEpisodes": 40,
+          "alertEpisodes": 415,
+          "events": 168,
+          "detectedEvents": 168,
+          "hourRecall": 0.9123,
+          "medianDelayHours": 0.0,
+          "confusion": {
+            "tp": 4138,
+            "fp": 45,
+            "fn": 398,
+            "tn": 82125
+          },
+          "rocAuc": 0.9962,
+          "kindsPassing": 7,
+          "kindsTotal": 7,
+          "passesGate": true
+        },
+        "mild": {
+          "precision": 0.4177,
+          "recall": 0.4583,
+          "f1": 0.4371,
+          "prAuc": 0.0772,
+          "falseAlertsPerRoomDay": 0.0118,
+          "falseAlertEpisodes": 46,
+          "alertEpisodes": 79,
+          "events": 48,
+          "detectedEvents": 22,
+          "hourRecall": 0.0547,
+          "medianDelayHours": 12.5,
+          "confusion": {
+            "tp": 63,
+            "fp": 51,
+            "fn": 1089,
+            "tn": 104007
+          }
+        },
+        "byKind": {
+          "MILD_ELECTRICITY": {
+            "events": 24,
+            "detected": 16,
+            "recall": 0.6667,
+            "hourRecall": 0.092,
+            "medianDelayHours": 10.5
+          },
+          "MILD_WATER": {
+            "events": 24,
+            "detected": 6,
+            "recall": 0.25,
+            "hourRecall": 0.0174,
+            "medianDelayHours": 14.5
+          },
+          "NIGHT_LEAK": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "OVERLOAD": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "PIPE_BURST": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "RUNNING_TOILET": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 0.9699,
+            "medianDelayHours": 0.0
+          },
+          "SENSOR_STUCK": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "UNREGISTERED_OCCUPANCY": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 0.8498,
+            "medianDelayHours": 0.0
+          },
+          "VOLTAGE_DROP": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          }
+        }
+      },
+      "mlOnly": {
+        "overall": {
+          "precision": 0.91,
+          "recall": 0.8274,
+          "f1": 0.8667,
+          "prAuc": 0.9579,
+          "falseAlertsPerRoomDay": 0.0079,
+          "falseAlertEpisodes": 27,
+          "alertEpisodes": 300,
+          "events": 168,
+          "detectedEvents": 139,
+          "hourRecall": 0.7145,
+          "medianDelayHours": 0.0,
+          "confusion": {
+            "tp": 3241,
+            "fp": 27,
+            "fn": 1295,
+            "tn": 82143
+          },
+          "rocAuc": 0.995,
+          "kindsPassing": 5,
+          "kindsTotal": 7,
+          "passesGate": false
+        },
+        "mild": {
+          "precision": 0.2889,
+          "recall": 0.25,
+          "f1": 0.268,
+          "prAuc": 0.0336,
+          "falseAlertsPerRoomDay": 0.0074,
+          "falseAlertEpisodes": 32,
+          "alertEpisodes": 45,
+          "events": 48,
+          "detectedEvents": 12,
+          "hourRecall": 0.0113,
+          "medianDelayHours": 15.5,
+          "confusion": {
+            "tp": 13,
+            "fp": 32,
+            "fn": 1139,
+            "tn": 104026
+          }
+        },
+        "byKind": {
+          "MILD_ELECTRICITY": {
+            "events": 24,
+            "detected": 7,
+            "recall": 0.2917,
+            "hourRecall": 0.0139,
+            "medianDelayHours": 15.0
+          },
+          "MILD_WATER": {
+            "events": 24,
+            "detected": 5,
+            "recall": 0.2083,
+            "hourRecall": 0.0087,
+            "medianDelayHours": 16.0
+          },
+          "NIGHT_LEAK": {
+            "events": 24,
+            "detected": 20,
+            "recall": 0.8333,
+            "hourRecall": 0.3177,
+            "medianDelayHours": 2.0
+          },
+          "OVERLOAD": {
+            "events": 24,
+            "detected": 23,
+            "recall": 0.9583,
+            "hourRecall": 0.9583,
+            "medianDelayHours": 0.0
+          },
+          "PIPE_BURST": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "RUNNING_TOILET": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 0.9682,
+            "medianDelayHours": 0.0
+          },
+          "SENSOR_STUCK": {
+            "events": 24,
+            "detected": 0,
+            "recall": 0.0,
+            "hourRecall": 0.0,
+            "medianDelayHours": null
+          },
+          "UNREGISTERED_OCCUPANCY": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 0.6024,
+            "medianDelayHours": 17.5
+          },
+          "VOLTAGE_DROP": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          }
+        }
+      }
+    },
+    "LOF": {
+      "mlPlusRules": {
+        "overall": {
+          "precision": 0.8522,
+          "recall": 1.0,
+          "f1": 0.9202,
+          "prAuc": 0.983,
+          "falseAlertsPerRoomDay": 0.014,
+          "falseAlertEpisodes": 43,
+          "alertEpisodes": 291,
+          "events": 168,
+          "detectedEvents": 168,
+          "hourRecall": 0.9652,
+          "medianDelayHours": 0.0,
+          "confusion": {
+            "tp": 4378,
+            "fp": 48,
+            "fn": 158,
+            "tn": 82122
+          },
+          "rocAuc": 0.9919,
+          "kindsPassing": 7,
+          "kindsTotal": 7,
+          "passesGate": false
+        },
+        "mild": {
+          "precision": 0.378,
+          "recall": 0.4583,
+          "f1": 0.4143,
+          "prAuc": 0.0594,
+          "falseAlertsPerRoomDay": 0.0129,
+          "falseAlertEpisodes": 51,
+          "alertEpisodes": 82,
+          "events": 48,
+          "detectedEvents": 22,
+          "hourRecall": 0.0547,
+          "medianDelayHours": 12.5,
+          "confusion": {
+            "tp": 63,
+            "fp": 56,
+            "fn": 1089,
+            "tn": 104002
+          }
+        },
+        "byKind": {
+          "MILD_ELECTRICITY": {
+            "events": 24,
+            "detected": 16,
+            "recall": 0.6667,
+            "hourRecall": 0.092,
+            "medianDelayHours": 10.5
+          },
+          "MILD_WATER": {
+            "events": 24,
+            "detected": 6,
+            "recall": 0.25,
+            "hourRecall": 0.0174,
+            "medianDelayHours": 14.5
+          },
+          "NIGHT_LEAK": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "OVERLOAD": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "PIPE_BURST": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "RUNNING_TOILET": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 0.9572,
+            "medianDelayHours": 0.0
+          },
+          "SENSOR_STUCK": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "UNREGISTERED_OCCUPANCY": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 0.9635,
+            "medianDelayHours": 0.0
+          },
+          "VOLTAGE_DROP": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          }
+        }
+      },
+      "mlOnly": {
+        "overall": {
+          "precision": 0.8897,
+          "recall": 0.881,
+          "f1": 0.8853,
+          "prAuc": 0.9705,
+          "falseAlertsPerRoomDay": 0.0088,
+          "falseAlertEpisodes": 30,
+          "alertEpisodes": 272,
+          "events": 168,
+          "detectedEvents": 148,
+          "hourRecall": 0.8765,
+          "medianDelayHours": 0.0,
+          "confusion": {
+            "tp": 3976,
+            "fp": 30,
+            "fn": 560,
+            "tn": 82140
+          },
+          "rocAuc": 0.9908,
+          "kindsPassing": 6,
+          "kindsTotal": 7,
+          "passesGate": false
+        },
+        "mild": {
+          "precision": 0.3148,
+          "recall": 0.25,
+          "f1": 0.2787,
+          "prAuc": 0.0381,
+          "falseAlertsPerRoomDay": 0.0085,
+          "falseAlertEpisodes": 37,
+          "alertEpisodes": 54,
+          "events": 48,
+          "detectedEvents": 12,
+          "hourRecall": 0.0156,
+          "medianDelayHours": 15.0,
+          "confusion": {
+            "tp": 18,
+            "fp": 37,
+            "fn": 1134,
+            "tn": 104021
+          }
+        },
+        "byKind": {
+          "MILD_ELECTRICITY": {
+            "events": 24,
+            "detected": 10,
+            "recall": 0.4167,
+            "hourRecall": 0.0278,
+            "medianDelayHours": 14.5
+          },
+          "MILD_WATER": {
+            "events": 24,
+            "detected": 2,
+            "recall": 0.0833,
+            "hourRecall": 0.0035,
+            "medianDelayHours": 16.5
+          },
+          "NIGHT_LEAK": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 0.4531,
+            "medianDelayHours": 0.0
+          },
+          "OVERLOAD": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "PIPE_BURST": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "RUNNING_TOILET": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 0.9421,
+            "medianDelayHours": 0.0
+          },
+          "SENSOR_STUCK": {
+            "events": 24,
+            "detected": 4,
+            "recall": 0.1667,
+            "hourRecall": 0.0208,
+            "medianDelayHours": 0.0
+          },
+          "UNREGISTERED_OCCUPANCY": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 0.9275,
+            "medianDelayHours": 5.0
+          },
+          "VOLTAGE_DROP": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          }
+        }
+      }
+    },
+    "Autoencoder": {
+      "mlPlusRules": {
+        "overall": {
+          "precision": 0.9045,
+          "recall": 1.0,
+          "f1": 0.9498,
+          "prAuc": 0.9758,
+          "falseAlertsPerRoomDay": 0.0202,
+          "falseAlertEpisodes": 32,
+          "alertEpisodes": 335,
+          "events": 168,
+          "detectedEvents": 168,
+          "hourRecall": 0.9466,
+          "medianDelayHours": 0.0,
+          "confusion": {
+            "tp": 4294,
+            "fp": 69,
+            "fn": 242,
+            "tn": 82101
+          },
+          "rocAuc": 0.9848,
+          "kindsPassing": 7,
+          "kindsTotal": 7,
+          "passesGate": true
+        },
+        "mild": {
+          "precision": 0.3974,
+          "recall": 0.4375,
+          "f1": 0.4165,
+          "prAuc": 0.0712,
+          "falseAlertsPerRoomDay": 0.0185,
+          "falseAlertEpisodes": 47,
+          "alertEpisodes": 78,
+          "events": 48,
+          "detectedEvents": 21,
+          "hourRecall": 0.0573,
+          "medianDelayHours": 12.0,
+          "confusion": {
+            "tp": 66,
+            "fp": 80,
+            "fn": 1086,
+            "tn": 103978
+          }
+        },
+        "byKind": {
+          "MILD_ELECTRICITY": {
+            "events": 24,
+            "detected": 16,
+            "recall": 0.6667,
+            "hourRecall": 0.099,
+            "medianDelayHours": 10.5
+          },
+          "MILD_WATER": {
+            "events": 24,
+            "detected": 5,
+            "recall": 0.2083,
+            "hourRecall": 0.0156,
+            "medianDelayHours": 13.0
+          },
+          "NIGHT_LEAK": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "OVERLOAD": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "PIPE_BURST": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "RUNNING_TOILET": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "SENSOR_STUCK": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "UNREGISTERED_OCCUPANCY": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 0.895,
+            "medianDelayHours": 0.0
+          },
+          "VOLTAGE_DROP": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          }
+        }
+      },
+      "mlOnly": {
+        "overall": {
+          "precision": 0.9208,
+          "recall": 0.8333,
+          "f1": 0.8749,
+          "prAuc": 0.9601,
+          "falseAlertsPerRoomDay": 0.0155,
+          "falseAlertEpisodes": 21,
+          "alertEpisodes": 265,
+          "events": 168,
+          "detectedEvents": 140,
+          "hourRecall": 0.8419,
+          "medianDelayHours": 0.0,
+          "confusion": {
+            "tp": 3819,
+            "fp": 53,
+            "fn": 717,
+            "tn": 82117
+          },
+          "rocAuc": 0.9831,
+          "kindsPassing": 5,
+          "kindsTotal": 7,
+          "passesGate": false
+        },
+        "mild": {
+          "precision": 0.3636,
+          "recall": 0.2917,
+          "f1": 0.3237,
+          "prAuc": 0.047,
+          "falseAlertsPerRoomDay": 0.0145,
+          "falseAlertEpisodes": 35,
+          "alertEpisodes": 55,
+          "events": 48,
+          "detectedEvents": 14,
+          "hourRecall": 0.0226,
+          "medianDelayHours": 11.5,
+          "confusion": {
+            "tp": 26,
+            "fp": 63,
+            "fn": 1126,
+            "tn": 103995
+          }
+        },
+        "byKind": {
+          "MILD_ELECTRICITY": {
+            "events": 24,
+            "detected": 12,
+            "recall": 0.5,
+            "hourRecall": 0.0417,
+            "medianDelayHours": 10.5
+          },
+          "MILD_WATER": {
+            "events": 24,
+            "detected": 2,
+            "recall": 0.0833,
+            "hourRecall": 0.0035,
+            "medianDelayHours": 13.0
+          },
+          "NIGHT_LEAK": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "OVERLOAD": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "PIPE_BURST": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "RUNNING_TOILET": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "SENSOR_STUCK": {
+            "events": 24,
+            "detected": 4,
+            "recall": 0.1667,
+            "hourRecall": 0.0312,
+            "medianDelayHours": 1.0
+          },
+          "UNREGISTERED_OCCUPANCY": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 0.7891,
+            "medianDelayHours": 11.0
+          },
+          "VOLTAGE_DROP": {
+            "events": 24,
+            "detected": 16,
+            "recall": 0.6667,
+            "hourRecall": 0.375,
+            "medianDelayHours": 0.5
+          }
+        }
+      }
+    },
+    "RulesIoT": {
+      "rulesOnly": {
+        "overall": {
+          "precision": 1.0,
+          "recall": 0.7143,
+          "f1": 0.8333,
+          "prAuc": 0.1927,
+          "falseAlertsPerRoomDay": 0.0,
+          "falseAlertEpisodes": 0,
+          "alertEpisodes": 200,
+          "events": 168,
+          "detectedEvents": 120,
+          "hourRecall": 0.1481,
+          "medianDelayHours": 0.0,
+          "confusion": {
+            "tp": 672,
+            "fp": 0,
+            "fn": 3864,
+            "tn": 82170
+          },
+          "rocAuc": 0.5741,
+          "kindsPassing": 5,
+          "kindsTotal": 7,
+          "passesGate": false
+        },
+        "mild": {
+          "precision": 1.0,
+          "recall": 0.2292,
+          "f1": 0.3729,
+          "prAuc": 0.0247,
+          "falseAlertsPerRoomDay": 0.0,
+          "falseAlertEpisodes": 0,
+          "alertEpisodes": 15,
+          "events": 48,
+          "detectedEvents": 11,
+          "hourRecall": 0.0139,
+          "medianDelayHours": 12.0,
+          "confusion": {
+            "tp": 16,
+            "fp": 0,
+            "fn": 1136,
+            "tn": 104058
+          }
+        },
+        "byKind": {
+          "MILD_ELECTRICITY": {
+            "events": 24,
+            "detected": 11,
+            "recall": 0.4583,
+            "hourRecall": 0.0278,
+            "medianDelayHours": 12.0
+          },
+          "MILD_WATER": {
+            "events": 24,
+            "detected": 0,
+            "recall": 0.0,
+            "hourRecall": 0.0,
+            "medianDelayHours": null
+          },
+          "NIGHT_LEAK": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "OVERLOAD": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "PIPE_BURST": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "RUNNING_TOILET": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 0.2083,
+            "medianDelayHours": 7.0
+          },
+          "SENSOR_STUCK": {
+            "events": 24,
+            "detected": 0,
+            "recall": 0.0,
+            "hourRecall": 0.0,
+            "medianDelayHours": null
+          },
+          "UNREGISTERED_OCCUPANCY": {
+            "events": 24,
+            "detected": 0,
+            "recall": 0.0,
+            "hourRecall": 0.0,
+            "medianDelayHours": null
+          },
+          "VOLTAGE_DROP": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          }
+        }
+      }
+    },
+    "RulesAll": {
+      "rulesOnly": {
+        "overall": {
+          "precision": 0.9733,
+          "recall": 1.0,
+          "f1": 0.9865,
+          "prAuc": 0.7287,
+          "falseAlertsPerRoomDay": 0.0053,
+          "falseAlertEpisodes": 14,
+          "alertEpisodes": 524,
+          "events": 168,
+          "detectedEvents": 168,
+          "hourRecall": 0.7143,
+          "medianDelayHours": 0.0,
+          "confusion": {
+            "tp": 3240,
+            "fp": 18,
+            "fn": 1296,
+            "tn": 82152
+          },
+          "rocAuc": 0.8571,
+          "kindsPassing": 7,
+          "kindsTotal": 7,
+          "passesGate": true
+        },
+        "mild": {
+          "precision": 0.6739,
+          "recall": 0.4375,
+          "f1": 0.5306,
+          "prAuc": 0.0588,
+          "falseAlertsPerRoomDay": 0.0044,
+          "falseAlertEpisodes": 15,
+          "alertEpisodes": 46,
+          "events": 48,
+          "detectedEvents": 21,
+          "hourRecall": 0.053,
+          "medianDelayHours": 12.0,
+          "confusion": {
+            "tp": 61,
+            "fp": 19,
+            "fn": 1091,
+            "tn": 104039
+          }
+        },
+        "byKind": {
+          "MILD_ELECTRICITY": {
+            "events": 24,
+            "detected": 16,
+            "recall": 0.6667,
+            "hourRecall": 0.0903,
+            "medianDelayHours": 10.5
+          },
+          "MILD_WATER": {
+            "events": 24,
+            "detected": 5,
+            "recall": 0.2083,
+            "hourRecall": 0.0156,
+            "medianDelayHours": 13.0
+          },
+          "NIGHT_LEAK": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "OVERLOAD": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "PIPE_BURST": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "RUNNING_TOILET": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 0.5706,
+            "medianDelayHours": 2.0
+          },
+          "SENSOR_STUCK": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          },
+          "UNREGISTERED_OCCUPANCY": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 0.7595,
+            "medianDelayHours": 0.0
+          },
+          "VOLTAGE_DROP": {
+            "events": 24,
+            "detected": 24,
+            "recall": 1.0,
+            "hourRecall": 1.0,
+            "medianDelayHours": 0.0
+          }
+        }
+      }
+    }
+  },
+  "timing": {
+    "IsolationForest": {
+      "trainSeconds": 2.37,
+      "scoreMicrosecondsPerHour": 5.51
+    },
+    "ZScore": {
+      "trainSeconds": 1.47,
+      "scoreMicrosecondsPerHour": 0.21,
+      "config": "zscore"
+    },
+    "OCSVM": {
+      "trainSeconds": 2.64,
+      "scoreMicrosecondsPerHour": 39.99,
+      "config": "ocsvm_nu0.05"
+    },
+    "LOF": {
+      "trainSeconds": 2.0,
+      "scoreMicrosecondsPerHour": 20.5,
+      "config": "lof_k50"
+    },
+    "Autoencoder": {
+      "trainSeconds": 7.38,
+      "scoreMicrosecondsPerHour": 0.47,
+      "config": "ae_16-8-16"
+    }
+  },
+  "reproducibility": {
+    "calibrationRetrained": {
+      "electricity": {
+        "min": -0.07531529374421386,
+        "p001": -0.034669343348035696,
+        "p01": 0.008827369239080363,
+        "p05": 0.0538520693727859,
+        "p50": 0.12616267269475925
+      },
+      "water": {
+        "min": -0.04769785255384984,
+        "p001": -0.021044786879149176,
+        "p01": 0.021522241594211886,
+        "p05": 0.06733434560780342,
+        "p50": 0.15175500037272177
+      }
+    },
+    "calibrationDeployed": {
+      "electricity": {
+        "min": -0.07531529374421386,
+        "p001": -0.034669343348035696,
+        "p01": 0.008827369239080363,
+        "p05": 0.0538520693727859,
+        "p50": 0.12616267269475925
+      },
+      "water": {
+        "min": -0.04769785255384984,
+        "p001": -0.021044786879149176,
+        "p01": 0.021522241594211886,
+        "p05": 0.06733434560780342,
+        "p50": 0.15175500037272177
+      }
+    },
+    "trainSamples": 16920,
+    "calibrationSamples": 2430
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "modelVersion": "v3-iforest-20261130T145728Z",
+  "trainSamples": 74152,
+  "dataset": {
+    "SYNTHETIC": 36288,
+    "REAL": 412,
+    "IOT_SIMULATED": 37452
+  },
+  "independent": {
+    "precision": 0.9981,
+    "recall": 1.0,
+    "f1": 0.999,
+    "prAuc": 0.8262,
+    "falseAlertsPerRoomDay": 0.0003,
+    "falseAlertEpisodes": 1,
+    "alertEpisodes": 526,
+    "events": 168,
+    "detectedEvents": 168,
+    "hourRecall": 0.6973,
+    "medianDelayHours": 0.0,
+    "confusion": {
+      "tp": 3163,
+      "fp": 1,
+      "fn": 1373,
+      "tn": 82169
+    },
+    "rocAuc": 0.9228,
+    "kindsPassing": 7,
+    "kindsTotal": 7,
+    "passesGate": true
+  },
+  "reference": {
+    "confusion": {
+      "tp": 3163,
+      "fp": 1,
+      "fn": 1373,
+      "tn": 82169
+    },
+    "prAuc": 0.826,
+    "detectedEvents": 168
+  },
+  "checks": {
+    "confusion": true,
+    "prAuc": true,
+    "detectedEvents": true
+  },
+  "reproduced": true
+}

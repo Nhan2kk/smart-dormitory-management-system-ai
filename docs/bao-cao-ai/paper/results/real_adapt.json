@@ -1,4 +1,6 @@
 {
+  "modelVersion": "v3-iforest-20261130T145728Z",
+  "evaluatedModel": "v3-iforest-20261130T145728Z-realblind",
   "cut": "2026-10-30T01:00:00+00:00",
   "trainHours": 523,
   "evalHours": 524,
@@ -6,9 +8,9 @@
     "V0_original": {
       "shadow": {
         "ml": {
-          "alertHours": 65,
-          "alertEpisodes": 49,
-          "alertHoursPerDay": 2.9771
+          "alertHours": 61,
+          "alertEpisodes": 45,
+          "alertHoursPerDay": 2.7939
         },
         "rules": {
           "alertHours": 55,
@@ -16,18 +18,18 @@
           "alertHoursPerDay": 2.5191
         },
         "combined": {
-          "alertHours": 65,
-          "alertEpisodes": 49,
-          "alertHoursPerDay": 2.9771
+          "alertHours": 61,
+          "alertEpisodes": 45,
+          "alertHoursPerDay": 2.7939
         }
       },
       "aiAlertReasons": {
-        "peakFlowOutOfRange": 61,
+        "peakFlowOutOfRange": 57,
         "waterOutOfRange": 8,
         "peakPowerOutOfRange": 5,
         "kwhOutOfRange": 3,
-        "continuousFlow": 1,
-        "nightFlow": 1
+        "nightFlow": 1,
+        "continuousFlow": 1
       },
       "semiSynthetic": {
         "NIGHT_LEAK": {
@@ -105,13 +107,13 @@
             "detected": 24,
             "events": 24,
             "delay": 0.0,
-            "control": 12
+            "control": 10
           },
           "ml": {
             "detected": 24,
             "events": 24,
             "delay": 0.0,
-            "control": 12
+            "control": 10
           }
         },
         "SENSOR_STUCK": {
@@ -133,9 +135,9 @@
     "V1_clipFlow": {
       "shadow": {
         "ml": {
-          "alertHours": 65,
-          "alertEpisodes": 49,
-          "alertHoursPerDay": 2.9771
+          "alertHours": 61,
+          "alertEpisodes": 45,
+          "alertHoursPerDay": 2.7939
         },
         "rules": {
           "alertHours": 55,
@@ -143,18 +145,18 @@
           "alertHoursPerDay": 2.5191
         },
         "combined": {
-          "alertHours": 65,
-          "alertEpisodes": 49,
-          "alertHoursPerDay": 2.9771
+          "alertHours": 61,
+          "alertEpisodes": 45,
+          "alertHoursPerDay": 2.7939
         }
       },
       "aiAlertReasons": {
-        "peakFlowOutOfRange": 61,
+        "peakFlowOutOfRange": 57,
         "waterOutOfRange": 8,
         "peakPowerOutOfRange": 5,
         "kwhOutOfRange": 3,
-        "continuousFlow": 1,
-        "nightFlow": 1
+        "nightFlow": 1,
+        "continuousFlow": 1
       },
       "semiSynthetic": {
         "NIGHT_LEAK": {
@@ -232,13 +234,13 @@
             "detected": 24,
             "events": 24,
             "delay": 0.0,
-            "control": 12
+            "control": 10
           },
           "ml": {
             "detected": 24,
             "events": 24,
             "delay": 0.0,
-            "control": 12
+            "control": 10
           }
         },
         "SENSOR_STUCK": {
@@ -279,8 +281,8 @@
         "waterOutOfRange": 15,
         "waterBand": 14,
         "peakPowerOutOfRange": 1,
-        "continuousFlow": 1,
-        "nightFlow": 1
+        "nightFlow": 1,
+        "continuousFlow": 1
       },
       "semiSynthetic": {
         "NIGHT_LEAK": {
@@ -405,8 +407,8 @@
         "waterOutOfRange": 15,
         "waterBand": 14,
         "peakPowerOutOfRange": 1,
-        "continuousFlow": 1,
-        "nightFlow": 1
+        "nightFlow": 1,
+        "continuousFlow": 1
       },
       "semiSynthetic": {
         "NIGHT_LEAK": {
