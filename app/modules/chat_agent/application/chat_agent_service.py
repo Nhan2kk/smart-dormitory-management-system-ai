@@ -4,6 +4,7 @@ import json
 import logging
 from collections.abc import Callable, Sequence
 from copy import deepcopy
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import uuid4
@@ -22,6 +23,7 @@ from app.modules.chat_agent.domain.entities import (
 )
 from app.modules.chat_agent.domain.financial_answer import FinancialAnswerComposer
 from app.modules.chat_agent.domain.financial_facts import FinancialFacts
+from app.modules.chat_agent.domain.local_time import VietnamTimeLocalizer
 from app.modules.chat_agent.domain.numeric_evidence import NumericEvidence
 from app.modules.chat_agent.domain.ports import AgentLlmProvider, AgentTurnRepository
 from app.modules.rag.application.dto import AskQuestionCommand
@@ -76,6 +78,7 @@ class ChatAgentService:
         self._turn_ttl = timedelta(seconds=turn_ttl_seconds)
         self._result_max_chars = result_max_chars
         self._clock = clock or (lambda: datetime.now(UTC))
+        self._local_time = VietnamTimeLocalizer()
 
     async def start(self, command: StartAgentCommand) -> AgentStep:
         conversation_id = command.conversation_id or str(uuid4())
@@ -131,6 +134,9 @@ class ChatAgentService:
             result = local.get(call.id) or received.get(call.id)
             if result is None or result.name != call.name:
                 result = AgentToolResult(call.id, call.name, False, error=self.MISSING_RESULT_ERROR)
+            elif result.ok and call.id not in local:
+                # Mốc thời gian từ Spring Boot là UTC: đổi sang giờ Việt Nam trước khi model đọc.
+                result = replace(result, data=self._local_time.localize(result.data))
             result = self._limit_size(result)
             if result.ok and call.id not in local:
                 turn.successful_results += 1

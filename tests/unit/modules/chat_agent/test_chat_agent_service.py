@@ -162,6 +162,43 @@ async def test_data_question_requests_tool_then_answers_from_backend_result() ->
     assert repository.interactions[-1]["tools_used"] == ["xem_cong_no"]
 
 
+async def test_backend_utc_timestamps_reach_model_in_vietnam_time() -> None:
+    campaign_tool = AgentToolSpec("dot_dang_ky", "Đợt đăng ký", {"type": "object"})
+    llm = ScriptedAgentLlm(
+        AgentIntent.DATA,
+        [
+            ([AgentToolCall("c1", "dot_dang_ky", {})], ""),
+            ([], "Đợt mở từ 23:00 04/11/2026 đến 00:00 04/12/2026."),
+        ],
+    )
+    service, _turns, _repository = build_service(llm, result_max_chars=2000)
+    step = await service.start(start_command(tools=(campaign_tool,)))
+
+    answer = await service.resume(
+        ResumeAgentCommand(
+            step.turn_id,
+            "student-1",
+            (
+                AgentToolResult(
+                    "c1",
+                    "dot_dang_ky",
+                    True,
+                    {
+                        "registrationStart": "2026-11-04T16:00Z",
+                        "registrationEnd": "2026-12-03T17:00Z",
+                    },
+                ),
+            ),
+        )
+    )
+
+    assert llm.appended[0][0].data == {
+        "registrationStart": "23:00 04/11/2026",
+        "registrationEnd": "00:00 04/12/2026",
+    }
+    assert answer.answer == "Đợt mở từ 23:00 04/11/2026 đến 00:00 04/12/2026."
+
+
 async def test_undeclared_tool_is_never_forwarded_to_backend() -> None:
     llm = ScriptedAgentLlm(
         AgentIntent.DATA,
