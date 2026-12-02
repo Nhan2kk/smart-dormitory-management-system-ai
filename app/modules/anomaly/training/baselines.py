@@ -22,7 +22,7 @@ from sklearn.svm import OneClassSVM  # type: ignore[import-untyped]
 RANDOM_SEED = 42
 
 
-class ZScoreDetector(BaseEstimator):
+class ZScoreDetector(BaseEstimator):  # type: ignore[misc]
     """Ngưỡng z-score: điểm bất thường là |z| lớn nhất trên các đặc trưng đã chuẩn hóa."""
 
     def fit(self, X: np.ndarray, y: Any = None) -> ZScoreDetector:
@@ -37,7 +37,7 @@ class ZScoreDetector(BaseEstimator):
         return -z.max(axis=1)
 
 
-class AutoencoderDetector(BaseEstimator):
+class AutoencoderDetector(BaseEstimator):  # type: ignore[misc]
     """Autoencoder MLP (d → 16 → 8 → 16 → d); điểm bất thường là sai số tái tạo (MSE)."""
 
     def __init__(
@@ -66,7 +66,7 @@ class AutoencoderDetector(BaseEstimator):
 
     def decision_function(self, X: np.ndarray) -> np.ndarray:
         X = np.asarray(X, dtype=float)
-        error = ((self.model_.predict(X) - X) ** 2).mean(axis=1)
+        error = np.asarray(((self.model_.predict(X) - X) ** 2).mean(axis=1), dtype=float)
         return -error
 
 

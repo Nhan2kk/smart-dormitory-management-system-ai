@@ -1,21 +1,36 @@
-"""Thực nghiệm bổ sung cho bản sửa bài báo SSRC (mã bài 1860), theo góp ý phản biện.
+"""Thực nghiệm đánh giá mở rộng bộ phát hiện bất thường cho bài báo SSRC (mã bài 1860).
 
 Mọi thực nghiệm dùng đúng hàm chấm điểm của dịch vụ AI (``AnomalyDetectionService``), đúng bộ
 luật IoT (``rule_alert``) và đúng định nghĩa chỉ số theo sự kiện của ``metrics.method_metrics``.
-Kết quả ghi vào ``docs/bao-cao-ai/paper/results/*.json``; hình vẽ bằng ``paper_figures.py``.
+Kết quả ghi vào ``docs/bao-cao-ai/paper/results/*.json`` (model đang vận hành
+``v3-iforest-20261130T145728Z``) hoặc ``v2.0.0/results/*.json`` (``--model v2``); hình vẽ bằng
+``paper_figures.py``.
+
+Model được đánh giá chọn bằng ``--model`` (mặc định ``v3``):
+
+- ``v3``: model đang vận hành. File model nằm trong kho model của máy chủ nên được dựng lại đúng
+  từ bản chụp dữ liệu train (``data/iot/v3_training_telemetry.json.gz``) bằng lệnh ``rebuild-v3``;
+  lệnh này tự kiểm tra kết quả chấm bộ độc lập trùng khớp số liệu của model đang chạy.
+- ``v2``: model đóng sẵn ``v2.0.0-iforest`` trong repo (kết quả cũ, giữ để đối chiếu).
 
 Lệnh (chạy từ thư mục gốc repo):
 
 - ``baselines``   : so sánh Isolation Forest với z-score, One-Class SVM, LOF, Autoencoder và hai
   biến thể chỉ dùng luật; siêu tham số chọn trên tập 1+2, báo cáo trên bộ độc lập (tập 3+4).
-- ``sensitivity`` : giữ nguyên model v2.0.0, sinh lại bộ độc lập với hồ sơ tiêu thụ đã đổi tham
-  số (từng tham số một và kịch bản kết hợp), đo lại; rồi hiệu chỉnh lại phân vị/mức nền/dải bình
-  thường trên 8 ngày dữ liệu của hồ sơ mới (không huấn luyện lại cây) và đo lần nữa.
+- ``sensitivity`` : giữ nguyên model được đánh giá, sinh lại bộ độc lập với hồ sơ tiêu thụ đã
+  đổi tham số (từng tham số một và kịch bản kết hợp), đo lại; rồi hiệu chỉnh lại phân vị, mức
+  nền, dải bình thường trên 8 và 28 ngày dữ liệu của hồ sơ mới (không huấn luyện lại cây) và đo
+  lần nữa.
 - ``ood``         : 5 loại sự cố lệch khỏi định nghĩa gốc (không dùng lúc thiết kế).
 - ``mild``        : đường đánh đổi ngưỡng cho sự cố nhẹ và nhánh CUSUM mức "theo dõi".
 - ``export-real`` : đọc (chỉ đọc) telemetry thật từ MongoDB ra ``data/iot/real_telemetry.json.gz``.
 - ``real``        : chấm shadow trên dữ liệu thật, so sánh phân bố thật–mô phỏng, chèn sự cố lên
-  nền dữ liệu thật.
+  nền dữ liệu thật. Với v3 (đã học một phần giờ thật), dùng bản train lại cùng cấu hình nhưng bỏ
+  mọi giờ thật được đánh giá, để không chấm lại dữ liệu model đã thấy.
+- ``real-adapt``  : nửa đầu giờ thật để hiệu chỉnh theo phòng, nửa sau để đánh giá.
+- ``export-v3-training`` : đọc (chỉ đọc) MongoDB, dựng lại đúng tập telemetry mà lượt train v3 dùng.
+- ``rebuild-v3``  : train lại v3 từ bản chụp và kiểm tra tái lập.
+- ``main-results``: bảng kết quả chính (bộ độc lập, ứng viên của cổng trên tập 1+2, bootstrap).
 - ``all``         : chạy lần lượt baselines, sensitivity, ood, mild, real.
 """
 
@@ -52,11 +67,7 @@ from app.modules.anomaly.service import (  # noqa: E402
     BUNDLED_MODELS_DIR,
     AnomalyDetectionService,
 )
-from app.modules.anomaly.training import (
-    baselines,  # noqa: E402
-    profile,  # noqa: E402
-    synthetic,  # noqa: E402
-)
+from app.modules.anomaly.training import baselines, profile, synthetic  # noqa: E402
 from app.modules.anomaly.training import evaluation_sets as eval_sets_module  # noqa: E402
 from app.modules.anomaly.training.dataset import (  # noqa: E402
     Sample,
@@ -84,14 +95,218 @@ from app.modules.anomaly.training.synthetic import (  # noqa: E402
     generate_evaluation_anomalies,
     generate_normal,
 )
-from app.modules.anomaly.training.trainer import partition, split_room, train_models  # noqa: E402
+from app.modules.anomaly.training.trainer import (  # noqa: E402
+    TrainConfig,
+    partition,
+    split_room,
+    train_models,
+)
 
 OUT_DIR = PROJECT_ROOT / "docs" / "bao-cao-ai" / "paper"
 RESULTS_DIR = OUT_DIR / "results"
+# Mọi thứ của model cũ v2.0.0 (chỉ để đối chiếu) gom trong một thư mục riêng.
+V2_RESULTS_DIR = OUT_DIR / "v2.0.0" / "results"
 REAL_FILE = PROJECT_ROOT / "data" / "iot" / "real_telemetry.json.gz"
 MAIN_KINDS = [kind for kind, _ in SCENARIOS]
 GATE = {"falseAlerts": 0.05, "precision": 0.90, "kindRecall": 0.95, "delay": 2.0}
 BATCH = 4096
+
+V3_VERSION = "v3-iforest-20261130T145728Z"
+V3_DIR = PROJECT_ROOT / "artifacts" / "models" / V3_VERSION
+V3_SNAPSHOT = PROJECT_ROOT / "data" / "iot" / "v3_training_telemetry.json.gz"
+# Thời điểm bắt đầu lượt train v3 (21:57 30/11/2026 giờ VN): telemetry sau mốc này chưa tồn tại.
+V3_JOB_START = "2026-11-30T14:57:28+00:00"
+# Phản hồi của nhân viên gửi kèm lượt train v3: một sự cố thật đã xác nhận ở phòng A101.
+V3_FEEDBACK = [
+    {
+        "verdict": "TRUE_INCIDENT",
+        "deviceId": "ESP32_IOT_01",
+        "start": "2026-11-03T13:00:00+00:00",
+        "end": "2026-11-16T11:00:00+00:00",
+    }
+]
+# Thống kê dữ liệu train của v3 trên trang Model AI (để kiểm tra bản chụp).
+V3_EXPECTED_TELEMETRY = {
+    "scanned": 44002,
+    "kept": 37864,
+    "keptBySource": {"REAL": 412, "IOT_SIMULATED": 37452},
+}
+# Kết quả "Đánh giá lại" của model đang chạy trên bộ độc lập (01/12/2026 23:53).
+V3_REFERENCE = {
+    "confusion": {"tp": 3163, "fp": 1, "fn": 1373, "tn": 82169},
+    "prAuc": 0.826,
+    "detectedEvents": 168,
+}
+
+
+class ExperimentContext:
+    """Model được đánh giá cùng dữ liệu train của nó; mọi thực nghiệm lấy model qua lớp này."""
+
+    MODELS = ("v2", "v3")
+
+    def __init__(self, key: str = "v3") -> None:
+        if key not in self.MODELS:
+            raise ValueError(f"model must be one of {self.MODELS}")
+        self.key = key
+        self._normal: list[Sample] | None = None
+
+    @property
+    def models_dir(self) -> Path:
+        return V3_DIR if self.key == "v3" else BUNDLED_MODELS_DIR
+
+    @property
+    def results_dir(self) -> Path:
+        return RESULTS_DIR if self.key == "v3" else V2_RESULTS_DIR
+
+    @property
+    def train_mode(self) -> str:
+        """v2.0.0 học 70% dữ liệu (``split``); v3 học 100% (``full``)."""
+        return "full" if self.key == "v3" else "split"
+
+    def manifest(self) -> dict[str, Any]:
+        path = self.models_dir / "model_manifest.json"
+        if not path.exists():
+            raise SystemExit(f"Thiếu {path}; chạy 'rebuild-v3' trước")
+        return dict(json.loads(path.read_text(encoding="utf-8")))
+
+    @property
+    def version(self) -> str:
+        return str(self.manifest()["model_version"])
+
+    def train_config(self) -> TrainConfig:
+        return TrainConfig.from_dict(self.manifest().get("train_config"))
+
+    def service(self) -> AnomalyDetectionService:
+        service = AnomalyDetectionService(self.models_dir)
+        if not service.models_verified:
+            raise RuntimeError(f"Cannot load model from {self.models_dir}")
+        return service
+
+    def normal_all(self) -> list[Sample]:
+        """Toàn bộ giờ bình thường mà model đã học: dữ liệu sinh (+ telemetry với v3)."""
+        if self._normal is None:
+            normal = generate_normal()
+            if self.key == "v3":
+                normal = normal + V3TrainingSnapshot().samples()
+            self._normal = normal
+        return self._normal
+
+    def real_blind_service(self, exclude_from: str, workdir: Path) -> AnomalyDetectionService:
+        """Model cùng quy trình nhưng chưa thấy giờ thật từ ``exclude_from`` trở đi.
+
+        v2.0.0 chưa học giờ thật nào nên dùng nguyên model. v3 đã học 412 giờ thật trước 30/11, nên
+        được train lại cùng cấu hình, cùng dữ liệu, chỉ bỏ các giờ thật sẽ được đánh giá.
+        """
+        if self.key == "v2":
+            return self.service()
+        kept = [
+            s
+            for s in self.normal_all()
+            if not (s.get("source") == "REAL" and s["timestamp"] >= exclude_from)
+        ]
+        train_models(kept, workdir, f"{V3_VERSION}-realblind", self.train_config(), "full")
+        service = AnomalyDetectionService(workdir)
+        if not service.models_verified:
+            raise RuntimeError("Real-blind model is not loadable")
+        return service
+
+
+class V3TrainingSnapshot:
+    """Tập telemetry đúng như lượt train v3 đã đọc từ MongoDB.
+
+    Dữ liệu sinh mô phỏng không lưu trong bản chụp vì được tạo lại y hệt (seed cố định) khi chạy.
+    """
+
+    def samples(self) -> list[Sample]:
+        if not V3_SNAPSHOT.exists():
+            raise SystemExit(f"Thiếu {V3_SNAPSHOT}; chạy 'export-v3-training' trước")
+        with gzip.open(V3_SNAPSHOT, "rt", encoding="utf-8") as file:
+            return list(json.load(file)["samples"])
+
+    def export(self) -> None:
+        from pymongo import MongoClient
+
+        from app.core.settings import get_settings
+        from app.modules.anomaly.training.telemetry_data import (
+            TELEMETRY_COLLECTION,
+            select_normal_samples,
+            telemetry_query,
+        )
+
+        settings = get_settings()
+        uri = settings.iot_mongodb_uri.get_secret_value() or settings.mongodb_uri.get_secret_value()
+        database = settings.iot_mongodb_database or settings.mongodb_database
+        client: MongoClient[dict[str, Any]] = MongoClient(uri, serverSelectionTimeoutMS=8000)
+        try:
+            documents = list(
+                client[database][TELEMETRY_COLLECTION].find(telemetry_query()).sort("timestamp", 1)
+            )
+        finally:
+            client.close()
+        cutoff = datetime.fromisoformat(V3_JOB_START)
+        documents = [d for d in documents if _as_aware(d["timestamp"]) <= cutoff]
+        result = select_normal_samples(documents, V3_FEEDBACK)
+        stats = result.stats()
+        for key, expected in V3_EXPECTED_TELEMETRY.items():
+            if stats[key] != expected:
+                raise SystemExit(f"Bản chụp lệch lượt train v3: {key}={stats[key]} != {expected}")
+        V3_SNAPSHOT.parent.mkdir(parents=True, exist_ok=True)
+        with gzip.open(V3_SNAPSHOT, "wt", encoding="utf-8") as file:
+            json.dump(
+                {
+                    "modelVersion": V3_VERSION,
+                    "jobStartedAt": V3_JOB_START,
+                    "feedback": V3_FEEDBACK,
+                    "stats": stats,
+                    "samples": result.samples,
+                },
+                file,
+                ensure_ascii=False,
+                default=str,
+            )
+        print(f"Saved {len(result.samples)} telemetry hours to {V3_SNAPSHOT}: {stats}")
+
+    def rebuild(self) -> dict[str, Any]:
+        """Train lại v3 (seed cố định) và đối chiếu với kết quả của model đang chạy."""
+        normal = generate_normal() + self.samples()
+        manifest = train_models(normal, V3_DIR, V3_VERSION, TrainConfig(), "full")
+        service = AnomalyDetectionService(V3_DIR)
+        normal_ind, keep, scenarios = independent_sets()
+        overall = summarize(evaluate_rows(service, normal_ind, keep, scenarios), "combined")[
+            "overall"
+        ]
+        checks = {
+            "confusion": overall["confusion"] == V3_REFERENCE["confusion"],
+            "prAuc": round(overall["prAuc"], 3) == V3_REFERENCE["prAuc"],
+            "detectedEvents": overall["detectedEvents"] == V3_REFERENCE["detectedEvents"],
+        }
+        data = {
+            "modelVersion": V3_VERSION,
+            "trainSamples": manifest["train_samples_count"],
+            "dataset": manifest["dataset"]["samples_by_source"],
+            "independent": overall,
+            "reference": V3_REFERENCE,
+            "checks": checks,
+            "reproduced": all(checks.values()),
+        }
+        RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+        (RESULTS_DIR / "v3_reproduction.json").write_text(
+            json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
+        print(f"[rebuild-v3] {brief({'overall': overall})} reproduced={data['reproduced']}")
+        if not data["reproduced"]:
+            raise SystemExit(f"Không tái lập được v3: {checks}")
+        return data
+
+
+def _as_aware(value: Any) -> datetime:
+    from datetime import UTC
+
+    moment = value if isinstance(value, datetime) else datetime.fromisoformat(str(value))
+    return moment.replace(tzinfo=UTC) if moment.tzinfo is None else moment
+
+
+CONTEXT = ExperimentContext("v3")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -244,8 +459,10 @@ def selection_sets(
 
 
 def write_result(name: str, data: Any) -> Path:
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    path = RESULTS_DIR / f"{name}.json"
+    CONTEXT.results_dir.mkdir(parents=True, exist_ok=True)
+    if isinstance(data, dict):
+        data = {"modelVersion": CONTEXT.version, **data}
+    path = CONTEXT.results_dir / f"{name}.json"
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"-> {path.relative_to(PROJECT_ROOT)}")
     return path
@@ -265,16 +482,24 @@ def brief(summary: dict[str, Any]) -> str:
 # 1. So sánh thuật toán
 # ---------------------------------------------------------------------------------------------
 
+
+class BaselineFactory:
+    """Tạo model cho một loại (điện/nước) với tham số cố định; dùng làm ``model_factory``."""
+
+    def __init__(self, build: Callable[..., Any], **params: Any) -> None:
+        self.build = build
+        self.params = params
+
+    def __call__(self, _kind: str) -> Any:
+        return self.build(**self.params)
+
+
 BASELINE_GRID: dict[str, list[tuple[str, Callable[[str], Any]]]] = {
-    "ZScore": [("zscore", lambda _k: baselines.zscore())],
-    "OCSVM": [
-        (f"ocsvm_nu{nu}", (lambda nu: lambda _k: baselines.ocsvm(nu=nu))(nu)) for nu in (0.01, 0.05)
-    ],
-    "LOF": [
-        (f"lof_k{k}", (lambda k: lambda _k: baselines.lof(n_neighbors=k))(k)) for k in (20, 50)
-    ],
+    "ZScore": [("zscore", BaselineFactory(baselines.zscore))],
+    "OCSVM": [(f"ocsvm_nu{nu}", BaselineFactory(baselines.ocsvm, nu=nu)) for nu in (0.01, 0.05)],
+    "LOF": [(f"lof_k{k}", BaselineFactory(baselines.lof, n_neighbors=k)) for k in (20, 50)],
     "Autoencoder": [
-        (f"ae_{'-'.join(map(str, h))}", (lambda h: lambda _k: baselines.autoencoder(h))(h))
+        (f"ae_{'-'.join(map(str, h))}", BaselineFactory(baselines.autoencoder, hidden=h))
         for h in ((16, 8, 16), (32, 16, 32))
     ],
 }
@@ -294,10 +519,11 @@ def _feature_sample(normal_all: list[Sample], service: AnomalyDetectionService) 
 
 
 def run_baselines() -> dict[str, Any]:
-    normal_all = generate_normal()
+    normal_all = CONTEXT.normal_all()
     sel = selection_sets(normal_all)
     ind = independent_sets()
-    deployed = AnomalyDetectionService()
+    deployed = CONTEXT.service()
+    mode = CONTEXT.train_mode
     features = _feature_sample(normal_all, deployed)
     workdir = Path(tempfile.mkdtemp(prefix="sdms-baselines-"))
     results: dict[str, Any] = {"selection": {}, "independent": {}, "timing": {}}
@@ -315,9 +541,11 @@ def run_baselines() -> dict[str, Any]:
 
     # Isolation Forest: huấn luyện lại qua cùng đường để đo thời gian và kiểm tra tái lập.
     start = time.perf_counter()
-    manifest = train_models(normal_all, workdir / "iforest", "iforest-retrain", mode="split")
+    manifest = train_models(
+        normal_all, workdir / "iforest", "iforest-retrain", CONTEXT.train_config(), mode=mode
+    )
     if_seconds = time.perf_counter() - start
-    bundled = json.loads((BUNDLED_MODELS_DIR / "model_manifest.json").read_text(encoding="utf-8"))
+    bundled = CONTEXT.manifest()
     results["reproducibility"] = {
         "calibrationRetrained": manifest["calibration"],
         "calibrationDeployed": bundled["calibration"],
@@ -343,8 +571,18 @@ def run_baselines() -> dict[str, Any]:
             if best is None or key > (best[0], best[1]):
                 best = (key[0], key[1], name, service, seconds)
         assert best is not None
-        chosen[algo] = best[3]
-        results["timing"][algo] = {**timing(best[3], best[4]), "config": best[2]}
+        if mode == "split":
+            chosen[algo], final_seconds = best[3], best[4]
+        else:
+            # Cấu hình thắng được train lại trên 100% dữ liệu như model đang vận hành.
+            factory = dict(grid)[best[2]]
+            start = time.perf_counter()
+            train_models(
+                normal_all, workdir / f"{best[2]}-full", best[2], mode=mode, model_factory=factory
+            )
+            final_seconds = time.perf_counter() - start
+            chosen[algo] = AnomalyDetectionService(workdir / f"{best[2]}-full")
+        results["timing"][algo] = {**timing(chosen[algo], final_seconds), "config": best[2]}
 
     for algo, service in chosen.items():
         rows = evaluate_rows(service, *ind[:2], ind[2])
@@ -355,7 +593,7 @@ def run_baselines() -> dict[str, Any]:
         print(f"[indep] {algo:<16} ML+luật {brief(combined)}")
         print(f"[indep] {algo:<16} chỉ ML  {brief(pure)}")
 
-    rules_rows = evaluate_rows(RulesOnlyService(), *ind[:2], ind[2])
+    rules_rows = evaluate_rows(RulesOnlyService(CONTEXT.models_dir), *ind[:2], ind[2])
     results["independent"]["RulesIoT"] = {"rulesOnly": summarize(rules_rows, "rules")}
     results["independent"]["RulesAll"] = {"rulesOnly": summarize(rules_rows, "combined")}
     print(f"[indep] Luật IoT          {brief(results['independent']['RulesIoT']['rulesOnly'])}")
@@ -531,9 +769,9 @@ def _recalibration_data(days: int = 8) -> list[Sample]:
     return samples
 
 
-def _sensitivity_one(config: tuple[str, str, dict[str, Any], int]) -> dict[str, Any]:
-    name, label, changes, recal_days = config
-    deployed = AnomalyDetectionService()
+def _sensitivity_one(config: tuple[str, str, dict[str, Any], int, str]) -> dict[str, Any]:
+    name, label, changes, recal_days, model_key = config
+    deployed = ExperimentContext(model_key).service()
     with perturbed_profile(changes):
         normal, keep, scenarios = independent_sets()
         recal_samples = _recalibration_data(recal_days)
@@ -580,7 +818,7 @@ def _sensitivity_one(config: tuple[str, str, dict[str, Any], int]) -> dict[str, 
 
 
 def run_sensitivity(workers: int, recal_days: tuple[int, ...] = (8, 28)) -> dict[str, Any]:
-    jobs = [(*config, days) for days in recal_days for config in SENSITIVITY_CONFIGS]
+    jobs = [(*config, days, CONTEXT.key) for days in recal_days for config in SENSITIVITY_CONFIGS]
     with ProcessPoolExecutor(max_workers=workers) as pool:
         results = list(pool.map(_sensitivity_one, jobs))
     data = {
@@ -681,7 +919,7 @@ def generate_ood(seed: int = INDEPENDENT_SEED, events_per_kind: int = 24) -> lis
 
 
 def run_ood() -> dict[str, Any]:
-    service = AnomalyDetectionService()
+    service = CONTEXT.service()
     normal, keep, _ = independent_sets()
     rows = evaluate_rows(service, normal, keep, generate_ood())
     data = {
@@ -773,9 +1011,19 @@ def _cusum_flags(
                     s[key] = 0.0
 
 
+class ThresholdFlag:
+    """Cờ cảnh báo của điểm kết hợp tại một ngưỡng cố định."""
+
+    def __init__(self, threshold: float) -> None:
+        self.threshold = threshold
+
+    def __call__(self, row: dict[str, Any]) -> bool:
+        return bool(row["combined_score"] >= self.threshold)
+
+
 def run_mild() -> dict[str, Any]:
-    service = AnomalyDetectionService()
-    normal_all = generate_normal()
+    service = CONTEXT.service()
+    normal_all = CONTEXT.normal_all()
     # Trung bình, độ lệch chuẩn của d_24h theo số người trên phần train (70% đầu tòa A, B).
     train = []
     for series in group_by_series(normal_all).values():
@@ -811,7 +1059,7 @@ def run_mild() -> dict[str, Any]:
     # Đường đánh đổi theo ngưỡng của điểm kết hợp (bộ độc lập).
     sweep = []
     for t in np.round(np.arange(0.30, 0.951, 0.05), 2):
-        flag = (lambda t: lambda r: r["combined_score"] >= t)(t)
+        flag = ThresholdFlag(float(t))
         e = _event_recall(ind_rows, flag, "MILD_ELECTRICITY")
         w = _event_recall(ind_rows, flag, "MILD_WATER")
         sweep.append(
@@ -1127,11 +1375,12 @@ def run_real() -> dict[str, Any]:
     with gzip.open(REAL_FILE, "rt", encoding="utf-8") as file:
         payload = json.load(file)
     real: list[Sample] = payload["samples"]
-    service = AnomalyDetectionService()
     times = sorted(s["timestamp"] for s in real)
+    blind_dir = Path(tempfile.mkdtemp(prefix="sdms-real-blind-"))
+    service = CONTEXT.real_blind_service(times[0], blind_dir)
     days = (datetime.fromisoformat(times[-1]) - datetime.fromisoformat(times[0])).days + 1
 
-    # (a) Chấm shadow toàn bộ giờ thật bằng model v2.0.0.
+    # (a) Chấm shadow toàn bộ giờ thật bằng model chưa từng thấy các giờ này.
     rows = score(service, real, extra=True)
     for row in rows:
         row["role"] = "normal"
@@ -1182,8 +1431,7 @@ def run_real() -> dict[str, Any]:
     print("[real] shadow", json.dumps({k: shadow[k] for k in ("hours", "ai", "iotRules")}))
 
     # (b) So sánh phân bố thật và mô phỏng theo cùng số người.
-    normal_all = generate_normal()
-    comparison = _profile_comparison(real, normal_all)
+    comparison = _profile_comparison(real, generate_normal())
 
     # (c) Chèn sự cố lên nền dữ liệu thật (và bản đối chứng không chèn, cùng cửa sổ).
     injected = build_semi_synthetic(real)
@@ -1206,7 +1454,24 @@ def run_real() -> dict[str, Any]:
             f"AI+IoT {item['injected_combined']['detected']} "
             f"(control {item['control_combined']['detected']})"
         )
-    data = {"shadow": shadow, "profileComparison": comparison, "semiSynthetic": semi}
+    data = {
+        "evaluatedModel": service.model_version,
+        "shadow": shadow,
+        "profileComparison": comparison,
+        "semiSynthetic": semi,
+    }
+    if CONTEXT.key == "v3":
+        # Kiểm tra phụ: model đang chạy nguyên bản trên các giờ thật sau lượt train v3.
+        exact_rows = score(CONTEXT.service(), real, lambda s: s["timestamp"] > V3_JOB_START)
+        for row in exact_rows:
+            row["role"] = "normal"
+        exact = method_metrics(exact_rows, "combined") if exact_rows else None
+        data["deployedAfterTraining"] = {
+            "hours": len(exact_rows),
+            "alertHours": exact["confusion"]["fp"] if exact else 0,
+            "alertHoursPerDay": exact["falseAlertsPerRoomDay"] if exact else None,
+        }
+    shutil.rmtree(blind_dir, ignore_errors=True)
     write_result("real", data)
     return data
 
@@ -1257,7 +1522,8 @@ def _recalibrate_room(
     from app.modules.anomaly.feature_builder import OccupancyBaseline
     from app.modules.anomaly.training.trainer import RANGE_FIELDS, quantiles
 
-    manifest = json.loads((BUNDLED_MODELS_DIR / "model_manifest.json").read_text(encoding="utf-8"))
+    source_dir = deployed.models_dir
+    manifest = json.loads((source_dir / "model_manifest.json").read_text(encoding="utf-8"))
     kwh: dict[int, list[float]] = defaultdict(list)
     liters: dict[int, list[float]] = defaultdict(list)
     for s in train:
@@ -1299,7 +1565,7 @@ def _recalibrate_room(
             deployed.bundle.water_model.decision_function(np.array(vectors[1], dtype=np.float32))
         ),
     }
-    manifest["model_version"] = "v2.0.0-recal-A101"
+    manifest["model_version"] = f"{manifest['model_version']}-recal-A101"
     manifest["calibration"] = calibration
     manifest["baseline"] = baseline.to_manifest()
     for kind in ("electricity", "water"):
@@ -1309,7 +1575,7 @@ def _recalibrate_room(
             manifest["observed_max"][kind][str(n)] = values
     workdir.mkdir(parents=True, exist_ok=True)
     for artifact in manifest["artifacts"].values():
-        shutil.copy(BUNDLED_MODELS_DIR / artifact["file"], workdir / artifact["file"])
+        shutil.copy(source_dir / artifact["file"], workdir / artifact["file"])
     (workdir / "model_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     service = AnomalyDetectionService(workdir)
     if not service.models_verified:
@@ -1320,7 +1586,8 @@ def _recalibrate_room(
 def run_real_adapt(train_fraction: float = 0.5) -> dict[str, Any]:
     """Chia thời gian dữ liệu thật: nửa đầu để hiệu chỉnh, nửa sau để đánh giá.
 
-    Ba biến thể trên cùng nửa sau: (V0) model v2.0.0 nguyên bản; (V1) thêm giới hạn lưu lượng
+    Ba biến thể trên cùng nửa sau: (V0) model được đánh giá (chưa thấy nửa sau) nguyên bản;
+    (V1) thêm giới hạn lưu lượng
     đỉnh theo dải đo cảm biến; (V2) V1 + hiệu chỉnh lại theo phòng trên nửa đầu. Mỗi biến thể đo
     số giờ cảnh báo/ngày (chưa có nhãn) và recall khi chèn sự cố lên nền thật của nửa sau, kèm
     bản đối chứng không chèn ở cùng cửa sổ.
@@ -1328,7 +1595,8 @@ def run_real_adapt(train_fraction: float = 0.5) -> dict[str, Any]:
     with gzip.open(REAL_FILE, "rt", encoding="utf-8") as file:
         real: list[Sample] = sorted(json.load(file)["samples"], key=lambda s: s["timestamp"])
     cut = real[int(len(real) * train_fraction)]["timestamp"]
-    deployed = AnomalyDetectionService()
+    blind_dir = Path(tempfile.mkdtemp(prefix="sdms-real-blind-"))
+    deployed = CONTEXT.real_blind_service(cut, blind_dir)
     workdir = Path(tempfile.mkdtemp(prefix="sdms-real-recal-"))
     clipped = _clip_flow(real)
     recal = _recalibrate_room(deployed, [s for s in clipped if s["timestamp"] < cut], workdir)
@@ -1357,6 +1625,7 @@ def run_real_adapt(train_fraction: float = 0.5) -> dict[str, Any]:
         "V3_clipFlow_recal_roomRule": (recal, clipped, room_rule),
     }
     results: dict[str, Any] = {
+        "evaluatedModel": deployed.model_version,
         "cut": cut,
         "trainHours": sum(s["timestamp"] < cut for s in real),
         "evalHours": sum(s["timestamp"] >= cut for s in real),
@@ -1407,11 +1676,73 @@ def run_real_adapt(train_fraction: float = 0.5) -> dict[str, Any]:
             f"all/day={shadow['combined']['alertHoursPerDay']} | {line} | {dict(reasons)}"
         )
     shutil.rmtree(workdir, ignore_errors=True)
+    shutil.rmtree(blind_dir, ignore_errors=True)
     write_result("real_adapt", results)
     return results
 
 
 # ---------------------------------------------------------------------------------------------
+
+
+class MainResults:
+    """Bảng kết quả chính: model được đánh giá trên bộ độc lập và ứng viên của cổng trên tập 1+2.
+
+    Model v3 học 100% dữ liệu nên đã thấy tập 1; số trên tập 1+2 vì vậy lấy từ ứng viên ``split``
+    (cùng dữ liệu, cùng cấu hình) đúng như cổng chất lượng của lượt train đã dùng.
+    """
+
+    BOOTSTRAP = 200
+
+    @staticmethod
+    def _slim(report: dict[str, Any]) -> dict[str, Any]:
+        charts = report.get("charts", {})
+        return {
+            "overall": report["overall"],
+            "mildSensitivity": report["mildSensitivity"],
+            "byKind": report["byKind"],
+            "falseAlertsByOccupancy": report["falseAlertsByOccupancy"],
+            "falseAlertsBySplit": report["falseAlertsBySplit"],
+            "evaluatedHours": report["evaluatedHours"],
+            "confidence": charts.get("confidence"),
+            "scoreHistogram": charts.get("scoreHistogram"),
+            "thresholdSweep": charts.get("thresholdSweep"),
+        }
+
+    def run(self) -> dict[str, Any]:
+        from app.modules.anomaly.training.jobs import held_out_filter
+        from app.modules.anomaly.training.metrics import evaluate_detailed
+
+        normal, keep, scenarios = independent_sets()
+        independent = evaluate_detailed(CONTEXT.service(), normal, scenarios, keep, self.BOOTSTRAP)
+        normal_all = CONTEXT.normal_all()
+        workdir = Path(tempfile.mkdtemp(prefix="sdms-main-split-"))
+        manifest = train_models(
+            normal_all, workdir, "selection-candidate", CONTEXT.train_config(), "split"
+        )
+        selection = evaluate_detailed(
+            AnomalyDetectionService(workdir),
+            normal_all,
+            generate_evaluation_anomalies(seed=SELECTION_SEED),
+            held_out_filter(manifest),
+            self.BOOTSTRAP,
+        )
+        shutil.rmtree(workdir, ignore_errors=True)
+        data = {
+            "trainingMode": CONTEXT.train_mode,
+            "trainHours": CONTEXT.manifest()["train_samples_count"],
+            "trainHoursBySource": CONTEXT.manifest()["dataset"]["samples_by_source"],
+            "independent": self._slim(independent),
+            "selectionCandidate": self._slim(selection),
+        }
+        for name in ("independent", "selectionCandidate"):
+            combined = data[name]["overall"]["combined"]
+            print(
+                f"[main] {name:<18} R={combined['detectedEvents']}/{combined['events']} "
+                f"P={combined['precision']:.4f} F1={combined['f1']:.4f} "
+                f"FA={combined['falseAlertsPerRoomDay']:.4f} PR-AUC={combined['prAuc']:.3f}"
+            )
+        write_result("main", data)
+        return data
 
 
 def main() -> None:
@@ -1426,12 +1757,29 @@ def main() -> None:
             "export-real",
             "real",
             "real-adapt",
+            "export-v3-training",
+            "rebuild-v3",
+            "main-results",
             "all",
         ],
     )
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--model", choices=ExperimentContext.MODELS, default="v3")
     args = parser.parse_args()
+    # Log có tiếng Việt; trên Windows stdout ghi ra file mặc định là cp1252 và in sẽ lỗi.
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8", line_buffering=True)
+    global CONTEXT
+    CONTEXT = ExperimentContext(args.model)
     start = time.time()
+    if args.command == "export-v3-training":
+        V3TrainingSnapshot().export()
+    if args.command == "rebuild-v3":
+        V3TrainingSnapshot().rebuild()
+    if args.command in ("main-results", "all"):
+        MainResults().run()
     if args.command in ("baselines", "all"):
         run_baselines()
     if args.command in ("sensitivity", "all"):
